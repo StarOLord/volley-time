@@ -1,0 +1,39 @@
+/* Абонементы — только раскладка; поверхности и контролы — DS */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px;}
+.seg{margin-bottom:16px;}
+
+/* Планы: отступ сверху под бейдж «Популярный» */
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-top:10px;}
+
+/* Плитка «Новый план» — ссылка на форму */
+.newLink{display:block;min-height:160px;border-radius:var(--r-card);text-decoration:none;color:inherit;}
+.newCard{display:flex;align-items:center;justify-content:center;height:100%;min-height:160px;padding:20px;}
+.newInner{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--vt-mute-2);}
+.newLabel{font-size:var(--fs-sm);font-weight:600;}
+
+/* Таблица активных абонементов */
+.player{display:flex;align-items:center;gap:10px;min-width:0;}
+.playerName{font-size:var(--fs-base);font-weight:600;}
+.cellText{font-size:var(--fs-sm);}
+.left{display:flex;align-items:center;gap:8px;}
+.meter{width:56px;flex-shrink:0;}
+.num{font-family:var(--f-num);font-size:var(--fs-sm);font-weight:600;}
+.until{font-family:var(--f-num);font-size:var(--fs-sm);color:var(--vt-ink-3);}
+.untilExpired{font-family:var(--f-num);font-size:var(--fs-sm);color:var(--vt-rose);}
+
+/* Абонементы выключены: размытое превью раздела, поверх — карточка «Включить» */
+.locked{position:relative;}
+.preview{filter:blur(var(--vt-blur-locked));pointer-events:none;user-select:none;}
+.off{
+  position:absolute;top:40px;left:0;right:0;margin-inline:auto;
+  width:min(calc(100% - 32px), 560px);
+  padding:24px;
+}
+
+@media (max-width:1180px){
+  .stats,.grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:720px){
+  .stats,.grid{grid-template-columns:minmax(0,1fr);}
+}
+.dialogFields{display:flex;flex-direction:column;gap:12px;}

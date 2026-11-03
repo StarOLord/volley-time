@@ -1,0 +1,5 @@
+/* Страница входа: экран на всю высоту окна. Заголовок получает фокус при смене шага —
+   без рамки (это не интерактивный элемент, рамка путает). */
+.page{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;}
+.page > *{flex:1;}
+.page h1:focus{outline:none;}

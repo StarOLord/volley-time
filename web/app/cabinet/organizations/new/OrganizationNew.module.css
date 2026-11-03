@@ -1,0 +1,15 @@
+/* Новая организация — только раскладка; поверхности и контролы — DS */
+.layout{max-width:560px;}
+.card{padding:24px;}
+.title{font-size:var(--fs-md);font-weight:700;}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:16px;}
+.full{grid-column:1 / -1;}
+.hint{margin-top:6px;font-size:var(--fs-xs);color:var(--vt-mute-2);}
+
+.note{display:flex;align-items:flex-start;gap:6px;margin-top:16px;font-size:var(--fs-xs);line-height:1.45;color:var(--vt-mute-2);}
+.noteIcon{flex-shrink:0;margin-top:2px;}
+.submit{margin-top:20px;}
+
+@media (max-width:720px){
+  .card{padding:20px 16px;}
+}

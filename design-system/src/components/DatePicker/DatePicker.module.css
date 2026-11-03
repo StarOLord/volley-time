@@ -1,0 +1,112 @@
+/* Поле выбора даты: поле-кнопка — как у Select, календарь — панель как у списка Select. */
+.root{display:block;}
+
+/* .vt-label — как у Field */
+.label{
+  display:block;margin-bottom:6px;
+  font-size:var(--fs-xs);font-weight:600;color:var(--vt-mute-2);
+}
+
+/* Якорь панели: только поле, без подписи и текста ошибки */
+.anchor{position:relative;}
+
+/* Поле-кнопка (.vt-field): заливка поверхности, без обводки */
+.trigger{
+  display:flex;align-items:center;gap:8px;width:100%;
+  border-radius:var(--r-field);
+  background:var(--vt-ctl);color:var(--vt-ctl-ink);
+  border:1px solid transparent;
+  font:inherit;line-height:1.4;text-align:left;
+  cursor:pointer;
+  transition:border-color .12s,box-shadow .12s,background .12s;
+}
+.md{padding:10px 12px;font-size:var(--fs-base);}
+.sm{padding:8px 12px;font-size:var(--fs-sm);}
+@media (hover:hover){.trigger:hover{background:var(--vt-ctl-hover);}}
+.trigger:focus-visible,.open,.open:hover{
+  background:var(--vt-paper);border-color:var(--vt-flame);
+  outline:none;border-radius:var(--r-field);
+  box-shadow:0 0 0 3px var(--vt-ring);
+}
+.trigger:disabled{opacity:.4;cursor:not-allowed;}
+
+.icon{color:var(--vt-mute);}
+.value{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.placeholder{color:var(--vt-mute);}
+.chevron{color:var(--vt-mute);transition:transform .15s;}
+.open .chevron{transform:rotate(180deg);}
+
+/* Ошибка — как у Field */
+.invalid,.invalid:hover{background:var(--vt-rose-soft);border-color:var(--vt-rose);}
+.invalid:focus-visible,.invalid.open{
+  background:var(--vt-paper);border-color:var(--vt-rose);
+  box-shadow:0 0 0 3px color-mix(in oklab, var(--vt-rose) 22%, transparent);
+}
+.error{margin:6px 0 0;font-size:var(--fs-xs);line-height:1.4;color:var(--vt-rose-ink);}
+
+/* Панель календаря: белая на любой поверхности, по левому краю поля */
+.panel{
+  position:absolute;left:0;z-index:20;
+  width:296px;max-width:calc(100vw - 32px);
+  padding:12px;
+  background:var(--vt-paper);color:var(--vt-ink);
+  border:1px solid var(--vt-stroke);border-radius:var(--r-chip);
+  box-shadow:var(--vt-pop-shadow);
+  animation:popIn .12s ease-out;
+}
+.bottom{top:calc(100% + 6px);}
+.top{bottom:calc(100% + 6px);animation-name:popInUp;}
+
+/* Шапка: месяц и год по центру, стрелки по краям */
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.title{font-size:var(--fs-base);font-weight:700;}
+.nav{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:32px;padding:0;
+  border:0;border-radius:var(--r-sm);
+  background:transparent;color:var(--vt-ink-3);
+  cursor:pointer;
+}
+@media (hover:hover){.nav:hover{background:var(--vt-bone);}}
+.nav:disabled{opacity:.3;cursor:not-allowed;background:transparent;}
+
+/* Сетка: 7 колонок, неделя с понедельника */
+.grid{display:flex;flex-direction:column;gap:2px;}
+.row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;}
+.dow{
+  padding:4px 0;text-align:center;
+  font-size:var(--fs-2xs);font-weight:600;color:var(--vt-mute-2);
+}
+.blank{display:block;}
+.day{
+  display:flex;align-items:center;justify-content:center;
+  width:100%;aspect-ratio:1;padding:0;
+  border:0;border-radius:var(--r-sm);
+  background:transparent;color:var(--vt-ink);
+  font-family:var(--f-num);font-size:var(--fs-sm);font-weight:500;font-feature-settings:"tnum","lnum";
+  cursor:pointer;
+}
+@media (hover:hover){.day:hover{background:var(--vt-bone);}}
+.weekend{color:var(--vt-ink-3);}
+/* Сегодня — обводка, выбранная — синяя заливка */
+.today{box-shadow:inset 0 0 0 1px var(--vt-flame);color:var(--vt-flame);font-weight:700;}
+.selected,.selected:hover{background:var(--vt-flame);color:var(--vt-on-accent);font-weight:700;box-shadow:none;}
+.day:disabled{color:var(--vt-mute);opacity:.45;cursor:not-allowed;background:transparent;}
+
+.foot{display:flex;justify-content:flex-end;margin-top:8px;padding-top:8px;border-top:1px solid var(--vt-bone-2);}
+.todayBtn{
+  padding:6px 10px;border:0;border-radius:var(--r-sm);
+  background:transparent;color:var(--vt-flame);
+  font:inherit;font-size:var(--fs-sm);font-weight:600;
+  cursor:pointer;
+}
+@media (hover:hover){.todayBtn:hover{background:var(--vt-bone);}}
+.todayBtn:disabled{opacity:.4;cursor:not-allowed;background:transparent;}
+
+@keyframes popIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+@keyframes popInUp{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+@media (prefers-reduced-motion: reduce){
+  .panel{animation:none;}
+  .chevron{transition:none;}
+}

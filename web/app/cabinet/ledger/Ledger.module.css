@@ -1,0 +1,28 @@
+/* Касса — раскладка страницы и мелкие ячейки журнала. */
+.stats{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:14px;margin-bottom:16px;}
+
+.pending{margin-bottom:16px;}
+
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;}
+.views{display:flex;flex-wrap:wrap;gap:8px;}
+.sort{margin-left:auto;}
+
+.date{font-family:var(--f-num);font-size:var(--fs-xs);color:var(--vt-mute-2);}
+.text{font-size:var(--fs-sm);font-weight:500;}
+.muted{font-size:var(--fs-xs);color:var(--vt-mute-2);}
+.sumIn,.sumOut,.net,.mutedNum{font-family:var(--f-num);font-size:var(--fs-base);font-weight:700;white-space:nowrap;}
+.sumIn{color:var(--vt-grass);}
+.sumOut{color:var(--vt-rose);}
+.mutedNum{color:var(--vt-mute-2);font-weight:600;}
+
+@media (max-width:1180px){
+  .stats{grid-template-columns:1fr 1fr;}
+  .hero{grid-column:1 / -1;}
+}
+@media (max-width:720px){
+  .stats{grid-template-columns:1fr;}
+  .sort{margin-left:0;}
+}
+
+/* Пустая касса — новая организация */
+.emptyCard{padding:24px;}

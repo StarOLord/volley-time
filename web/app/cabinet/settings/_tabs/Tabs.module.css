@@ -1,0 +1,58 @@
+/* Раскладка разделов настроек. Значения макета сняты к сетке 4 (полушаги 2/6/10/14). */
+.stack{display:flex;flex-direction:column;gap:16px;}
+
+/* Профиль */
+.logo{display:flex;align-items:center;gap:16px;margin-top:20px;}
+.hint{margin-top:6px;font-size:var(--fs-xs);line-height:1.4;color:var(--vt-mute-2);}
+.formGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px;}
+.full{grid-column:1 / -1;}
+
+/* Расписание / Записи */
+.block{margin-top:16px;}
+.label{display:block;margin-bottom:6px;font-size:var(--fs-sm);font-weight:600;color:var(--vt-ink);}
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.dim{opacity:.4;}
+.note{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:var(--fs-xs);line-height:1.45;color:var(--vt-mute-2);}
+.noteIcon{flex:0 0 auto;margin-top:2px;color:var(--vt-icon-idle);}
+.divider{margin:20px 0;}
+.list{margin-top:14px;}
+.addBtn{margin-top:4px;align-self:flex-start;}
+.time{font-family:var(--f-num);font-weight:600;font-size:var(--fs-sm);font-feature-settings:"tnum","lnum";color:var(--vt-ink);}
+.venue{color:var(--vt-mute-2);}
+
+/* Мест на одного игрока */
+.seats{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin-top:16px;}
+.seatsText{flex:1;min-width:200px;font-size:var(--fs-sm);line-height:1.45;color:var(--vt-mute-2);}
+.seatsText b{color:var(--vt-ink);font-weight:600;}
+
+/* Оплата по умолчанию */
+.radios{display:flex;flex-direction:column;gap:10px;margin-top:16px;}
+.amber{display:flex;align-items:flex-start;gap:10px;margin-top:14px;padding:12px 14px;border-radius:var(--r-chip);background:var(--vt-amber-soft);}
+.amberIcon{flex:0 0 auto;margin-top:2px;color:var(--vt-amber-ink);}
+.amberText{font-size:var(--fs-xs);line-height:1.45;color:var(--vt-ink-3);}
+
+/* Telegram-бот */
+.dl{display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:12px;align-items:center;margin:16px 0 0;font-size:var(--fs-sm);}
+.dl dt{color:var(--vt-mute-2);}
+.dl dd{margin:0;min-width:0;overflow-wrap:anywhere;color:var(--vt-ink);}
+.handle{font-family:var(--f-num);font-weight:600;color:var(--vt-flame-ink);}
+.mono{font-family:var(--f-num);font-weight:600;font-size:var(--fs-xs);}
+.status{display:inline-flex;align-items:center;gap:6px;}
+.dot{flex:0 0 auto;width:8px;height:8px;border-radius:var(--r-pill);background:var(--vt-grass);}
+.invite{display:flex;align-items:flex-end;gap:8px;margin-top:10px;}
+.inviteField{flex:1;min-width:0;}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+
+@media (max-width:720px){
+  .formGrid{grid-template-columns:1fr;}
+  .invite{flex-direction:column;align-items:stretch;}
+}
+/* Те же разделы на экране Mini App: узкий не экран, а контейнер (телефон в сцене на широком окне) */
+@container vt-narrow (max-width:480px){
+  .formGrid{grid-template-columns:1fr;}
+  .invite{flex-direction:column;align-items:stretch;}
+}
+
+/* Списки тумблеров (Способы оплаты, Уведомления) */
+.plainList{margin:16px 0 0;padding:0;list-style:none;}
+.link{font-weight:600;color:var(--vt-flame);}

@@ -1,0 +1,36 @@
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  margin:0;border:0;
+  background:var(--vt-ctl);color:var(--vt-ctl-ink);
+  font-family:var(--f-body);font-weight:600;line-height:1.4;
+  white-space:nowrap;cursor:pointer;
+  transition:background .15s,color .15s,box-shadow .15s;
+}
+
+/* sm — метрики .vt-chip (padding 4 × 8, --fs-xs, --r-chip);
+   md — метрики .vt-btn--sm (6 × 10, --fs-sm, --r-btn-sm) — полосы фильтров кабинета */
+.sm{padding:4px 8px;border-radius:var(--r-chip);font-size:var(--fs-xs);}
+.md{padding:6px 10px;border-radius:var(--r-btn-sm);font-size:var(--fs-sm);}
+
+/* Невыбранная берёт заливку у поверхности (как ghost-кнопка) */
+@media (hover:hover){.btn:hover{background:var(--vt-ctl-hover);box-shadow:var(--vt-ctl-lift);}}
+
+.selected,.selected:hover{background:var(--vt-ink);color:var(--vt-paper);box-shadow:none;}
+@media (hover:hover){.selected:hover{background:var(--vt-ink-3);}}
+
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;}
+.btn:disabled:hover{background:var(--vt-ctl);}
+.selected:disabled:hover{background:var(--vt-ink);}
+
+/* Счётчик: пилюля 0 × 6, --fs-2xs */
+.count{
+  padding:0 6px;border-radius:var(--r-pill);
+  font-size:var(--fs-2xs);font-weight:600;line-height:1.4;
+  background:var(--vt-ctl-chip);color:inherit;
+}
+.selected .count{background:var(--vt-on-hero-fill);}
+.amber,.selected .amber{background:var(--vt-amber);color:var(--vt-night);}
+
+@media (prefers-reduced-motion: reduce){
+  .btn{transition:none;}
+}

@@ -1,0 +1,36 @@
+/* ============================================================
+   Юридический документ (/privacy, /terms) — раскладка и типографика длинного текста.
+   Поверхности и заголовки — компоненты DS; общая сетка (wrap) — Landing.module.css.
+   ============================================================ */
+.head{padding:56px 0 0;}
+.edition{margin-top:16px;font-size:var(--fs-lg);color:var(--vt-mute-2);}
+
+.body{padding:40px 0 96px;}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;align-items:start;}
+
+.toc{position:sticky;top:96px;display:flex;flex-direction:column;gap:2px;}
+.tocLink{padding:6px 0;font-size:var(--fs-base);color:var(--vt-mute-2);text-decoration:none;}
+.tocLink:hover{color:var(--vt-ink);}
+
+.article{display:flex;flex-direction:column;gap:40px;padding:48px;}
+.section{display:flex;flex-direction:column;gap:14px;scroll-margin-top:96px;max-width:760px;}
+
+.p{font-size:var(--fs-md);line-height:1.6;color:var(--vt-ink-3);text-wrap:pretty;}
+.list{display:flex;flex-direction:column;gap:6px;padding-left:20px;font-size:var(--fs-md);line-height:1.6;color:var(--vt-ink-3);}
+
+.terms{display:flex;flex-direction:column;gap:14px;}
+.term{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;}
+.term dt{font-size:var(--fs-md);font-weight:600;color:var(--vt-ink);}
+.term dd{margin:0;font-size:var(--fs-md);line-height:1.6;color:var(--vt-ink-3);text-wrap:pretty;}
+
+@media (max-width:1080px){
+  .layout{grid-template-columns:1fr;gap:24px;}
+  .toc{position:static;}
+}
+@media (max-width:620px){
+  .head{padding-top:32px;}
+  .toc{display:none;}
+  .body{padding:24px 0 56px;}
+  .article{padding:24px;gap:32px;}
+  .term{grid-template-columns:1fr;gap:4px;}
+}

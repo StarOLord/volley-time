@@ -1,0 +1,3 @@
+.tile{width:60px;height:60px;border-radius:var(--r-card);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.rose{background:var(--vt-rose-soft);color:var(--vt-rose-ink);}
+.amber{background:var(--vt-amber-soft);color:var(--vt-amber-ink);}

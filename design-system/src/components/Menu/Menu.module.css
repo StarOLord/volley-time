@@ -1,0 +1,49 @@
+/* Обёртка — якорь панели */
+.root{position:relative;display:inline-block;}
+
+/* Панель (Popover макета кабинета): белая, тонкая обводка, тень всплывающего.
+   Вынесена порталом в body и стоит fixed по координатам триггера (useAnchoredPosition):
+   контейнеры с overflow (таблица) её не обрезают; z-index — над шторкой меню и диалогом. */
+.menu{
+  position:fixed;z-index:100;
+  width:210px;
+  padding:6px;
+  background:var(--vt-paper);color:var(--vt-ink);
+  border:1px solid var(--vt-stroke);border-radius:var(--r-chip);
+  box-shadow:var(--vt-pop-shadow);
+  text-align:left;
+  animation:popIn .12s ease-out;
+}
+.top{animation-name:popInUp;}
+
+.item{
+  display:flex;align-items:center;gap:10px;width:100%;
+  padding:8px 10px;border:0;border-radius:var(--r-sm);
+  background:transparent;color:var(--vt-ink);
+  font:inherit;font-size:var(--fs-sm);font-weight:500;line-height:1.4;text-align:left;
+  cursor:pointer;
+}
+/* Наведение и фокус выглядят одинаково (фокус следует за мышью);
+   с клавиатуры поверх фона остаётся глобальное кольцо :focus-visible */
+.lead{display:flex;flex-shrink:0;}
+.item:focus{background:var(--vt-bone-2);}
+@media (hover:hover){.item:hover{background:var(--vt-bone-2);}}
+.item:focus-visible{outline-offset:-2px;}
+.danger{color:var(--vt-rose);}
+.item[aria-disabled="true"]{opacity:.4;cursor:not-allowed;background:transparent;}
+
+.text{flex:1;min-width:0;}
+.itemLabel{display:block;}
+.sub{display:block;margin-top:2px;font-size:var(--fs-2xs);font-weight:400;color:var(--vt-mute-2);}
+.shortcut{font-family:var(--f-mono);font-size:var(--fs-2xs);color:var(--vt-mute-2);}
+.check{color:var(--vt-flame);}
+
+/* Разделитель групп пунктов */
+.divider{margin:4px;}
+
+@keyframes popIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+@keyframes popInUp{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+@media (prefers-reduced-motion: reduce){
+  .menu{animation:none;}
+}

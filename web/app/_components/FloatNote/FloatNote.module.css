@@ -1,0 +1,7 @@
+.note{
+  display:flex;align-items:center;gap:10px;padding:12px 14px;
+  font-size:var(--fs-sm);font-weight:600;
+}
+.text{transition:opacity .3s;}
+.swap{opacity:0;}
+.sub{display:block;font-size:var(--fs-xs);font-weight:500;color:var(--vt-mute-2);}

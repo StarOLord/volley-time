@@ -1,0 +1,3 @@
+.lead{margin:4px 4px 0;font-size:var(--fs-sm);line-height:1.45;color:var(--vt-ink-3);}
+.group{display:flex;flex-direction:column;gap:8px;}
+.hint{margin-top:12px;}

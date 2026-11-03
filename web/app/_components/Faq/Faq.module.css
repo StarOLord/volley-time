@@ -1,0 +1,14 @@
+.item{padding:0 24px;margin-bottom:12px;}
+.q{
+  list-style:none;cursor:pointer;
+  display:flex;justify-content:space-between;align-items:center;gap:20px;
+  padding:20px 0;font-weight:600;font-size:var(--fs-lg);
+}
+.q::-webkit-details-marker{display:none;}
+.sign{
+  width:34px;height:34px;border-radius:var(--r-btn-sm);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--vt-ctl);color:var(--vt-ctl-ink);transition:transform .2s;
+}
+.item details[open] .sign{transform:rotate(45deg);}
+.a{padding:0 0 24px;color:var(--vt-ink-3);font-size:var(--fs-md);max-width:620px;}

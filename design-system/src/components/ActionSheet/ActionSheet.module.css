@@ -1,0 +1,66 @@
+/* Шторка действий (ActionSheet из app-nav.jsx макета кабинета). Панель прижата к низу экрана. */
+.layer{
+  position:fixed;inset:0;z-index:50;
+  display:flex;align-items:flex-end;justify-content:center;
+}
+
+.scrim{
+  position:absolute;inset:0;
+  background:var(--vt-scrim);
+  animation:sheet-fade .14s ease-out;
+}
+
+/* В макете шторка во всю ширину рамки телефона / окна; на широком экране — не шире 480 (⚑).
+   Верхний радиус в макете 24 → --r-card (20, ближайший токен базовой шкалы, ⚑). */
+.panel{
+  position:relative;
+  width:100%;max-width:480px;
+  max-height:calc(100% - 48px);overflow-y:auto;
+  background:var(--vt-paper);color:var(--vt-ink);
+  border-radius:var(--r-card) var(--r-card) 0 0;
+  padding:10px 14px calc(16px + var(--vt-inset-bottom));
+  box-shadow:var(--vt-sheet-shadow);
+  animation:sheet-up .18s cubic-bezier(.2,.7,.2,1);
+}
+.panel:focus{outline:none;}
+
+/* Ручка-«хват» 36 × 4 */
+.grab{
+  width:36px;height:4px;margin:2px auto 10px;
+  border-radius:var(--r-pill);background:var(--vt-stroke-2);
+}
+
+.head{padding:2px 8px 10px;margin-bottom:6px;}
+.title{
+  margin:0;
+  /* ⚑ В макете Oswald; продуктовые экраны — Golos Text (STYLE_GUIDE.md → «Продуктовые экраны») */
+  font-family:var(--f-body);font-weight:700;font-size:var(--fs-xl);line-height:1.2;
+  text-transform:uppercase;
+}
+.sub{margin:2px 0 0;font-size:var(--fs-xs);color:var(--vt-mute-2);}
+
+.list{display:flex;flex-direction:column;}
+
+/* Разделитель групп: .vt-divider (слой BENTO BOLD — --vt-bone-2) */
+.divider{height:1px;margin:6px 0;background:var(--vt-bone-2);}
+
+.row{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:12px 8px;
+  border:0;background:transparent;color:var(--vt-ink);
+  font:inherit;font-size:var(--fs-base);font-weight:500;text-align:left;
+  cursor:pointer;
+}
+.danger{color:var(--vt-rose);}
+.label{flex:1;min-width:0;}
+.rowSub{font-size:var(--fs-2xs);color:var(--vt-mute-2);white-space:nowrap;}
+.check{color:var(--vt-flame);}
+
+.cancel{margin-top:6px;}
+
+@keyframes sheet-fade{from{opacity:0;}to{opacity:1;}}
+@keyframes sheet-up{from{transform:translateY(100%);}to{transform:translateY(0);}}
+
+@media (prefers-reduced-motion: reduce){
+  .scrim,.panel{animation:none;}
+}

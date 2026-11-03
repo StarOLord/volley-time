@@ -1,0 +1,29 @@
+/* Переписка поддержки: пользователь — слева (серый), наш ответ — справа (синий), заметка — справа (жёлтая). */
+.scroll{display:flex;flex-direction:column;gap:6px;overflow-y:auto;padding:16px;min-height:0;flex:1;}
+
+.system{align-self:center;font-size:var(--fs-2xs);color:var(--vt-mute-2);padding:6px 0 2px;}
+
+.row{display:flex;flex-direction:column;gap:2px;max-width:min(560px, 80%);}
+.left{align-self:flex-start;align-items:flex-start;}
+.right{align-self:flex-end;align-items:flex-end;}
+
+.bubble{display:flex;flex-direction:column;gap:6px;padding:10px 14px;border-radius:var(--r-tile);font-size:var(--fs-base);line-height:1.4;min-width:0;max-width:100%;}
+.in{background:var(--vt-bubble-in);color:var(--vt-ink);border-bottom-left-radius:var(--r-xs);}
+.out{background:var(--vt-bubble-out);color:var(--vt-bubble-out-fg);border-bottom-right-radius:var(--r-xs);}
+.note{background:var(--vt-bubble-note);color:var(--vt-ink);border-bottom-right-radius:var(--r-xs);}
+.failed{opacity:.6;}
+
+.noteLabel{font-size:var(--fs-2xs);font-weight:600;color:var(--vt-amber-ink);}
+.text{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;}
+.meta{align-self:flex-end;font-size:var(--fs-2xs);opacity:.7;}
+.error{font-size:var(--fs-2xs);color:var(--vt-rose-ink);}
+
+.photoLink{display:block;}
+.photo{display:block;max-width:100%;max-height:320px;border-radius:var(--r-field);object-fit:contain;}
+.media{display:block;max-width:100%;max-height:320px;border-radius:var(--r-field);}
+.audio{display:block;width:280px;max-width:100%;}
+
+.file{display:flex;align-items:center;gap:8px;color:inherit;text-decoration:none;font-weight:500;}
+.file:hover .fileName{text-decoration:underline;}
+.fileName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+.fileSize{font-size:var(--fs-2xs);opacity:.7;white-space:nowrap;}

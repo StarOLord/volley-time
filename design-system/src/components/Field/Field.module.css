@@ -1,0 +1,84 @@
+.root{display:block;}
+
+/* .vt-label: Golos 600, --fs-xs, приглушённый */
+.label{
+  display:block;margin-bottom:6px;
+  font-size:var(--fs-xs);font-weight:600;color:var(--vt-mute-2);
+}
+
+/* .vt-field (слой BENTO BOLD): заливка поверхности, без обводки; фокус — белое + синяя рамка + кольцо */
+.field{
+  display:block;width:100%;
+  border-radius:var(--r-field);
+  background:var(--vt-ctl);color:var(--vt-ctl-ink);
+  border:1px solid transparent;
+  font:inherit;
+  outline:none;
+  transition:border-color .12s,box-shadow .12s,background .12s;
+}
+/* Размеры: md — формы (макет 11 × 12 → 10 × 12, 14px); sm — шапка кабинета (8 × 12, 13px) */
+.md{padding:10px 12px;font-size:var(--fs-base);}
+.sm{padding:8px 12px;font-size:var(--fs-sm);}
+.field::placeholder{color:var(--vt-mute);}
+@media (hover:hover){.field:hover{background:var(--vt-ctl-hover);}}
+.field:focus-visible,.field:focus{
+  background:var(--vt-paper);border-color:var(--vt-flame);outline:none;
+  box-shadow:0 0 0 3px var(--vt-ring);
+}
+.field:disabled{opacity:.4;cursor:not-allowed;}
+
+/* Ошибка: мягкий фон и рамка тона rose, текст ошибки под полем.
+   В фокусе рамка остаётся красной, кольцо — того же тона (по формуле --vt-ring). */
+.invalid,.invalid:hover{background:var(--vt-rose-soft);border-color:var(--vt-rose);}
+.invalid:focus-visible,.invalid:focus{
+  background:var(--vt-paper);border-color:var(--vt-rose);
+  box-shadow:0 0 0 3px color-mix(in oklab, var(--vt-rose) 22%, transparent);
+}
+.error{margin:6px 0 0;font-size:var(--fs-xs);line-height:1.4;color:var(--vt-rose-ink);}
+
+/* ---------- Иконка и приставка ---------- */
+.control{display:flex;align-items:stretch;}
+.inputWrap{position:relative;flex:1;min-width:0;}
+
+/* Иконка слева внутри поля: --vt-mute, не ловит клики (клик — в поле) */
+.icon{
+  position:absolute;top:50%;transform:translateY(-50%);
+  left:12px;color:var(--vt-mute);pointer-events:none;
+}
+/* Отступ текста = 12 + иконка + зазор: md 12 + 16 + 8; sm 12 + 14 + 6 */
+.withIcon.md{padding-left:36px;}
+.withIcon.sm{padding-left:32px;}
+
+/* Единица справа внутри поля («BYN»): серым, не ловит клики. Отступ текста = 12 + до 4 знаков + 8. ⚑ */
+.suffix{
+  position:absolute;top:50%;right:12px;transform:translateY(-50%);
+  padding:0;color:var(--vt-mute);font-weight:500;pointer-events:none;
+}
+.withSuffix.md{padding-right:52px;}
+.withSuffix.sm{padding-right:48px;}
+
+/* Приставка «volleytime.app/» слита с полем: общий радиус снаружи, стык прямой */
+.prefix{
+  display:flex;align-items:center;flex:0 0 auto;
+  border:1px solid transparent;border-right:0;
+  border-radius:var(--r-field) 0 0 var(--r-field);
+  background:var(--vt-bone-2);color:var(--vt-mute-2);
+  font-size:var(--fs-sm);line-height:1.4;white-space:nowrap;
+}
+/* Метрики приставки — как у поля того же размера, кегль всегда --fs-sm */
+.prefix.md,.prefix.sm{font-size:var(--fs-sm);}
+.joined{border-top-left-radius:0;border-bottom-left-radius:0;}
+
+/* ---------- Только для чтения ----------
+   Значение задаёт система: без заливки, рамка --vt-bone-2, приглушённый текст.
+   Не принимает клики и фокус, текст не выделяется. */
+.readOnly,.readOnly:hover,.readOnly:focus,.readOnly:focus-visible{
+  background:transparent;border-color:var(--vt-bone-2);color:var(--vt-mute-2);
+  box-shadow:none;cursor:default;user-select:none;-webkit-user-select:none;pointer-events:none;
+}
+.controlReadOnly{user-select:none;-webkit-user-select:none;pointer-events:none;}
+.controlReadOnly .prefix{background:transparent;border-color:var(--vt-bone-2);}
+.controlReadOnly .suffix{color:var(--vt-mute);}
+
+/* ---------- TextArea ---------- */
+.area{resize:vertical;line-height:1.4;min-height:0;}

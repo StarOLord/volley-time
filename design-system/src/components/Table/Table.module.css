@@ -1,0 +1,52 @@
+/* ============================================================
+   Таблица кабинета (сетка-таблица на тоновой плитке).
+   ⚑ В Brand System нет — взято из макета кабинета организатора
+   (WebEvents, WebMembers, WebLedger, WebPlans). См. components/table.md.
+   ============================================================ */
+
+/* Card (tone или paper) даёт фон и радиус; здесь — только раскладка. */
+.table{padding:0;overflow:hidden;}
+
+/* Узкий экран: таблица прокручивается по горизонтали внутри плитки. */
+.scroll{overflow-x:auto;overscroll-behavior-x:contain;}
+
+.row{
+  display:grid;
+  align-items:center;
+  column-gap:12px;
+  padding:12px 16px;
+}
+
+.head{
+  padding:10px 16px;
+  border-bottom:1px solid var(--vt-bone-2);
+}
+
+.body > .row:not(:last-child){border-bottom:1px solid var(--vt-bone-2);}
+
+.cell{min-width:0;}
+.right{text-align:right;justify-self:end;}
+.center{text-align:center;justify-self:center;}
+
+/* Кликабельная строка: подсветка тоном, фокус — внутренняя рамка. */
+.clickable{cursor:pointer;transition:background .15s ease;}
+@media (hover:hover){.clickable:hover{background:var(--vt-bone-2);}}
+.clickable:focus-visible{
+  outline:2px solid var(--vt-focus);
+  outline-offset:-2px;
+  border-radius:0;
+}
+
+/* Погашенная строка (прошедшее событие). */
+.dim{filter:grayscale(1);color:var(--vt-mute-2);}
+
+.empty{
+  grid-column:1 / -1;
+  padding:24px 0;
+  text-align:center;
+  color:var(--vt-mute-2);
+}
+
+@media (prefers-reduced-motion:reduce){
+  .clickable{transition:none;}
+}

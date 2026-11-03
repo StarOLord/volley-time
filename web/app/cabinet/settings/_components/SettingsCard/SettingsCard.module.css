@@ -1,0 +1,10 @@
+/* Макет: .vt-card padding 22 → 24 (сетка 4); h3 — тело 700 --fs-md; пояснение --fs-sm --vt-mute-2, отступ 4. */
+.card{padding:24px;}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+.titles{min-width:0;}
+.title{margin:0;font-size:var(--fs-md);font-weight:700;line-height:1.3;color:var(--vt-ink);}
+.titleBase{font-size:var(--fs-base);}
+.danger{color:var(--vt-rose);}
+.sub{margin:4px 0 0;font-size:var(--fs-sm);line-height:1.45;color:var(--vt-mute-2);}
+.aside{flex:0 0 auto;display:flex;align-items:center;gap:8px;}
+.footer{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:20px;}

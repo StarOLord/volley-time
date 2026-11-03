@@ -1,0 +1,9 @@
+/* Панель вступления: раскладка и цвет текста; поверхность — Card raised. */
+.panel{display:flex;flex-direction:column;padding:28px;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+.title{margin-top:20px;}
+.text{margin-top:10px;color:var(--vt-ink-3);text-wrap:pretty;}
+.actions{display:flex;flex-direction:column;gap:10px;margin-top:24px;}
+.note{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:var(--fs-sm);color:var(--vt-mute-2);}
+.noteIcon{flex-shrink:0;color:var(--vt-tg-blue);}
+@media (max-width:620px){.panel{padding:24px;}}

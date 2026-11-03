@@ -1,0 +1,4 @@
+.list{margin-top:4px;}
+/* Разделы кабинета на узком экране: правила `@container vt-narrow` в Tabs.module.css */
+.panel{container:vt-narrow / inline-size;margin-top:4px;}
+.empty{margin-top:12px;padding:20px;}

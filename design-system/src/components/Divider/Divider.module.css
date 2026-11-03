@@ -1,0 +1,7 @@
+/* .vt-divider (слой BENTO BOLD): 1px тоном --vt-bone-2, без внешних отступов — их задаёт страница */
+.divider{height:1px;background:var(--vt-bone-2);}
+
+/* С подписью: линия — подпись — линия (разделитель «или» экрана «Авторизация») */
+.labeled{display:flex;align-items:center;gap:12px;}
+.line{flex:1;height:1px;background:var(--vt-bone-2);}
+.label{font-size:var(--fs-2xs);font-weight:600;line-height:1.4;color:var(--vt-mute);}

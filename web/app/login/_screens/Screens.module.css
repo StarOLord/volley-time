@@ -1,0 +1,56 @@
+/* ============================================================
+   Экраны авторизации — только раскладка и цвет текста из токенов.
+   Вид кнопок, карточек, полей — у компонентов DS.
+   ============================================================ */
+.mt8{margin-top:8px;}
+.notice{margin-bottom:16px;}
+.mt10{margin-top:10px;}
+.mt12{margin-top:12px;}
+.mt20{margin-top:20px;}
+
+.num{font-family:var(--f-num);font-weight:600;letter-spacing:.01em;font-feature-settings:"tnum","lnum";}
+.strong{font-weight:600;}
+.checkGrass{color:var(--vt-grass);flex-shrink:0;}
+
+/* ---------- Веб ---------- */
+.tgBlock{margin-top:32px;} /* 32px до заголовка (поля схлопываются с его 20px); снизу — 32px у ссылок карточки */
+
+
+/* Шаги проверки — блоком по центру карточки (строки внутри — по левому краю, чтобы галочки стояли столбиком). */
+.steps{list-style:none;width:fit-content;margin:16px auto 0;padding:0;display:flex;flex-direction:column;gap:8px;}
+.step{display:flex;align-items:center;gap:10px;font-size:var(--fs-sm);color:var(--vt-mute-2);}
+.stepDone{color:var(--vt-ink);}
+
+.list{display:flex;flex-direction:column;gap:8px;}
+.more{margin-top:8px;font-size:var(--fs-xs);color:var(--vt-mute-2);text-align:center;}
+.form{display:flex;flex-direction:column;gap:12px;}
+
+.factsCard{padding:16px;}
+.facts{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:8px;margin:0;font-size:var(--fs-sm);}
+.facts dt{color:var(--vt-mute-2);}
+.facts dd{margin:0;}
+
+/* ---------- Mini App ---------- */
+.mini{flex:1;display:flex;flex-direction:column;min-height:100%;padding:24px 20px;background:var(--vt-paper);color:var(--vt-ink);}
+.miniCenter{align-items:center;justify-content:center;gap:16px;}
+.miniBody{margin:auto 0;}
+.miniActions{display:flex;flex-direction:column;gap:8px;padding-top:20px;}
+
+.splashMark{width:84px;height:84px;display:flex;align-items:center;justify-content:center;}
+.splashText{text-align:center;}
+.wordAccent{color:var(--vt-flame-ink);}
+.splashSub{margin-top:6px;font-size:var(--fs-sm);color:var(--vt-mute-2);}
+
+.stateIcon{margin-bottom:16px;}
+.miniTitle{line-height:1;text-wrap:balance;}
+.miniSub{margin-top:8px;font-size:var(--fs-sm);line-height:1.5;color:var(--vt-mute-2);text-wrap:pretty;}
+
+.errorCode{padding:12px 14px;margin-top:16px;}
+.errorCodeValue{margin-top:4px;font-family:var(--f-num);font-weight:600;font-size:var(--fs-xs);color:var(--vt-ink-3);}
+
+.userRow{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.userName{font-size:var(--fs-md);font-weight:600;}
+.userHandle{display:flex;align-items:center;gap:4px;margin-top:2px;font-size:var(--fs-xs);color:var(--vt-mute-2);}
+
+.organizer{display:flex;align-items:center;gap:10px;padding:14px;margin-top:16px;}
+.organizerText{flex:1;min-width:0;font-size:var(--fs-sm);}

@@ -1,0 +1,10 @@
+{
+  "identities": [
+    {
+      "name": "volley",
+      "credentials": [{ "accessKey": "volley", "secretKey": "volleysecret" }],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    },
+    { "name": "anonymous", "actions": ["Read:volley"] }
+  ]
+}

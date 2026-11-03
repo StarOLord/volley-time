@@ -1,0 +1,109 @@
+/* Размеры — натуральные (экран уменьшается целиком, см. PhoneMock.module.css) */
+.hint{font-size:var(--fs-base);color:var(--vt-mute-2);}
+
+/* Герой-карточка ближайшей игры */
+.next{position:relative;overflow:hidden;padding:16px;}
+.next::after{
+  content:'';position:absolute;right:-38px;top:-38px;width:116px;height:116px;
+  border-radius:50%;background:var(--vt-orange);
+}
+.over,.nextTime{position:relative;}
+.nextTime{margin-top:8px;}
+.nextMeta{margin-top:6px;color:var(--vt-on-hero-2);}
+.nextCta{margin-top:12px;}
+
+.sectionHead{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;}
+.more{font-size:var(--fs-sm);font-weight:600;color:var(--vt-flame);}
+
+/* Строка расписания: без подложки, ритм — отступ и тонкий разделитель */
+.event{display:flex;align-items:center;gap:12px;padding:8px 2px;}
+.event + .event{box-shadow:inset 0 1px 0 var(--vt-bone-2);}
+.date{width:44px;text-align:center;}
+.eventTitle{font-size:var(--fs-md);font-weight:700;}
+.eventMeta{font-size:var(--fs-sm);color:var(--vt-mute-2);}
+.end{margin-left:auto;}
+
+/* Список групп в каталоге */
+.roster{display:flex;flex-direction:column;gap:12px;}
+
+/* Каталог групп */
+.search{padding:10px 14px;font-size:var(--fs-base);color:var(--vt-mute-2);}
+.chipsRow{display:flex;gap:6px;flex-wrap:wrap;}
+.club{display:flex;align-items:center;gap:10px;padding:10px 12px;}
+.clubText{display:flex;flex-direction:column;flex:1;min-width:0;}
+
+/* ---------- Главная игрока в Mini App — копия web/app/mini (Home, GroupSwitch, EventRow, Section) ---------- */
+.switch{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:6px 12px 6px 6px;}
+.switchText{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.switchName{display:flex;align-items:center;gap:4px;font-size:var(--fs-base);font-weight:700;white-space:nowrap;}
+.switchChevron{color:var(--vt-icon-idle);}
+.switchSub{font-size:var(--fs-xs);color:var(--vt-mute-2);white-space:nowrap;}
+.hello{margin:8px 4px 0;font-size:var(--fs-sm);color:var(--vt-mute-2);}
+.h2{margin:4px 4px 0;}
+
+.homeBento{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr;gap:12px;margin-top:16px;}
+.homeHero{grid-row:span 2;display:flex;flex-direction:column;align-items:flex-start;padding:16px;}
+.homeHeroTime{margin-top:12px;}
+.homeHeroTitle{margin-top:8px;font-size:var(--fs-base);font-weight:600;}
+.homeHeroVenue{margin-top:2px;font-size:var(--fs-xs);color:var(--vt-on-hero-3);}
+.homeHeroSeats{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:auto;padding-top:16px;}
+.homeHeroCount{display:flex;justify-content:space-between;align-items:baseline;font-size:var(--fs-xs);color:var(--vt-on-hero-3);}
+.homeHeroValue{color:var(--vt-on-hero);}
+.homeTile{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:12px;min-height:112px;padding:16px;}
+.homeTileIcon{color:var(--vt-ink-3);}
+.homeTileIconWarm{color:var(--vt-orange-ink);}
+.homeTileLabel{display:block;margin-top:4px;font-size:var(--fs-xs);color:var(--vt-ink-3);}
+
+.homeSection{margin-top:24px;}
+.homeSectionHead{display:flex;align-items:center;min-height:32px;margin:0 4px 8px;}
+.rowSub{display:flex;flex-direction:column;gap:6px;}
+.rowSeats{display:flex;align-items:center;gap:8px;}
+.rowMeter{flex:1;max-width:112px;}
+.rowCount{font-family:var(--f-num);font-weight:700;font-size:var(--fs-sm);color:var(--vt-ink);}
+
+/* ---------- Обзор кабинета — копия WebShell + CabinetShell + Dashboard.module.css ---------- */
+.cab{
+  display:grid;grid-template-columns:240px minmax(0,1fr);height:100%;
+  background:var(--vt-bone);color:var(--vt-ink);font-size:var(--fs-base);line-height:1.4;
+}
+.cabSide{background:var(--vt-paper);padding:24px 14px;display:flex;flex-direction:column;gap:4px;}
+.cabBrand{padding:2px 10px 16px;}
+.cabOrg{display:flex;align-items:center;gap:10px;margin:0 -4px 4px;padding:10px;}
+.cabOrgText{flex:1;min-width:0;display:flex;flex-direction:column;}
+.cabOrgName{font-size:var(--fs-sm);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cabOrgSub{font-size:var(--fs-2xs);color:var(--vt-mute-2);}
+.cabOrgChevron{color:var(--vt-mute);}
+
+.cabMain{min-width:0;overflow:hidden;}
+.cabTop{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 28px;}
+.cabSub{margin-top:2px;font-size:var(--fs-sm);color:var(--vt-mute-2);}
+.cabContent{padding:24px 28px;}
+
+.cabKpi{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);gap:16px;}
+.cabKpiHero{grid-row:span 2;}
+.cabKpiWide{grid-column:span 2;}
+
+.cabGrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start;}
+.cabPanel{padding:20px;min-width:0;}
+.cabHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}
+.cabH{font-size:var(--fs-md);font-weight:700;}
+.cabSum{font-family:var(--f-num);font-size:var(--fs-xs);font-weight:600;color:var(--vt-grass);}
+
+.cabEvents{list-style:none;margin:14px 0 0;padding:0;}
+.cabEvent{display:flex;align-items:center;gap:14px;padding:12px 0;}
+.cabEvent + .cabEvent{border-top:1px solid var(--vt-bone-2);}
+.cabEventBody{flex:1;min-width:0;}
+.cabEventTop{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+.cabEventName{font-size:var(--fs-md);font-weight:600;}
+.cabEventFill{font-family:var(--f-num);font-size:var(--fs-xs);color:var(--vt-mute-2);flex-shrink:0;}
+.cabEventMeta{margin-top:2px;font-size:var(--fs-xs);color:var(--vt-mute-2);}
+.cabMeter{margin-top:8px;}
+
+/* Касса за 4 недели — как BarChart size="md" кабинета: серые столбцы, текущая неделя — flame */
+.cabChart{display:flex;gap:8px;align-items:flex-end;height:90px;margin-top:16px;}
+.cabCol{flex:1;height:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.cabTrack{width:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-end;}
+.cabBar,.cabBarOn{width:100%;border-radius:var(--r-xs);flex-shrink:0;}
+.cabBar{background:var(--vt-stroke-2);}
+.cabBarOn{background:var(--vt-flame);}
+.cabWeek{font-family:var(--f-num);font-size:var(--fs-2xs);color:var(--vt-mute-2);}

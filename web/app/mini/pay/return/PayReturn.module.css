@@ -1,0 +1,7 @@
+/* Экран оплаты — раскладка. Вид блоков — компоненты DS. */
+.card{padding:20px;}
+.account{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;}
+.text{margin-top:12px;font-size:var(--fs-sm);line-height:1.45;color:var(--vt-ink-3);}
+.text b{color:var(--vt-ink);font-weight:600;}
+.hint{margin-top:12px;}
+.open{margin-top:12px;}

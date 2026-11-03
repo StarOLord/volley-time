@@ -1,0 +1,9 @@
+.empty{padding:24px 20px;}
+.hero{display:flex;flex-direction:column;gap:12px;padding:20px;}
+.plan{margin-top:-4px;}
+.left{display:flex;align-items:baseline;gap:8px;}
+.leftText{font-size:var(--fs-sm);color:var(--vt-on-hero-3);}
+.foot{display:flex;justify-content:space-between;gap:8px;font-size:var(--fs-xs);color:var(--vt-on-hero-3);}
+.code{font-family:var(--f-mono);}
+.buy{margin-top:12px;}
+.num{font-family:var(--f-num);font-weight:700;font-size:var(--fs-sm);}

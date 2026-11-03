@@ -1,0 +1,19 @@
+/* Карточка события — раскладка: состав слева, сводка справа. */
+.layout{display:grid;grid-template-columns:minmax(0, 1.5fr) minmax(0, 1fr);gap:16px;align-items:start;}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0;}
+
+/* Параметры */
+.params{padding:16px;}
+.title{margin:0;font-size:var(--fs-base);font-weight:700;letter-spacing:-.01em;}
+.dl{
+  display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:10px;
+  margin:12px 0 14px;font-size:var(--fs-sm);
+}
+.dl dt{color:var(--vt-mute-2);}
+.dl dd{margin:0;min-width:0;}
+.num{font-family:var(--f-num);font-feature-settings:"tnum","lnum";font-weight:600;}
+.hint{font-size:var(--fs-xs);color:var(--vt-mute-2);}
+
+@media (max-width:1180px){
+  .layout{grid-template-columns:minmax(0, 1fr);}
+}

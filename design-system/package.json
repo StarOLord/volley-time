@@ -1,0 +1,36 @@
+{
+  "name": "@volley/design-system",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Volley Time design-system: переиспользуемые React-компоненты + Storybook",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles/tokens.css": "./src/styles/tokens.css",
+    "./styles/global.css": "./src/styles/global.css",
+    "./assets/logo/vt-mark-color.svg": "./src/assets/logo/vt-mark-color.svg"
+  },
+  "scripts": {
+    "storybook": "storybook dev -p 6007 --no-open",
+    "build-storybook": "storybook build"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@storybook/addon-essentials": "^8.6.14",
+    "@storybook/react-vite": "^8.6.14",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "storybook": "^8.6.14",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  }
+}

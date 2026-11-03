@@ -1,0 +1,11 @@
+.empty{margin-top:12px;padding:20px;}
+.cards{display:flex;flex-direction:column;gap:12px;margin-top:12px;}
+.card{padding:0 0 14px;overflow:hidden;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px;}
+.actions{display:flex;gap:8px;margin-top:12px;padding:0 16px;}
+.actions:empty{display:none;}
+.action{flex:1;}
+.past{margin-top:12px;}
+.date{width:48px;font-family:var(--f-num);font-weight:700;font-size:var(--fs-xs);color:var(--vt-mute-2);}
+.cancelled{color:var(--vt-rose);}
+.num{font-family:var(--f-num);font-weight:700;font-size:var(--fs-sm);}

@@ -1,0 +1,207 @@
+/* ============================================================
+   Volley Time — токены дизайн-системы (Light + Dark)
+   ИСТОЧНИК: блок «Design Tokens» макетов art/ (эталон —
+   art/Volley Time Brand System.html; блок одинаков во всех бандлах).
+   Этот файл — ПРОИЗВОДНЫЙ: руками не править. Меняется макет →
+   `npm run art:sync` → `npm run lint:ds` (правило tokens-drift покажет
+   расхождения) → правка здесь (см. CLAUDE.md → «Синхронизация токенов»).
+   STYLE_GUIDE.md — такая же производная выжимка.
+
+   Имена и значения блоков 1–2 — 1:1 с макетом. Блок 3 — расширение:
+   токены, которых в `:root` макета нет (литералы из CSS макета и слой
+   лендинга); у каждого запись в design-system/tokens/tokens-map.json.
+
+   ТЕМА: :root — Light. Dark включается только явно: атрибутом
+   <html data-theme="dark"> или классом .vt-dark на контейнере (как в макете).
+   Системная тема сама Dark не включает — лендинг в макете только светлый.
+   ============================================================ */
+
+/* ---------- 1. Токены макета (Light) ---------- */
+:root{
+  /* Neutrals — cool greys, white canvas (Bento Bold) */
+  --vt-paper:      #FFFFFF;
+  --vt-bone:       #F4F4F6;       /* tile surface */
+  --vt-bone-2:     #ECECF0;       /* pressed / track / row separator */
+  --vt-stroke:     #EEEEF2;       /* hairline, rarely used */
+  --vt-stroke-2:   #E3E3E8;
+  --vt-ink:        #15161A;
+  --vt-ink-2:      #26272D;
+  --vt-ink-3:      #3D3E45;
+  --vt-mute:       #6A6B73;       /* 5.3:1 on white */
+  --vt-mute-2:     #5B5C64;
+  --vt-icon-idle:  #80828C;       /* idle interactive icons */
+  --vt-hairline:   #D9D9DF;       /* dividers only — never icons or text */
+
+  /* Brand */
+  --vt-flame:      #2437C9;       /* brand blue — actions, focus */
+  --vt-flame-deep: #1A2AA3;
+  --vt-blue-ink:   #1F2E96;       /* hero surfaces (from logo) */
+  --vt-orange:     #FF6B1F;       /* energy accent (from logo) */
+  --vt-orange-soft:#FFE9DC;
+  --vt-blue-soft-tile:#E8EBFF;
+
+  /* Semantic */
+  --vt-amber:      #FFB627;
+  --vt-grass:      #456F34;       /* success — 5.9:1 on white */
+  --vt-rose:       #BE2F3F;       /* danger — 5.7:1 on white */
+  --vt-grass-ink:  #33521F;
+  --vt-rose-ink:   #96222F;
+  --vt-amber-ink:  #74490A;
+  --vt-flame-ink:  color-mix(in oklab, var(--vt-flame) 74%, black);
+
+  /* Derived accent surfaces — follow --vt-flame when the accent tweak changes */
+  --vt-ring:        color-mix(in oklab, var(--vt-flame) 22%, transparent);
+  --vt-accent-soft: color-mix(in oklab, var(--vt-flame) 12%, transparent);
+  --vt-amber-soft:  color-mix(in oklab, var(--vt-amber) 16%, transparent);
+  --vt-grass-soft:  color-mix(in oklab, var(--vt-grass) 14%, transparent);
+  --vt-rose-soft:   color-mix(in oklab, var(--vt-rose) 11%, transparent);
+  --vt-focus:       var(--vt-ink);
+  --vt-on-accent:   #FFFFFF;
+  --vt-tg-blue:     #2AABEE;
+  --vt-night:       #15161A;       /* constant dark — dock, avatar gradients */
+  --vt-raised:      #FFFFFF;       /* lifted surface above the canvas */
+  --vt-dock:        #15161A;       /* floating tab bar */
+  --vt-dock-idle:   #8A8C96;
+  --vt-inverse-bg:  #15161A;       /* highlighted cell — flips per theme */
+  --vt-inverse-fg:  #FFFFFF;
+  --vt-orange-ink:  #A33C08;
+
+  /* Elevation — tone and shadow separate surfaces, not outlines */
+  --vt-shadow-card:   0 1px 2px rgba(21,22,26,.04), 0 10px 28px -10px rgba(21,22,26,.14);
+  --vt-shadow-float:  0 14px 32px -8px rgba(21,22,26,.30);
+  --vt-shadow-accent: 0 16px 32px -16px rgba(21,22,26,.28);
+
+  /* Radii & spacing — 4·8·12·16·20·24·32 */
+  --r-xs: 4px; --r-sm: 8px; --r-chip: 10px; --r-field: 12px; --r-btn: 14px; --r-tile: 18px; --r-card: 20px; --r-pill: 999px;
+  /* Spacing — 4-pt grid with 2-pt half-steps for tight UI */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-8:32px; --s-10:40px; --s-12:48px;
+
+  /* Type scale — 13 steps, no half pixels */
+  --fs-2xs: 11px; --fs-xs: 12px; --fs-sm: 13px; --fs-base: 14px; --fs-md: 16px; --fs-lg: 18px; --fs-xl: 20px;
+  --fs-2xl: 24px; --fs-3xl: 28px; --fs-4xl: 34px; --fs-5xl: 44px; --fs-6xl: 56px; --fs-7xl: 72px;
+
+  /* Text on hero (blue / ink) surfaces */
+  --vt-on-hero:      #FFFFFF;
+  --vt-on-hero-2:    rgba(255,255,255,.86);
+  --vt-on-hero-3:    rgba(255,255,255,.74);
+  --vt-on-hero-line: rgba(255,255,255,.22);
+  --vt-on-hero-fill: rgba(255,255,255,.14);
+  --vt-grass-on-hero:#C4F2AE;
+  --vt-meter-ok-on-hero:   #9EDB86;
+  --vt-amber-on-hero:      #FFC94D;
+  --vt-rose-on-hero:       #FF9AA6;
+  --vt-rose-on-ink:        #FFB4BC;
+
+  /* Overlays & elevation */
+  --vt-scrim:        rgba(14,14,16,.45);
+  --vt-toast-bg:     rgba(14,14,16,.88);
+  --vt-seg-shadow:   0 1px 2px rgba(0,0,0,.06);
+  --vt-sheet-shadow: 0 -12px 32px rgba(0,0,0,.18);
+  --vt-pop-shadow:   0 12px 32px rgba(0,0,0,.15), 0 0 0 .5px rgba(0,0,0,.04);
+  --vt-modal-shadow: 0 24px 48px rgba(0,0,0,.25);
+  --vt-toast-shadow: 0 8px 24px rgba(0,0,0,.25);
+  --vt-blur-locked:  6px;                    /* размытие превью выключенного модуля под карточкой «Включить» */
+  --vt-toast-bottom: 32px;                   /* отступ тоста от низа окна; Phone поднимает его над таб-баром */
+  --vt-inset-top:    0px;                    /* безопасная зона сверху: в Telegram — строка состояния и кнопки «Закрыть» / «⋯» (ставит Mini App) */
+  --vt-inset-bottom: env(safe-area-inset-bottom);  /* безопасная зона снизу: полоска «домой» iPhone (в Telegram — из safeAreaInset) */
+
+  /* Type */
+  --f-display: 'Oswald', 'Golos Text', system-ui, sans-serif;
+  --f-body:    'Golos Text', system-ui, sans-serif;
+  --f-num:     'Oswald', 'Golos Text', system-ui, sans-serif;
+  --f-mono:    ui-monospace, 'SF Mono', Menlo, Consolas, monospace;   /* only for codes / ids */
+  --text-cap:  var(--fs-2xs);
+  --text-nano: var(--fs-2xs);
+
+  /* Surface-aware controls: контрол берёт заливку не напрямую, а из --vt-ctl.
+     Поверхность (Card) переопределяет --vt-ctl у себя — см. components/cards.md. */
+  --vt-ctl:       var(--vt-bone);      /* на белом холсте: серый */
+  --vt-ctl-hover: var(--vt-bone-2);
+  --vt-ctl-lift:  none;
+  --vt-ctl-ink:   var(--vt-ink);
+  --vt-ctl-chip:  var(--vt-bone-2);
+  --vt-ctl-track: var(--vt-bone-2);    /* дорожка сегмента, выключенный тумблер */
+}
+
+/* ---------- 2. Токены макета (Dark) ---------- */
+:root[data-theme="dark"], .vt-dark{
+  --vt-paper:      #0F1013;
+  --vt-bone:       #1A1B20;
+  --vt-bone-2:     #24252B;
+  --vt-stroke:     #2A2B31;
+  --vt-stroke-2:   #34353C;
+  --vt-ink:        #F2F2F5;
+  --vt-ink-2:      #DADAE0;
+  --vt-ink-3:      #B9BAC2;
+  --vt-mute:       #9B9CA5;
+  --vt-mute-2:     #B0B1BA;
+  --vt-icon-idle:  #8C8D96;
+  --vt-hairline:   #3A3B42;
+  --vt-grass:      #7FBF66;
+  --vt-rose:       #F2707E;
+  --vt-grass-ink:  #A8DE92;
+  --vt-rose-ink:   #FFA3AD;
+  --vt-amber-ink:  #FFD07A;
+  --vt-flame-ink:  color-mix(in oklab, var(--vt-flame) 55%, white);
+  --vt-focus:      #F2F2F5;
+  --vt-shadow-card: 0 1px 2px rgba(0,0,0,.4), 0 10px 28px -10px rgba(0,0,0,.6);
+  --vt-orange-soft:#3A2418;
+  --vt-blue-soft-tile:#1E2447;
+  --vt-raised:     #23242B;
+  --vt-dock:       #24252C;
+  --vt-dock-idle:  #8C8D96;
+  --vt-inverse-bg: #F2F2F5;
+  --vt-inverse-fg: #15161A;
+  --vt-orange-ink: #FFB38A;
+  --vt-shadow-float: 0 14px 32px -8px rgba(0,0,0,.65);
+  --vt-ctl: var(--vt-bone);
+  --vt-ctl-hover: var(--vt-bone-2);
+  --vt-ctl-chip: var(--vt-bone-2);
+  --vt-ctl-track: var(--vt-bone-2);
+}
+
+/* ---------- 3. Расширение (в :root макета этих токенов нет) ----------
+   Источник и причина каждого — design-system/tokens/tokens-map.json.
+   Новый токен сюда — только вместе с записью в карте (ds-lint: tokens-drift). */
+:root{
+  /* 3.1. Литералы из CSS Brand System, поднятые в токены */
+  --r-btn-sm:  12px;                       /* .vt-btn--sm */
+  --r-btn-lg:  16px;                       /* .vt-btn--lg */
+  --vt-mine:   var(--vt-blue-ink);         /* .vt-chip--mine — «Иду» */
+  --vt-ctl-tone:         var(--vt-paper);        /* контрол на тоновой плитке: инверсия тона */
+  --vt-ctl-tone-hover:   var(--vt-paper);
+  --vt-ctl-tone-lift:    var(--vt-shadow-card);  /* hover — подъём, не затемнение */
+  --vt-ctl-raised:       var(--vt-bone);         /* контрол на белой приподнятой карточке */
+  --vt-ctl-raised-hover: var(--vt-bone-2);
+  --vt-ctl-raised-chip:  var(--vt-bone-2);
+
+  /* 3.2. Слой лендинга (art/Volley Time Landing.html) */
+  --vt-orange-deep: #EE5A10;               /* hover оранжевой CTA */
+  --r-block:  28px;                        /* маркетинговая плитка (бенто, шаги, тарифы) */
+  --r-stage:  32px;                        /* сцена героя, экран устройства */
+  --r-banner: 36px;                        /* финальный баннер */
+  --r-band:   40px;                        /* секция-лента во всю ширину, корпус устройства */
+  --fs-8xl:   96px;                        /* номер шага */
+  --fs-display-1: clamp(64px, 8.6vw, 132px);   /* заголовок героя */
+  --fs-display-2: clamp(48px, 7vw, 104px);     /* финальный баннер */
+  --fs-display-3: clamp(40px, 6vw, 80px);      /* заголовок секции */
+  --fs-display-4: clamp(40px, 5vw, 72px);      /* заголовок секции в узкой колонке */
+  --fs-title-1:   clamp(34px, 3.6vw, 52px);    /* плитка-аудитория */
+  --fs-title-2:   clamp(28px, 3vw, 40px);      /* плитка «было / стало» */
+  --fs-title-3:   clamp(26px, 2.4vw, 34px);    /* плитка бенто */
+
+  /* 3.3. Продукт: переписка поддержки (админка) */
+  --vt-bubble-in:     var(--vt-bone);          /* сообщение собеседника на белой панели */
+  --vt-bubble-out:    var(--vt-blue-ink);      /* наш ответ (уходит пользователю) */
+  --vt-bubble-out-fg: var(--vt-on-hero);       /* текст нашего ответа */
+  --vt-bubble-note:   var(--vt-amber-soft);    /* внутренняя заметка — пользователю не уходит */
+}
+:root[data-theme="dark"], .vt-dark{
+  --vt-mine:   #3B4CD6;
+  --vt-ctl-tone:         #2B2C33;          /* в Dark «белый» = светлее поверхности */
+  --vt-ctl-tone-hover:   #34353D;
+  --vt-ctl-tone-lift:    none;
+  --vt-ctl-raised:       var(--vt-bone-2);
+  --vt-ctl-raised-hover: #2B2C33;
+  --vt-ctl-raised-chip:  #2B2C33;
+}

@@ -1,0 +1,266 @@
+# Volley Time на сервере: один compose-файл для prod и staging, значения — из deploy/.env.<env>.
+#
+#   deploy/scripts/compose.sh prod up -d          # = docker compose -p volley-prod --env-file deploy/.env.prod -f deploy/compose.yml up -d
+#   deploy/scripts/compose.sh staging logs -f api
+#
+# Образы — из GHCR (собирает .github/workflows/deploy.yml). Наружу порты не публикуются: снаружи только
+# Caddy (deploy/caddy) — он подключён к сети каждого стека (volley-prod, volley-staging) и ходит к
+# web / api / bot / s3 по именам контейнеров volley-<env>-<сервис>. Внутри стека сервисы зовут друг друга
+# по именам сервисов (api, postgres, s3…) — у каждого стека своя сеть, имена не пересекаются.
+#
+# Локальная разработка — корневой docker-compose.yml, этот файл её не касается.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+# Окружение бэкенда (api, worker, bot, migrate). Пустое обязательное значение валит `docker compose config`.
+x-backend-env: &backend-env
+  NODE_ENV: production
+  DEPLOY_ENV: ${ENV_NAME:?}
+  BRAND: ${BRAND:-volleytime}
+  APP_URL: ${APP_URL:?}
+  API_PORT: "4000"
+  BOT_PORT: "4001"
+  DATABASE_URL: postgres://volley:${POSTGRES_PASSWORD:?}@postgres:5432/volley
+  REDIS_URL: redis://redis:6379
+  TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?}
+  TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:?}
+  # Бот поддержки: пусто — поддержка в основном боте
+  SUPPORT_BOT_TOKEN: ${SUPPORT_BOT_TOKEN:-}
+  SUPPORT_BOT_USERNAME: ${SUPPORT_BOT_USERNAME:-volleytime_help_bot}
+  TELEGRAM_WEBHOOK_URL: ${TELEGRAM_WEBHOOK_URL:?}
+  TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:?}
+  TELEGRAM_DRY_RUN: ${TELEGRAM_DRY_RUN:-false}
+  APP_SECRET: ${APP_SECRET:?}
+  AUTH_DEV_LOGIN: "false"
+  SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-30}
+  CORS_ORIGINS: ${CORS_ORIGINS:?}
+  S3_ENDPOINT: http://s3:9000
+  S3_PRESIGN_ENDPOINT: ${FILES_URL:?}
+  S3_PUBLIC_URL: ${FILES_URL:?}/${S3_BUCKET:-volley}
+  S3_REGION: us-east-1
+  S3_BUCKET: ${S3_BUCKET:-volley}
+  S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+  S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+  BILLING_ENABLED: ${BILLING_ENABLED:-false}
+  CREDITS_SALE_ENABLED: ${CREDITS_SALE_ENABLED:-false}
+  PAYMENTS_PROVIDER: ${PAYMENTS_PROVIDER:-fake}
+  API_PUBLIC_URL: ${API_PUBLIC_URL:?}
+  MERCHANT_ENC_KEY: ${MERCHANT_ENC_KEY:?}
+  PLATFORM_PAYMENT_DETAILS: ${PLATFORM_PAYMENT_DETAILS:-Реквизиты для оплаты пришлёт поддержка}
+  METRICS_TOKEN: ${METRICS_TOKEN:?}
+  CF_ACCESS_TEAM_DOMAIN: ${CF_ACCESS_TEAM_DOMAIN:-}
+  CF_ACCESS_AUD: ${CF_ACCESS_AUD:-}
+  INDEXNOW_KEY: ${INDEXNOW_KEY:-}
+  SENTRY_DSN: ${SENTRY_DSN:-}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+x-backend: &backend
+  image: ${IMAGE_PREFIX:?}/volley-backend:${BACKEND_TAG:?}
+  environment: *backend-env
+  init: true
+  restart: unless-stopped
+  logging: *logging
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+    s3: { condition: service_started }
+    migrate: { condition: service_completed_successfully }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: volley-${ENV_NAME:?}-postgres
+    environment:
+      POSTGRES_USER: volley
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: volley
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U volley -d volley"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    logging: *logging
+    deploy:
+      resources:
+        limits:
+          memory: ${MEM_POSTGRES:-1g}
+
+  redis:
+    image: redis:7-alpine
+    container_name: volley-${ENV_NAME:?}-redis
+    # BullMQ: очереди нельзя вытеснять (noeviction); AOF — задачи переживают перезапуск
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "${REDIS_MAXMEMORY:-200mb}", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    logging: *logging
+    deploy:
+      resources:
+        limits:
+          memory: ${MEM_REDIS:-256m}
+
+  # S3 (SeaweedFS): логотипы и выгрузки. Ключи — из .env (s3.json собирается при старте),
+  # бакет создаёт api при старте, анонимам — только чтение бакета (логотипы по S3_PUBLIC_URL).
+  # Снаружи доступен через Caddy как FILES_URL: presigned PUT из браузера и публичные файлы.
+  s3:
+    image: chrislusf/seaweedfs:4.47
+    container_name: volley-${ENV_NAME:?}-s3
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        mkdir -p /etc/seaweedfs
+        printf '{"identities":[{"name":"volley","credentials":[{"accessKey":"%s","secretKey":"%s"}],"actions":["Admin","Read","Write","List","Tagging"]},{"name":"anonymous","actions":["Read:%s"]}]}' \
+          "$$S3_ACCESS_KEY" "$$S3_SECRET_KEY" "$$S3_BUCKET" > /etc/seaweedfs/s3.json
+        exec /entrypoint.sh server -dir=/data -s3 -s3.port=9000 -s3.config=/etc/seaweedfs/s3.json
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+      S3_BUCKET: ${S3_BUCKET:-volley}
+    volumes:
+      - s3data:/data
+    restart: unless-stopped
+    logging: *logging
+    deploy:
+      resources:
+        limits:
+          memory: ${MEM_S3:-512m}
+
+  # Миграции до старта api / worker / bot. SEED=1 — только на staging и только при первом запуске.
+  migrate:
+    image: ${IMAGE_PREFIX:?}/volley-backend:${BACKEND_TAG:?}
+    container_name: volley-${ENV_NAME:?}-migrate
+    command: ["sh", "-c", "node dist/db/migrate.js && if [ \"$$SEED\" = 1 ]; then node dist/db/seed.js; fi"]
+    environment:
+      <<: *backend-env
+      SEED: ${SEED:-0}
+      SEED_OWNER_TG_ID: ${SEED_OWNER_TG_ID:-}
+      SEED_ADMIN_TG_ID: ${SEED_ADMIN_TG_ID:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+    logging: *logging
+    deploy:
+      resources:
+        limits:
+          memory: ${MEM_MIGRATE:-512m}
+
+  api:
+    <<: *backend
+    container_name: volley-${ENV_NAME:?}-api
+    command: ["node", "dist/main.api.js"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: ${MEM_API:-768m}
+
+  worker:
+    <<: *backend
+    container_name: volley-${ENV_NAME:?}-worker
+    command: ["node", "dist/main.worker.js"]
+    deploy:
+      resources:
+        limits:
+          memory: ${MEM_WORKER:-512m}
+
+  # Бот в режиме webhook (TELEGRAM_WEBHOOK_URL задан): Caddy → bot:4001 /telegram/webhook
+  bot:
+    <<: *backend
+    container_name: volley-${ENV_NAME:?}-bot
+    command: ["node", "dist/main.bot.js"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4001/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: ${MEM_BOT:-256m}
+
+  # Сайт, кабинет и Mini App. API — через прокси Next (/api/v1 → http://api:4000, адрес вшит в образ при
+  # сборке, см. Dockerfile), браузеру адрес API не нужен. NEXT_PUBLIC_TG_BOT_ID / USERNAME тоже вшиты
+  # (deploy.yml, тег web prod-* / staging-*). API_URL здесь — для серверных запросов Next (ISR каталога).
+  web:
+    image: ${IMAGE_PREFIX:?}/volley-web:${WEB_TAG:?}
+    container_name: volley-${ENV_NAME:?}-web
+    environment:
+      NODE_ENV: production
+      API_URL: http://api:4000
+      # Файл ключа IndexNow (/indexnow-key.txt) — тот же ключ, что у api; пусто — 404
+      INDEXNOW_KEY: ${INDEXNOW_KEY:-}
+    init: true
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+    restart: unless-stopped
+    logging: *logging
+    deploy:
+      resources:
+        limits:
+          memory: ${MEM_WEB:-768m}
+
+  # Ежедневный pg_dump в ../backups/<env> (BACKUP_KEEP_DAYS) и копия в Cloudflare R2 через rclone
+  # (BACKUP_REMOTE, BACKUP_REMOTE_KEEP_DAYS). Проверка: deploy/scripts/compose.sh <env> run --rm backup /infra/restore-check.sh
+  backup:
+    image: ${IMAGE_PREFIX:?}/volley-backup:${BACKEND_TAG:?}
+    container_name: volley-${ENV_NAME:?}-backup
+    environment:
+      PGHOST: postgres
+      PGUSER: volley
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      PGDATABASE: volley
+      BACKUP_AT: ${BACKUP_AT:-03:30}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-7}
+      BACKUP_REMOTE: ${BACKUP_REMOTE:-}
+      BACKUP_REMOTE_KEEP_DAYS: ${BACKUP_REMOTE_KEEP_DAYS:-30}
+      # rclone-remote «r2» целиком из окружения — конфиг-файл не нужен
+      RCLONE_CONFIG_R2_TYPE: s3
+      RCLONE_CONFIG_R2_PROVIDER: Cloudflare
+      RCLONE_CONFIG_R2_ENDPOINT: ${R2_ENDPOINT:-}
+      RCLONE_CONFIG_R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      RCLONE_CONFIG_R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      RCLONE_CONFIG_R2_NO_CHECK_BUCKET: "true"
+    volumes:
+      - ../backups/${ENV_NAME:?}:/backups
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: unless-stopped
+    logging: *logging
+    deploy:
+      resources:
+        limits:
+          memory: ${MEM_BACKUP:-256m}
+
+networks:
+  # Сеть стека с фиксированным именем: к ней подключается Caddy (deploy/caddy/compose.yml)
+  default:
+    name: volley-${ENV_NAME:?}
+
+volumes:
+  pgdata:
+  redisdata:
+  s3data:

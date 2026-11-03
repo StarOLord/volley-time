@@ -1,0 +1,22 @@
+.chip{
+  display:inline-flex;align-items:center;gap:6px;
+  border-radius:var(--r-chip);
+  font-weight:600;line-height:1.4;white-space:nowrap;
+}
+.sm{padding:4px 8px;font-size:var(--fs-xs);}
+.md{padding:6px 12px;font-size:var(--fs-sm);}
+.pill{border-radius:var(--r-pill);}
+
+/* neutral берёт заливку у поверхности (см. components/cards.md) */
+.neutral{background:var(--vt-ctl-chip);color:var(--vt-ctl-ink);}
+.solid{background:var(--vt-ink);color:var(--vt-paper);}
+.flame,.queue{background:var(--vt-accent-soft);color:var(--vt-flame-ink);}
+.orange{background:color-mix(in oklab, var(--vt-orange) 12%, transparent);color:var(--vt-orange-ink);}
+.accent{background:var(--vt-orange);color:var(--vt-on-accent);}
+.amber{background:var(--vt-amber-soft);color:var(--vt-amber-ink);}
+.grass{background:var(--vt-grass-soft);color:var(--vt-grass-ink);}
+.rose{background:var(--vt-rose-soft);color:var(--vt-rose-ink);}
+.mine{background:var(--vt-mine);color:var(--vt-on-hero);}
+.state{background:var(--vt-bone-2);color:var(--vt-ink-3);}
+
+.dot::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;}

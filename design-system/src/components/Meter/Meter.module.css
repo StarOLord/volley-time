@@ -1,0 +1,13 @@
+.meter{height:6px;background:var(--vt-bone-2);border-radius:var(--r-pill);overflow:hidden;}
+.bar{display:block;height:100%;border-radius:inherit;transition:width .3s ease;}
+.flame{background:var(--vt-flame);}
+.grass{background:var(--vt-grass);}
+.amber{background:var(--vt-amber);}
+.rose{background:var(--vt-rose);}
+
+/* На синей поверхности: цвета шкалы мест — on-hero; синий не виден на синем → оранжевый (энергия) */
+.onHero{background:var(--vt-on-hero-line);}
+.onHero .flame{background:var(--vt-orange);}
+.onHero .grass{background:var(--vt-meter-ok-on-hero);}
+.onHero .amber{background:var(--vt-amber-on-hero);}
+.onHero .rose{background:var(--vt-rose-on-hero);}

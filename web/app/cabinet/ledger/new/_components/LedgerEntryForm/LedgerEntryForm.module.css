@@ -1,0 +1,29 @@
+/* Новая запись в кассе — раскладка формы. */
+.form{max-width:640px;}
+.kind{margin-bottom:16px;}
+
+.card{padding:24px;}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px;}
+.stack{display:flex;flex-direction:column;gap:14px;}
+
+/* Подпись группы выбора — как .vt-label у Field */
+.label{display:block;margin-bottom:6px;font-size:var(--fs-xs);font-weight:600;color:var(--vt-mute-2);}
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.methods{display:flex;gap:6px;}
+.method{flex:1;justify-content:center;}
+
+.comment{margin-top:14px;}
+
+/* Низ карточки: баланс после записи слева, кнопки «Отмена» / «Сохранить» справа */
+.divider{margin:24px 0 16px;}
+.footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;}
+.summary{display:flex;flex-direction:column;gap:2px;}
+.summaryLabel{font-size:var(--fs-xs);color:var(--vt-mute-2);}
+.actions{display:flex;gap:8px;margin-left:auto;}
+
+@media (max-width:720px){
+  .cols{grid-template-columns:1fr;}
+  .card{padding:16px;}
+  .actions{width:100%;}
+  .actions > *{flex:1;}
+}

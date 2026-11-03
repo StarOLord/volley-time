@@ -1,0 +1,20 @@
+/* Карточка группы в каталоге: только раскладка и цвет текста; поверхность — Card. */
+.link{display:block;height:100%;border-radius:var(--r-block);color:inherit;}
+.card{display:flex;flex-direction:column;height:100%;padding:28px;transition:translate .3s cubic-bezier(.2,.7,.2,1);}
+@media (pointer: fine){.link:hover .card{translate:0 -5px;}}
+
+.head{display:flex;align-items:center;gap:14px;}
+.titles{display:flex;flex-direction:column;gap:4px;min-width:0;}
+.name{overflow-wrap:anywhere;}
+
+.tagline{margin-top:16px;color:var(--vt-ink-3);text-wrap:pretty;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+
+.foot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:auto;padding-top:24px;}
+.next{display:flex;flex-direction:column;gap:2px;font-size:var(--fs-base);}
+.nextDate{font-weight:600;color:var(--vt-ink);}
+.seats{color:var(--vt-mute-2);}
+.full{color:var(--vt-rose);}
+.price{flex-shrink:0;}
+
+@media (max-width:620px){.card{padding:24px;}}

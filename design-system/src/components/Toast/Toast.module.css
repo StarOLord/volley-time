@@ -1,0 +1,30 @@
+/* Тост (Toast из app-nav.jsx макета). Пилюля в одну строку. */
+.toast{
+  display:inline-block;
+  max-width:100%;
+  padding:10px 16px;
+  border-radius:var(--r-pill);
+  font-size:var(--fs-sm);font-weight:500;line-height:1.4;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:var(--vt-toast-shadow);
+}
+
+/* В макете текст --vt-on-hero (белый); в Dark --vt-ink светлый — текст --vt-paper (⚑) */
+.default{background:var(--vt-ink);color:var(--vt-paper);}
+.danger{background:var(--vt-rose);color:var(--vt-on-accent);}
+
+/* Live-область: всегда в DOM, внизу по центру; клики сквозь неё проходят */
+.viewport{
+  position:fixed;left:0;right:0;bottom:var(--vt-toast-bottom);z-index:80;
+  display:flex;justify-content:center;
+  padding:0 16px;
+  pointer-events:none;
+}
+
+.floating{animation:toast-in .18s ease-out;}
+
+@keyframes toast-in{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+@media (prefers-reduced-motion: reduce){
+  .floating{animation:none;}
+}

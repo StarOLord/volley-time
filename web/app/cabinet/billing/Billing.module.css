@@ -1,0 +1,86 @@
+/* ============================================================
+   Credits & биллинг (WebBilling) — только раскладка.
+   ============================================================ */
+
+.grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);
+  gap:16px;
+  align-items:start;
+}
+.left{display:flex;flex-direction:column;gap:14px;min-width:0;}
+
+.h{font-size:var(--fs-md);font-weight:700;letter-spacing:-.01em;}
+.hSm{font-size:var(--fs-base);font-weight:700;letter-spacing:-.01em;}
+.note{font-size:var(--fs-xs);color:var(--vt-mute-2);}
+
+/* ---------- Баланс ---------- */
+.balance{position:relative;overflow:hidden;padding:24px;}
+.balance > *{position:relative;}
+/* Декоративный круг, срезан правым нижним углом. */
+.balance > .orb{
+  position:absolute;right:-32px;bottom:-32px;
+  width:160px;height:160px;
+  border-radius:var(--r-pill);
+  background:var(--vt-orange);
+  opacity:.28;
+  pointer-events:none;
+}
+.balanceValue{margin-top:6px;}
+.rule{margin-top:8px;font-size:var(--fs-sm);color:var(--vt-on-hero-2);}
+.buy{margin-top:16px;}
+
+/* ---------- Баннер доступа и бесплатный период ---------- */
+.notice{margin-bottom:16px;}
+.request{padding:24px;}
+.infinity{line-height:.8;margin-top:6px;}
+.period{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;}
+.periodDate{font-family:var(--f-num);font-size:var(--fs-xl);font-weight:700;}
+
+/* ---------- Расход ---------- */
+.spend{padding:16px;}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}
+.spendChart{margin-top:14px;}
+.spendNote{margin-top:14px;}
+
+/* ---------- Счета, ждущие оплаты ---------- */
+.invoices{list-style:none;margin:10px 0 0;padding:0;}
+.invoice{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;}
+.invoice + .invoice{border-top:1px solid var(--vt-bone-2);}
+.invoiceText{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.invoiceNum{font-family:var(--f-num);font-size:var(--fs-sm);font-weight:700;}
+.details{margin-top:10px;white-space:pre-line;}
+
+/* ---------- Окно «Счёт создан» ---------- */
+.detailsCard{padding:12px 14px;}
+.detailsText{margin-top:4px;font-size:var(--fs-sm);line-height:1.5;white-space:pre-line;}
+
+/* ---------- Окно «Купить credits» ---------- */
+.packs{display:grid;gap:8px;}
+.packLabel{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.paymentNote{margin-top:12px;}
+
+/* ---------- История ---------- */
+.historyCard{padding:24px;min-width:0;}
+.history{list-style:none;margin:10px 0 0;padding:0;}
+.op{
+  display:flex;align-items:center;gap:14px;
+  padding:10px 0;
+  font-size:var(--fs-sm);
+}
+.op + .op{border-top:1px solid var(--vt-bone-2);}
+.opDate{width:60px;flex-shrink:0;font-family:var(--f-num);font-size:var(--fs-2xs);color:var(--vt-mute-2);}
+.opText{flex:1;min-width:0;}
+.opPaid{width:60px;flex-shrink:0;text-align:right;font-family:var(--f-num);font-size:var(--fs-2xs);color:var(--vt-mute-2);}
+.opDelta{width:40px;flex-shrink:0;text-align:right;font-family:var(--f-num);font-weight:700;}
+.plus{color:var(--vt-grass);}
+
+/* ---------- Адаптив ---------- */
+@media (max-width:1180px){
+  .grid{grid-template-columns:minmax(0,1fr);}
+}
+@media (max-width:720px){
+  .op{flex-wrap:wrap;gap:6px 14px;}
+  .opText{flex-basis:calc(100% - 74px);}
+}
+.historyEmpty{margin-top:14px;}

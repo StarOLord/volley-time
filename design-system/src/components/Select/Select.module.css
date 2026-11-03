@@ -1,0 +1,89 @@
+.root{display:block;}
+
+/* .vt-label — как у Field */
+.label{
+  display:block;margin-bottom:6px;
+  font-size:var(--fs-xs);font-weight:600;color:var(--vt-mute-2);
+}
+
+/* Якорь панели: только поле, без подписи и текста ошибки */
+.anchor{position:relative;}
+
+/* Поле-кнопка (.vt-field слоя BENTO BOLD): заливка поверхности, без обводки */
+.trigger{
+  display:flex;align-items:center;gap:8px;width:100%;
+  border-radius:var(--r-field);
+  background:var(--vt-ctl);color:var(--vt-ctl-ink);
+  border:1px solid transparent;
+  font:inherit;line-height:1.4;text-align:left;
+  cursor:pointer;
+  transition:border-color .12s,box-shadow .12s,background .12s;
+}
+.md{padding:10px 12px;font-size:var(--fs-base);}
+.sm{padding:8px 12px;font-size:var(--fs-sm);}
+@media (hover:hover){.trigger:hover{background:var(--vt-ctl-hover);}}
+
+/* Открыт или в фокусе с клавиатуры — вид фокуса Field: белое, синяя рамка, кольцо */
+.trigger:focus-visible,.open,.open:hover{
+  background:var(--vt-paper);border-color:var(--vt-flame);
+  outline:none;border-radius:var(--r-field);
+  box-shadow:0 0 0 3px var(--vt-ring);
+}
+.trigger:disabled{opacity:.4;cursor:not-allowed;}
+
+.icon{color:var(--vt-mute);}
+.value{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.placeholder{color:var(--vt-mute);}
+.chevron{color:var(--vt-mute);transition:transform .15s;}
+.open .chevron{transform:rotate(180deg);}
+
+/* Ошибка — как у Field */
+.invalid,.invalid:hover{background:var(--vt-rose-soft);border-color:var(--vt-rose);}
+.invalid:focus-visible,.invalid.open{
+  background:var(--vt-paper);border-color:var(--vt-rose);
+  box-shadow:0 0 0 3px color-mix(in oklab, var(--vt-rose) 22%, transparent);
+}
+.error{margin:6px 0 0;font-size:var(--fs-xs);line-height:1.4;color:var(--vt-rose-ink);}
+
+/* Панель со списком. Белая на любой поверхности: сбрасываем --vt-ctl* к виду холста,
+   иначе на тоновой плитке выбранный вариант (--vt-ctl-track) слился бы с фоном. */
+.list{
+  position:absolute;left:0;right:0;z-index:20;
+  max-height:240px;overflow:auto;
+  padding:6px;
+  background:var(--vt-paper);color:var(--vt-ink);
+  border:1px solid var(--vt-stroke);border-radius:var(--r-chip);
+  box-shadow:var(--vt-pop-shadow);
+  outline:none;
+  --vt-ctl:var(--vt-bone);
+  --vt-ctl-hover:var(--vt-bone-2);
+  --vt-ctl-ink:var(--vt-ink);
+  --vt-ctl-track:var(--vt-bone-2);
+  animation:popIn .12s ease-out;
+}
+.bottom{top:calc(100% + 6px);}
+.top{bottom:calc(100% + 6px);animation-name:popInUp;}
+
+.option{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 10px;border-radius:var(--r-sm);
+  font-size:var(--fs-sm);font-weight:500;line-height:1.4;
+  cursor:pointer;user-select:none;
+}
+.active{background:var(--vt-bone);}
+.selected{background:var(--vt-ctl-track);font-weight:600;}
+.text{flex:1;min-width:0;}
+.optLabel{display:block;}
+.sub{display:block;margin-top:2px;font-size:var(--fs-2xs);font-weight:400;color:var(--vt-mute-2);}
+.check{color:var(--vt-flame);}
+/* Действие внизу списка: разделитель и синий текст — это не вариант, а команда */
+.sep{height:1px;margin:6px 4px;background:var(--vt-bone-2);}
+.action{color:var(--vt-flame);font-weight:600;}
+
+@keyframes popIn{from{opacity:0;transform:translateY(-4px);}to{opacity:1;transform:translateY(0);}}
+@keyframes popInUp{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+@media (prefers-reduced-motion: reduce){
+  .list{animation:none;}
+  .chevron{transition:none;}
+}

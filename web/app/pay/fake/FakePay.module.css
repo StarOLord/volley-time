@@ -1,0 +1,4 @@
+/* Тестовая страница оплаты — серый холст продукта, панель по центру. */
+.page{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px 16px;background:var(--vt-bone);}
+.card{width:100%;max-width:440px;padding:24px;}
+.chip{margin-bottom:8px;}

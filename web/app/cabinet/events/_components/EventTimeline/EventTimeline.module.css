@@ -1,0 +1,12 @@
+/* Журнал события. Плитка — Card (paper); здесь список с маркерами. */
+.card{padding:16px;}
+.title{margin:0;font-size:var(--fs-base);font-weight:700;letter-spacing:-.01em;}
+
+.list{display:flex;flex-direction:column;gap:10px;margin:12px 0 0;padding:0;list-style:none;font-size:var(--fs-xs);}
+.item{display:flex;gap:10px;align-items:flex-start;}
+.dot{width:6px;height:6px;flex-shrink:0;margin-top:6px;border-radius:var(--r-pill);background:var(--vt-stroke-2);}
+.at{
+  font-family:var(--f-num);font-feature-settings:"tnum","lnum";
+  font-size:var(--fs-2xs);color:var(--vt-mute-2);
+}
+.text{margin-top:2px;}

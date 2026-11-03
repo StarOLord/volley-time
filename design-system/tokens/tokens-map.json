@@ -1,0 +1,107 @@
+{
+  "_comment": "Токены tokens.css, которых нет в блоке «Design Tokens» макета (design-system/tokens/art-snapshot.json). Ключ — CSS-токен; source — откуда значение (макет и правило CSS); note — зачем токен и что с ним не так. Запись здесь = осознанное расширение: либо литерал из CSS макета поднят в токен, либо значение взято из экрана-макета и ждёт решения дизайнера (flag: true). ds-lint (правило tokens-drift) требует запись для каждого токена вне снапшота и ругается на записи без токена.",
+  "tokens": {
+    "--r-btn-sm": {
+      "source": "Brand System · .vt-btn--sm { border-radius: 12px }",
+      "note": "Радиус маленькой кнопки задан в макете литералом. Совпадает по значению с --r-field, но роль другая."
+    },
+    "--r-btn-lg": {
+      "source": "Brand System · .vt-btn--lg { border-radius: 16px }",
+      "note": "Радиус большой кнопки задан в макете литералом; тот же радиус у .btn лендинга."
+    },
+    "--vt-mine": {
+      "source": "Brand System · .vt-chip--mine { background: var(--vt-blue-ink) } / .vt-dark .vt-chip--mine { background: var(--vt-flame-bright, #3B4CD6) }",
+      "note": "Фон чипа «Иду». В Dark макет ссылается на необъявленный --vt-flame-bright с fallback #3B4CD6 — взят fallback.",
+      "flag": true
+    },
+    "--vt-ctl-tone": {
+      "source": "Brand System · «Surface-aware controls»: .vt-card { --vt-ctl: var(--vt-paper) } / .vt-dark .vt-card { --vt-ctl: #2B2C33 }",
+      "note": "Заливка контрола на тоновой плитке (инверсия тона). В Dark значение в макете — литерал."
+    },
+    "--vt-ctl-tone-hover": {
+      "source": "Brand System · «Surface-aware controls»: --vt-ctl-hover на .vt-card (Light var(--vt-paper), Dark #34353D)",
+      "note": "Hover контрола на тоновой плитке."
+    },
+    "--vt-ctl-tone-lift": {
+      "source": "Brand System · «Surface-aware controls»: --vt-ctl-lift на .vt-card (Light var(--vt-shadow-card), Dark none)",
+      "note": "Hover — подъём тенью, не затемнение; в Dark тени нет."
+    },
+    "--vt-ctl-raised": {
+      "source": "Brand System · «Surface-aware controls»: --vt-ctl на .vt-card--raised (Light var(--vt-bone), Dark var(--vt-bone-2))",
+      "note": "Заливка контрола на белой приподнятой карточке."
+    },
+    "--vt-ctl-raised-hover": {
+      "source": "Brand System · «Surface-aware controls»: --vt-ctl-hover на .vt-card--raised (Light var(--vt-bone-2), Dark #2B2C33)",
+      "note": "Hover контрола на приподнятой карточке."
+    },
+    "--vt-ctl-raised-chip": {
+      "source": "Brand System · «Surface-aware controls»: --vt-ctl-chip / --vt-ctl-track на .vt-card--raised (Light var(--vt-bone-2), Dark #2B2C33)",
+      "note": "Заливка чипа и дорожки сегмента на приподнятой карточке."
+    },
+    "--vt-orange-deep": {
+      "source": "Landing · .btn--orange:hover { background: #EE5A10 }",
+      "note": "Hover оранжевой CTA. В Brand System оранжевая кнопка есть только инлайн-стилем (BrandBento, BrandSurfaces) и без hover — нужен токен в макете.",
+      "flag": true
+    },
+    "--r-block": {
+      "source": "Landing · .bt / .ba-t / .step / .aud-t / .pc { border-radius: 28px }",
+      "note": "Радиус маркетинговой плитки. В шкале Brand System максимум — карточка 20.",
+      "flag": true
+    },
+    "--r-stage": {
+      "source": "Landing · .hero-vis { border-radius: 32px }",
+      "note": "Радиус сцены героя; им же скруглён экран устройства (в макете 33 — снап).",
+      "flag": true
+    },
+    "--r-banner": {
+      "source": "Landing · .final { border-radius: 36px }",
+      "note": "Радиус финального баннера.",
+      "flag": true
+    },
+    "--r-band": {
+      "source": "Landing · #how { border-radius: 40px } / .phone { border-radius: 40px }",
+      "note": "Радиус секции-ленты и корпуса устройства.",
+      "flag": true
+    },
+    "--fs-8xl": {
+      "source": "Landing · .step .N { font-size: 96px }",
+      "note": "Номер шага. Шкала Brand System заканчивается на 72.",
+      "flag": true
+    },
+    "--fs-display-1": {
+      "source": "Landing · .hero-copy h1 { font-size: clamp(64px, 8.6vw, 132px) }",
+      "note": "Резиновый кегль заголовка героя. В Brand System резиновых кеглей нет.",
+      "flag": true
+    },
+    "--fs-display-2": {
+      "source": "Landing · .final h2 { font-size: clamp(48px, 7vw, 104px) }",
+      "note": "Заголовок финального баннера.",
+      "flag": true
+    },
+    "--fs-display-3": {
+      "source": "Landing · .sec-h h2 { font-size: clamp(40px, 6vw, 80px) }",
+      "note": "Заголовок секции.",
+      "flag": true
+    },
+    "--fs-display-4": {
+      "source": "Landing · FAQ h2 { font-size: clamp(40px, 5vw, 72px) }",
+      "note": "Заголовок секции в узкой колонке.",
+      "flag": true
+    },
+    "--fs-title-1": {
+      "source": "Landing · .aud-t h3 { font-size: clamp(34px, 3.6vw, 52px) }",
+      "note": "Заголовок плитки-аудитории.",
+      "flag": true
+    },
+    "--fs-title-2": {
+      "source": "Landing · .ba-t h3 { font-size: clamp(28px, 3vw, 40px) }",
+      "note": "Заголовок плитки «было / стало».",
+      "flag": true
+    },
+    "--fs-title-3": {
+      "source": "Landing · .bt h3 { font-size: clamp(26px, 2.4vw, 34px) }",
+      "note": "Заголовок плитки бенто.",
+      "flag": true
+    }
+  }
+}

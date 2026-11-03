@@ -1,0 +1,16 @@
+.logo{
+  display:inline-flex;align-items:center;gap:10px;
+  color:var(--vt-ink);text-decoration:none;
+  font-family:var(--f-display);font-weight:700;font-size:var(--fs-2xl);line-height:1;
+  text-transform:uppercase;letter-spacing:0;
+}
+@media (hover:hover){.logo:hover{color:var(--vt-ink);}}
+.mark{
+  width:32px;height:32px;flex-shrink:0;
+  background:url('../../assets/logo/vt-mark-color.svg') center/contain no-repeat;
+}
+.accent{font-weight:700;color:var(--vt-flame);}
+
+.onDark,.onDark:hover{color:var(--vt-on-hero);}
+.onDark .mark{background-image:url('../../assets/logo/vt-mark-on-dark.svg');}
+.onDark .accent{color:var(--vt-orange);}

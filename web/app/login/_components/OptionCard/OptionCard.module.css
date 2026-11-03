@@ -1,0 +1,17 @@
+/* Раскладка строки; поверхность — Card raised или контрол (tone) */
+.option{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;}
+.md{padding:14px 16px;}
+.lg{padding:16px;}
+.interactive{cursor:pointer;transition:transform .12s;}
+.interactive:hover{transform:translateY(-1px);}
+.interactive:active{transform:translateY(1px);}
+.lead{display:flex;flex-shrink:0;}
+.text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.title{font-size:var(--fs-base);font-weight:600;color:var(--vt-ink);}
+.sub{font-size:var(--fs-xs);color:var(--vt-mute-2);}
+.chevron{color:var(--vt-icon-idle);}
+
+/* tone — поверхность контрола, как у ghost-кнопки (Button.module.css .ghost) */
+.control{border:0;border-radius:var(--r-card);background:var(--vt-ctl);color:var(--vt-ctl-ink);}
+.controlInteractive{cursor:pointer;transition:background .12s;}
+.controlInteractive:hover{background:var(--vt-ctl-hover);}

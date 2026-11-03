@@ -1,0 +1,6 @@
+.switch{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:6px 12px 6px 6px;}
+.text{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.name{display:flex;align-items:center;gap:4px;min-width:0;font-size:var(--fs-base);font-weight:700;}
+.nameText{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chevron{color:var(--vt-icon-idle);}
+.sub{display:flex;align-items:center;gap:6px;font-size:var(--fs-xs);color:var(--vt-mute-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}

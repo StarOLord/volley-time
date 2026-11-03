@@ -1,0 +1,20 @@
+/* Сцена демо: телефон по центру экрана, слева — пояснение и переключатель роли. */
+.stage{
+  display:flex;align-items:center;justify-content:center;gap:56px;
+  min-height:100dvh;
+  padding:24px;
+  background:var(--vt-paper);
+}
+.side{display:flex;flex-direction:column;align-items:flex-start;width:320px;}
+.title{margin-top:8px;}
+.text{margin-top:12px;font-size:var(--fs-base);line-height:1.5;color:var(--vt-ink-3);}
+.roles{margin-top:24px;}
+.cabinet{margin-top:12px;}
+.phone{flex-shrink:0;}
+
+@media (max-width:960px){
+  .side{display:none;}
+}
+@media (max-width:480px){
+  .stage{display:block;min-height:0;padding:0;background:var(--vt-bone);}
+}

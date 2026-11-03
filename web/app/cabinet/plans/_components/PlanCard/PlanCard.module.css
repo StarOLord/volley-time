@@ -1,0 +1,10 @@
+/* Карточка плана — раскладка; поверхность — Card */
+.card{position:relative;padding:20px;}
+/* Черновик — ч/б, как в макете */
+.draft{filter:grayscale(1);}
+.badge{position:absolute;top:-10px;left:16px;}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;}
+.name{margin-top:4px;font-size:var(--fs-sm);color:var(--vt-mute-2);}
+.divider{margin:14px 0;}
+.meta{margin-top:2px;font-size:var(--fs-2xs);color:var(--vt-mute-2);}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}

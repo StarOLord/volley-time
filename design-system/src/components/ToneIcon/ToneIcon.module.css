@@ -1,0 +1,14 @@
+/* Иконка в тоновой плитке. Тона — пары STYLE_GUIDE.md → «Правила цвета» (soft + ink). */
+.tile{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.xs{width:32px;height:32px;border-radius:var(--r-sm);}
+.sm{width:38px;height:38px;border-radius:var(--r-chip);}
+.md{width:48px;height:48px;border-radius:var(--r-btn);}
+
+.flame{background:var(--vt-accent-soft);color:var(--vt-flame-deep);}
+.grass{background:var(--vt-grass-soft);color:var(--vt-grass-ink);}
+.amber{background:var(--vt-amber-soft);color:var(--vt-amber-ink);}
+.rose{background:var(--vt-rose-soft);color:var(--vt-rose-ink);}
+.orange{background:var(--vt-orange-soft);color:var(--vt-orange-ink);}
+.cool{background:var(--vt-blue-soft-tile);color:var(--vt-flame-deep);}
+.bone{background:var(--vt-bone);color:var(--vt-ink-3);}
+.ink{background:var(--vt-bone);color:var(--vt-ink);}

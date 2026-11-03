@@ -1,0 +1,62 @@
+/* ============================================================
+   Страница группы — раскладка. Поверхности, контролы и текст — компоненты DS;
+   общая сетка (wrap) — Landing.module.css.
+   ============================================================ */
+.top{padding:24px 0 0;}
+
+/* ---------- Шапка ---------- */
+.hero{
+  position:relative;overflow:hidden;margin-top:16px;padding:48px;
+  display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:40px;align-items:center;
+}
+.orb{position:absolute;width:420px;height:420px;border-radius:50%;background:var(--vt-orange);right:-140px;top:-220px;}
+.heroInfo,.heroPanel{position:relative;}
+.where{display:block;margin-top:24px;}
+.name{margin-top:12px;overflow-wrap:anywhere;}
+.tagline{margin-top:16px;max-width:520px;color:var(--vt-on-hero-2);font-size:var(--fs-lg);text-wrap:pretty;}
+.stats{display:flex;flex-wrap:wrap;gap:16px 40px;margin:36px 0 0;}
+.statLabel{font-size:var(--fs-sm);color:var(--vt-on-hero-3);}
+.statValue{margin:0;}
+.stats > div{display:flex;flex-direction:column-reverse;gap:2px;}
+
+/* ---------- Тело ---------- */
+.body{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:40px;align-items:start;padding-top:56px;padding-bottom:40px;}
+.main{min-width:0;}
+.block{margin-top:56px;}
+.sectionHead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:8px;}
+.days{font-weight:600;color:var(--vt-mute-2);}
+.events{margin:0;padding:0;list-style:none;}
+.empty{padding:32px;}
+.hint{margin-top:8px;font-size:var(--fs-base);color:var(--vt-mute-2);}
+.about{margin-top:14px;max-width:640px;color:var(--vt-ink-3);text-wrap:pretty;}
+
+/* ---------- Боковая колонка ---------- */
+.aside{display:flex;flex-direction:column;gap:20px;}
+.tile{padding:28px;}
+.prices,.rules{display:flex;flex-direction:column;margin:16px 0 0;padding:0;list-style:none;}
+.price{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:12px 0;}
+.price + .price{box-shadow:inset 0 1px 0 var(--vt-bone-2);}
+.priceName{display:flex;flex-direction:column;gap:2px;font-weight:600;}
+.priceNote{display:block;font-size:var(--fs-sm);font-weight:400;color:var(--vt-mute-2);}
+.tileNote{margin-top:8px;font-size:var(--fs-sm);color:var(--vt-mute-2);}
+.rules{gap:12px;}
+.rules li{display:flex;align-items:flex-start;gap:10px;}
+.rules li > svg{margin-top:2px;}
+.pin{flex-shrink:0;color:var(--vt-orange-ink);}
+.venue{display:block;font-weight:600;}
+.organizer{display:flex;align-items:center;gap:12px;margin-top:12px;}
+.write{margin-top:20px;}
+.report{align-self:flex-start;}
+
+@media (max-width:1080px){
+  .hero{grid-template-columns:1fr;gap:32px;}
+  .orb{width:240px;height:240px;right:-100px;top:-150px;}
+  .body{grid-template-columns:1fr;}
+}
+@media (max-width:620px){
+  .hero{padding:28px 20px 20px;}
+  .body{padding-top:40px;}
+  .block{margin-top:40px;}
+  .tile,.empty{padding:24px;}
+  .stats{gap:12px 28px;}
+}

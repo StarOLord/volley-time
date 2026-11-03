@@ -1,0 +1,11 @@
+.tile{display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.lg{width:48px;height:48px;border-radius:var(--r-btn);}
+.sm{width:34px;height:34px;border-radius:var(--r-btn-sm);}
+
+/* Заливку даёт поверхность: белая на плитке, серая на белой карточке,
+   полупрозрачная на синей и тёмной */
+.surface{background:var(--vt-ctl);color:var(--vt-ctl-ink);}
+.grass{background:var(--vt-grass-soft);color:var(--vt-grass);}
+.rose{background:var(--vt-rose-soft);color:var(--vt-rose);}
+.orange{background:var(--vt-orange-soft);color:var(--vt-orange-ink);}
+.inkOrange{color:var(--vt-orange-ink);}

@@ -1,0 +1,26 @@
+/* Пустое состояние: иконка в тоновой плитке, заголовок, пояснение, действия. Без поверхности. */
+.empty{display:flex;flex-direction:column;align-items:flex-start;max-width:560px;}
+.md{gap:12px;}
+.sm{gap:8px;}
+
+.tile{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+.md .tile{width:48px;height:48px;border-radius:var(--r-btn);}
+.sm .tile{width:38px;height:38px;border-radius:var(--r-chip);}
+
+/* Тона плитки — как иконки уведомлений и сборов в кабинете. */
+.cool{background:var(--vt-blue-soft-tile);color:var(--vt-flame-deep);}
+.flame{background:var(--vt-accent-soft);color:var(--vt-flame-deep);}
+.grass{background:var(--vt-grass-soft);color:var(--vt-grass-ink);}
+.amber{background:var(--vt-amber-soft);color:var(--vt-amber-ink);}
+.rose{background:var(--vt-rose-soft);color:var(--vt-rose-ink);}
+.orange{background:var(--vt-orange-soft);color:var(--vt-orange-ink);}
+.bone{background:var(--vt-bone);color:var(--vt-ink-3);}
+
+.title{margin:0;font-family:var(--f-body);font-weight:700;line-height:1.25;color:var(--vt-ink);}
+.md .title{font-size:var(--fs-lg);}
+.sm .title{font-size:var(--fs-base);}
+
+.description{margin:0;font-size:var(--fs-sm);line-height:1.45;color:var(--vt-ink-3);}
+.sm .description{color:var(--vt-mute-2);}
+
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}

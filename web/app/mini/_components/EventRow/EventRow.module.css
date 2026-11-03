@@ -1,0 +1,4 @@
+.sub{display:flex;flex-direction:column;gap:6px;}
+.seats{display:flex;align-items:center;gap:8px;}
+.meter{flex:1;max-width:112px;}
+.count{font-family:var(--f-num);font-weight:700;font-size:var(--fs-sm);color:var(--vt-ink);}

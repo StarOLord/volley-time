@@ -1,0 +1,48 @@
+/* ============================================================
+   Плитка-метрика (KPI) кабинета.
+   ⚑ В Brand System нет — взято из макета кабинета организатора
+   (WebDashboard, WebLedger, WebPlans, WebContributions). См. components/stat.md.
+   Фон, радиус и --vt-ctl* даёт Card; здесь — раскладка и цвет значения.
+   ============================================================ */
+
+.stat{
+  position:relative;
+  overflow:hidden;
+  display:flex;flex-direction:column;
+  min-width:0;
+}
+.md{padding:16px;}
+.lg{padding:20px;}
+.xl{padding:24px;}
+
+/* Контент — над декоративным кругом. */
+.label,.value,.delta{position:relative;}
+
+.value{margin-top:8px;color:inherit;overflow-wrap:anywhere;}
+.lg .value{margin-top:14px;}
+/* Высокая плитка-герой: значение прижато к низу. */
+.xl .value{margin-top:auto;padding-top:28px;}
+
+.delta{margin-top:6px;font-size:var(--fs-sm);color:var(--vt-ink-3);}
+.lg .delta,.xl .delta{margin-top:8px;}
+
+/* Тон значения на светлых поверхностях. */
+.grass .value{color:var(--vt-grass);}
+.rose .value{color:var(--vt-rose);}
+.amber .value{color:var(--vt-amber-ink);}
+
+/* На синей и тёмной поверхности — светлые версии тонов. */
+.onDark .delta{color:var(--vt-on-hero-2);}
+.onDark.grass .value{color:var(--vt-grass-on-hero);}
+.onDark.rose .value{color:var(--vt-rose-on-hero);}
+.onDark.amber .value{color:var(--vt-amber-on-hero);}
+
+/* Декоративный оранжевый круг героя «Касса», частично срезан краем плитки. */
+.orb{
+  position:absolute;
+  right:-48px;top:-48px;
+  width:180px;height:180px;
+  border-radius:var(--r-pill);
+  background:var(--vt-orange);
+  pointer-events:none;
+}

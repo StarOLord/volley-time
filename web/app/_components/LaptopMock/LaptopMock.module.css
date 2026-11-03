@@ -1,0 +1,25 @@
+/* Крышка — в масштабе страницы; экран внутри — в натуральную величину, уменьшен (см. .screen) */
+.device{width:520px;}
+
+.lid{
+  width:100%;height:334px;padding:12px;
+  border-radius:var(--r-band);background:var(--vt-night);box-shadow:var(--vt-modal-shadow);
+}
+.viewport{width:100%;height:100%;overflow:hidden;}
+
+/* Экран кабинета в натуральную величину (1040×650), уменьшен до окна крышки (496×310) */
+.screen{
+  width:1040px;height:650px;transform:scale(.47692);transform-origin:0 0;
+}
+
+/* Основание: панель чуть шире крышки, с выемкой-«тачпадом» по центру верха */
+.base{
+  position:relative;width:112%;height:14px;margin:0 auto;
+  border-radius:0 0 var(--r-card) var(--r-card);
+  background:var(--vt-night);box-shadow:var(--vt-modal-shadow);
+}
+.notch{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:96px;height:6px;border-radius:0 0 var(--r-sm) var(--r-sm);
+  background:var(--vt-on-hero-fill);
+}

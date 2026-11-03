@@ -1,0 +1,13 @@
+**/node_modules
+**/.next
+**/storybook-static
+.art-cache
+art
+app
+*.html
+.claude
+.DS_Store
+backend/dist
+**/dist
+.env
+**/.env

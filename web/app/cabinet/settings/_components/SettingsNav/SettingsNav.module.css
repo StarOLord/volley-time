@@ -1,0 +1,24 @@
+/* Макет: колонка ссылок с gap 2; пункт 10 × 12, --r-sm, --fs-base 500;
+   ⚑ на сером холсте: наведение и активный — белые (--vt-paper), активный + 600 + --vt-ink; обычный — --vt-ink-3; «Опасная зона» — --vt-rose. */
+.list{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none;}
+.item{
+  display:block;padding:10px 12px;border-radius:var(--r-sm);
+  font-size:var(--fs-base);font-weight:500;line-height:1.3;
+  color:var(--vt-ink-3);text-decoration:none;
+  transition:background .15s,color .15s;
+}
+.item:hover{background:var(--vt-paper);color:var(--vt-ink);}
+.active,.active:hover{background:var(--vt-paper);color:var(--vt-ink);font-weight:600;}
+.danger,.danger:hover{color:var(--vt-rose);}
+
+/* Узкий экран: меню — горизонтальная лента над содержимым, прокручивается внутри себя */
+@media (max-width:720px){
+  .nav{overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none;}
+  .nav::-webkit-scrollbar{display:none;}
+  .list{flex-direction:row;gap:4px;width:max-content;}
+  .item{white-space:nowrap;}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .item{transition:none;}
+}

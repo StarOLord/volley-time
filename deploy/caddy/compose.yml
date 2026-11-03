@@ -1,0 +1,53 @@
+# Общий reverse-proxy для prod и staging: TLS от Let's Encrypt (DNS-01 через Cloudflare), маршруты — conf/Caddyfile.
+# Подключён к сетям обоих стеков (volley-prod, volley-staging) — их создаёт `up` стеков, поэтому Caddy
+# запускается после них.
+#   docker compose -f deploy/caddy/compose.yml up -d --build
+#   docker compose -f deploy/caddy/compose.yml exec caddy caddy reload --config /etc/caddy/Caddyfile
+# Переменные — deploy/caddy/.env (пример — .env.example).
+services:
+  caddy:
+    build: .
+    image: volley-caddy:local
+    container_name: volley-caddy
+    environment:
+      DOMAIN: ${DOMAIN:?}
+      ACME_EMAIL: ${ACME_EMAIL:?}
+      CLOUDFLARE_API_TOKEN: ${CLOUDFLARE_API_TOKEN:?}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      # Каталогом, не файлом: rsync деплоя заменяет Caddyfile новым файлом (rename), а bind-mount одного
+      # файла держит старый inode — caddy reload перечитывал бы прежнюю версию. Каталог видит замену.
+      - ./conf:/etc/caddy:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [prod, staging, portfolio]
+    restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    deploy:
+      resources:
+        limits:
+          memory: ${MEM_CADDY:-256m}
+
+networks:
+  prod:
+    name: volley-prod
+    external: true
+  staging:
+    name: volley-staging
+    external: true
+  # Портфолио — отдельный docker-проект /opt/portfolio со своим деплоем; сеть создаётся вручную
+  # (docker network create portfolio), её не удаляет ни один из проектов
+  portfolio:
+    name: portfolio
+    external: true
+
+volumes:
+  caddy_data:
+  caddy_config:

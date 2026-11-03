@@ -1,0 +1,7 @@
+.kinds{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;}
+.note{margin:8px 4px 0;font-size:var(--fs-xs);line-height:1.45;color:var(--vt-mute-2);}
+.note b{color:var(--vt-ink);font-weight:600;}
+.form{display:flex;flex-direction:column;gap:14px;margin-top:14px;}
+.form .note{margin-top:-6px;}
+.card{padding:14px 16px;}
+.toggles{display:flex;flex-direction:column;gap:10px;}

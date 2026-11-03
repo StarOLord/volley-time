@@ -1,0 +1,26 @@
+.tile{
+  --mx:50%;--my:50%;
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;min-height:300px;padding:28px;
+}
+.wide{grid-column:span 2;}
+.tile > *{position:relative;z-index:1;}
+
+/* Пятно света под курсором */
+.tile::after{
+  content:'';position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(380px circle at var(--mx) var(--my), color-mix(in oklab, var(--vt-paper) 75%, transparent), transparent 62%);
+}
+.dark::after{background:radial-gradient(380px circle at var(--mx) var(--my), var(--vt-on-hero-fill), transparent 62%);}
+.raised::after{background:radial-gradient(380px circle at var(--mx) var(--my), color-mix(in oklab, var(--vt-ink) 5%, transparent), transparent 62%);}
+
+/* Подъём — свойством translate: переход для него задаёт Reveal */
+@media (pointer: fine){
+  .tile:hover{translate:0 -5px;}
+  .tile:hover::after{opacity:1;}
+}
+
+@media (max-width:620px){
+  .tile{padding:24px;}
+  .wide{grid-column:auto;}
+}

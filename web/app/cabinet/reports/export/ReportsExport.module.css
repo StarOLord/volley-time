@@ -1,0 +1,48 @@
+/* Экспорт отчёта — раскладка страницы. Карточки, чипы, плитки и таблица — компоненты DS. */
+.grid{display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px;align-items:start;}
+.settings{display:flex;flex-direction:column;gap:14px;min-width:0;}
+.panel{padding:20px;}
+
+/* Подпись группы контролов — как .vt-label макета. */
+.label,.labelFlat{display:block;font-size:var(--fs-xs);font-weight:600;color:var(--vt-mute-2);}
+.label{margin-bottom:6px;}
+.labelGap{margin-top:16px;}
+.labelGapSm{margin-top:14px;}
+
+.stack{display:flex;flex-direction:column;gap:6px;}
+.typeLabel{display:inline-flex;align-items:center;gap:10px;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.hint{margin-top:8px;font-size:var(--fs-xs);line-height:1.4;color:var(--vt-mute-2);}
+
+.colsHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}
+.colChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.meta{font-size:var(--fs-xs);color:var(--vt-mute-2);}
+
+.result{display:flex;flex-direction:column;gap:14px;min-width:0;}
+.stats{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:14px;}
+
+.preview{min-width:0;}
+.previewHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px;}
+.h{font-size:var(--fs-base);font-weight:700;line-height:1.2;}
+.empty{padding:28px 20px;}
+.emptyText{text-align:center;font-size:var(--fs-sm);color:var(--vt-mute-2);}
+
+/* Ячейки предпросмотра: одна строка с многоточием; числа — цифровым шрифтом, минус — красным. */
+.cell{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-sm);}
+.cellNum{font-family:var(--f-num);font-feature-settings:"tnum";}
+.cellStrong{font-weight:700;}
+.cellNeg{color:var(--vt-rose);}
+
+.note{display:flex;align-items:flex-start;gap:8px;font-size:var(--fs-xs);line-height:1.4;color:var(--vt-mute-2);}
+.noteIcon{display:inline-flex;flex-shrink:0;color:var(--vt-icon-idle);}
+
+@media (max-width:1180px){
+  .grid{grid-template-columns:minmax(0,1fr);}
+}
+@media (max-width:720px){
+  .stats{grid-template-columns:minmax(0,1fr);gap:10px;}
+}
+
+/* Список выгрузок: имя файла и параметры под ним */
+.file{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.fileName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-sm);font-weight:600;}

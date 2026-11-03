@@ -1,0 +1,14 @@
+/* Макет: строки 14 / --r-chip, gap 12–14; слот — 10 × 14 на --vt-bone-2. */
+.list{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;}
+.gap_sm{gap:8px;}
+.gap_md{gap:10px;}
+.gap_lg{gap:12px;}
+
+.row{display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--r-chip);min-width:0;}
+.filled{background:var(--vt-bone);}
+.compact{padding:10px 14px;}
+.text{flex:1;min-width:0;}
+.title{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:var(--fs-base);font-weight:600;line-height:1.35;color:var(--vt-ink);}
+.titleCompact{font-size:var(--fs-sm);font-weight:400;}
+.sub{margin-top:2px;font-size:var(--fs-xs);line-height:1.4;color:var(--vt-mute-2);}
+.trail{flex:0 0 auto;display:flex;align-items:center;gap:8px;}

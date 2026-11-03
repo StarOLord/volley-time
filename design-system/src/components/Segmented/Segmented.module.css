@@ -1,0 +1,34 @@
+/* Дорожка: --vt-bone-2 (как в витрине Brand System и в кабинете), padding 4, gap 2, радиус --r-chip.
+   Не --vt-ctl-track: на тоновой плитке он белый — и сливается с белым активным сегментом
+   (⚑ см. components/segmented.md → «Флаги»). */
+.track{
+  display:inline-flex;align-items:stretch;gap:2px;padding:4px;
+  border-radius:var(--r-chip);background:var(--vt-bone-2);
+  max-width:100%;
+}
+.full{display:flex;width:100%;}
+.full .item{flex:1 1 0;min-width:0;}
+
+/* Сегмент — метрики Button sm: 6 × 10, --fs-sm, --r-btn-sm; вес 600 */
+.item{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:6px 10px;margin:0;border:0;border-radius:var(--r-btn-sm);
+  background:transparent;color:var(--vt-mute-2);
+  font-family:var(--f-body);font-size:var(--fs-sm);font-weight:600;line-height:1.4;
+  white-space:nowrap;cursor:pointer;
+  transition:background .15s,color .15s,box-shadow .15s;
+}
+@media (hover:hover){.item:hover{color:var(--vt-ink);}}
+.active,.active:hover{background:var(--vt-paper);color:var(--vt-ink);box-shadow:var(--vt-seg-shadow);}
+
+/* Счётчик — как бейдж чип-кнопки (пилюля 0 × 6, --fs-2xs): на дорожке — белый, на белом активном — серый */
+.count{
+  padding:0 6px;border-radius:var(--r-pill);
+  font-size:var(--fs-2xs);font-weight:600;line-height:1.4;
+  background:var(--vt-paper);color:inherit;
+}
+.active .count{background:var(--vt-bone-2);}
+
+@media (prefers-reduced-motion: reduce){
+  .item{transition:none;}
+}

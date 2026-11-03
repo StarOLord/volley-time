@@ -1,0 +1,100 @@
+# Volley Time: один сертификат *.{$DOMAIN} + {$DOMAIN} (DNS-01 через Cloudflare), маршруты по хосту.
+#
+#   {$DOMAIN}, www → prod web          api.{$DOMAIN} → prod api (вебхуки bePaid, /health) и bot (/telegram/*)
+#   staging.{$DOMAIN} → staging web    api-staging.{$DOMAIN} → staging api и bot
+#   files.{$DOMAIN} → prod s3          files-staging.{$DOMAIN} → staging s3   (presigned PUT из браузера, логотипы)
+#
+# Caddy подключён к сетям volley-prod и volley-staging, upstream-ы — имена контейнеров.
+# Снаружи — Cloudflare (прокси, SSL «Full (strict)»): origin получает запросы от IP Cloudflare,
+# trusted_proxies cloudflare восстанавливает IP клиента в X-Forwarded-For (api: trustProxy, rate limit по IP).
+# Проверка: docker compose -f deploy/caddy/compose.yml exec caddy caddy validate --config /etc/caddy/Caddyfile
+{
+	email {$ACME_EMAIL}
+	servers {
+		trusted_proxies cloudflare {
+			interval 12h
+			timeout 15s
+		}
+	}
+}
+
+# Один стек: import stack <env> <site host> <api host> <files host>
+(stack) {
+	@site_{args[0]} host {args[1]}
+	handle @site_{args[0]} {
+		encode zstd gzip
+		reverse_proxy volley-{args[0]}-web:3000
+	}
+
+	# Публичный API — только то, что нужно снаружи: вебхуки bePaid, /health, webhook бота.
+	# Сайт ходит в api внутри сети через прокси Next (/api/v1), наружу API не нужен.
+	@api_{args[0]} host {args[2]}
+	handle @api_{args[0]} {
+		handle /telegram/* {
+			reverse_proxy volley-{args[0]}-bot:4001
+		}
+		@api_public_{args[0]} path /health /api/v1/payments/webhooks/*
+		handle @api_public_{args[0]} {
+			reverse_proxy volley-{args[0]}-api:4000
+		}
+		handle {
+			respond 404
+		}
+	}
+
+	# S3: браузер делает presigned PUT с сайта (другой origin) — CORS добавляет Caddy
+	@files_{args[0]} host {args[3]}
+	handle @files_{args[0]} {
+		@preflight_{args[0]} method OPTIONS
+		handle @preflight_{args[0]} {
+			header Access-Control-Allow-Origin "https://{args[1]}"
+			header Access-Control-Allow-Methods "GET, HEAD, PUT, OPTIONS"
+			header Access-Control-Allow-Headers "*"
+			header Access-Control-Max-Age "86400"
+			respond 204
+		}
+		header {
+			defer
+			Access-Control-Allow-Origin "https://{args[1]}"
+			Access-Control-Expose-Headers "ETag"
+			Cache-Control "public, max-age=86400"
+		}
+		reverse_proxy volley-{args[0]}-s3:9000
+	}
+}
+
+*.{$DOMAIN}, {$DOMAIN} {
+	tls {
+		dns cloudflare {$CLOUDFLARE_API_TOKEN}
+	}
+	header -Server
+	# Зона .app в HSTS-preload — браузеры ходят только по HTTPS; заголовок подтверждает политику
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+
+	@www host www.{$DOMAIN}
+	handle @www {
+		redir https://{$DOMAIN}{uri} permanent
+	}
+
+	import stack prod {$DOMAIN} api.{$DOMAIN} files.{$DOMAIN}
+	import stack staging staging.{$DOMAIN} api-staging.{$DOMAIN} files-staging.{$DOMAIN}
+
+	# Остальные поддомены: ничего не отдаём
+	handle {
+		abort
+	}
+}
+
+# Портфолио — не часть Volley Time: отдельный docker-проект /opt/portfolio (контейнер portfolio-web в сети
+# portfolio) со своим деплоем. Деплой volleytime его не трогает, деплой портфолио не трогает Caddy.
+# Домен без Cloudflare, сертификат — обычный HTTP-01 через порт 80.
+gavrilovdesign.ru, www.gavrilovdesign.ru {
+	header -Server
+	header Strict-Transport-Security "max-age=31536000"
+	encode zstd gzip
+
+	@www host www.gavrilovdesign.ru
+	redir @www https://gavrilovdesign.ru{uri} permanent
+
+	reverse_proxy portfolio-web:80
+}

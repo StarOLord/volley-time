@@ -1,0 +1,15 @@
+.empty{padding:24px 20px;}
+.list{display:flex;flex-direction:column;gap:12px;}
+.card{padding:14px 16px;}
+.top{display:flex;align-items:center;gap:10px;}
+.text{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;}
+.name{font-size:var(--fs-base);font-weight:600;}
+.event{font-size:var(--fs-xs);color:var(--vt-mute-2);}
+.amount{font-family:var(--f-num);font-weight:700;font-size:var(--fs-md);}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;}
+.ago{margin-left:auto;font-size:var(--fs-2xs);color:var(--vt-mute-2);}
+.actions{display:flex;gap:8px;margin-top:12px;}
+.reject{flex:1;}
+.accept{flex:1.6;}
+.in{font-family:var(--f-num);font-weight:700;font-size:var(--fs-sm);color:var(--vt-grass);}
+.out{font-family:var(--f-num);font-weight:700;font-size:var(--fs-sm);color:var(--vt-rose);}

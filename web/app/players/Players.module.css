@@ -1,0 +1,33 @@
+/* ============================================================
+   Лендинг для игроков — дополнения к раскладке Landing.module.css:
+   поиск и плитки городов. Вид поверхностей — у компонентов DS.
+   ============================================================ */
+.pinIcon{color:var(--vt-orange);}
+
+/* ---------- Поиск ---------- */
+.search{display:flex;gap:12px;align-items:center;margin-bottom:20px;}
+.searchField{flex:1;min-width:0;}
+
+/* ---------- Города ---------- */
+.cities{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;}
+.cityLink{display:block;height:100%;border-radius:var(--r-block);color:inherit;}
+.city{display:flex;flex-direction:column;min-height:220px;height:100%;padding:28px;transition:translate .3s cubic-bezier(.2,.7,.2,1);}
+.cityCount{display:flex;align-items:baseline;gap:10px;margin-top:auto;padding-top:24px;}
+.cityWord{color:var(--vt-mute-2);}
+.cityWordOnHero{color:var(--vt-on-hero-3);}
+.cityNext,.cityNextOnHero{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:var(--fs-base);color:var(--vt-ink-3);}
+.cityNextOnHero{color:var(--vt-on-hero-2);}
+.cityArrow{margin-left:auto;flex-shrink:0;}
+@media (pointer: fine){.cityLink:hover .city{translate:0 -5px;}}
+
+/* ---------- Страница города ---------- */
+.cityMore{display:flex;justify-content:center;margin-top:28px;}
+.otherCities{display:flex;flex-direction:column;gap:16px;margin-top:56px;}
+.otherList{display:flex;flex-wrap:wrap;gap:8px;}
+
+@media (max-width:1080px){.cities{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media (max-width:620px){
+  .cities{grid-template-columns:1fr;}
+  .city{min-height:0;padding:24px;}
+  .search{flex-direction:column;align-items:stretch;}
+}

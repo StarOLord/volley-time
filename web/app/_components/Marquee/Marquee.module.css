@@ -1,0 +1,10 @@
+.marquee{background:var(--vt-orange);color:var(--vt-on-accent);overflow:hidden;padding:20px 0;}
+.track{display:flex;gap:44px;width:max-content;animation:marquee 38s linear infinite;}
+.item{
+  display:flex;align-items:center;gap:44px;white-space:nowrap;
+  font-family:var(--f-display);font-weight:700;font-size:var(--fs-3xl);line-height:1;text-transform:uppercase;
+}
+.item::after{content:'';width:12px;height:12px;border-radius:50%;background:var(--vt-on-accent);}
+@keyframes marquee{to{transform:translateX(-50%);}}
+
+@media (prefers-reduced-motion: reduce){.track{animation:none;}}

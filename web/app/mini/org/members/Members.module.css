@@ -1,0 +1,4 @@
+.empty{margin-top:12px;padding:20px;}
+.lead{margin:12px 4px;font-size:var(--fs-sm);line-height:1.45;color:var(--vt-mute-2);}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;}
+.search{margin:12px 0;}

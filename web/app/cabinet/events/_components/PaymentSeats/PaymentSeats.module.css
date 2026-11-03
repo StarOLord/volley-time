@@ -1,0 +1,24 @@
+/* Оплаты события. Плитка — Card (paper); здесь полоса мест и легенда. */
+.card{padding:16px;}
+
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+.title{margin:0;font-size:var(--fs-base);font-weight:700;letter-spacing:-.01em;}
+.count{
+  font-family:var(--f-num);font-feature-settings:"tnum","lnum";
+  font-size:var(--fs-2xs);color:var(--vt-mute-2);
+}
+
+.strip{display:flex;gap:4px;margin-top:10px;}
+.seat{flex:1;height:14px;border-radius:var(--r-xs);}
+
+.paid{background:var(--vt-grass);}
+.subs{background:var(--vt-grass-soft);}
+.pending{background:var(--vt-amber);}
+
+.legend{
+  display:flex;flex-wrap:wrap;gap:6px 14px;
+  margin:10px 0 0;padding:0;list-style:none;
+  font-size:var(--fs-xs);color:var(--vt-mute-2);
+}
+.legend li{display:flex;align-items:center;gap:4px;}
+.dot{width:8px;height:8px;border-radius:var(--r-xs);}

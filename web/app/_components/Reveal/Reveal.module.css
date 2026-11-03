@@ -1,0 +1,12 @@
+/* Прячем только при работающем JS (класс js на <html> ставит layout.tsx).
+   Появление анимирует transform; свойство translate оставлено блокам для
+   hover-подъёма — оно не конфликтует с появлением и уже имеет переход. */
+:global(html.js) .rv{
+  opacity:0;transform:translateY(28px);
+  transition:opacity .7s ease,transform .8s cubic-bezier(.2,.7,.2,1),translate .35s cubic-bezier(.2,.7,.2,1);
+}
+:global(html.js) .rv.in{opacity:1;transform:none;}
+
+@media (prefers-reduced-motion: reduce){
+  :global(html.js) .rv{opacity:1;transform:none;}
+}

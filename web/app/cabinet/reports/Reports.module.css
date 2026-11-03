@@ -1,0 +1,50 @@
+/* Отчёты — раскладка страницы. Вид блоков — компоненты DS и CashFlowChart. */
+.periods{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px;}
+.periodSelect{width:180px;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px;}
+
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start;}
+.trend{padding:20px;}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.panel{padding:20px;}
+
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;}
+.h{font-size:var(--fs-md);font-weight:700;line-height:1.2;}
+.hSm{font-size:var(--fs-base);font-weight:700;line-height:1.2;}
+.net,.netNeg{font-family:var(--f-num);font-size:var(--fs-xs);font-weight:600;color:var(--vt-grass);font-feature-settings:"tnum";}
+.netNeg{color:var(--vt-rose);}
+.num{font-family:var(--f-num);font-size:var(--fs-sm);font-weight:600;font-feature-settings:"tnum";white-space:nowrap;}
+
+.expenses{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:12px;}
+.expRow{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;font-size:var(--fs-sm);}
+
+.top{list-style:none;margin:10px 0 0;padding:0;}
+.topRow{display:flex;align-items:center;gap:10px;padding:8px 0;}
+.topRow + .topRow{border-top:1px solid var(--vt-bone-2);}
+.rank,.rankFirst{width:14px;font-family:var(--f-num);font-size:var(--fs-xs);font-weight:700;color:var(--vt-mute-2);}
+.rankFirst{color:var(--vt-flame);}
+.foot{margin-top:10px;font-size:var(--fs-xs);color:var(--vt-mute-2);}
+.topName{flex:1;min-width:0;font-size:var(--fs-sm);font-weight:500;}
+
+.readyTitle{margin:24px 0 12px;}
+.ready{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+.readyLink{display:block;color:inherit;border-radius:var(--r-card);}
+.readyCard{display:flex;flex-direction:column;gap:10px;height:100%;padding:20px;}
+.readyName{font-family:var(--f-body);font-size:var(--fs-md);font-weight:600;}
+.readyDesc{margin-top:4px;font-size:var(--fs-xs);line-height:1.4;color:var(--vt-mute-2);}
+.readyCta{display:inline-flex;align-items:center;gap:6px;margin-top:2px;font-size:var(--fs-xs);font-weight:600;color:var(--vt-flame-ink);}
+
+@media (max-width:1180px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .grid{grid-template-columns:minmax(0,1fr);}
+  .ready{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:720px){
+  .kpis,.ready{grid-template-columns:minmax(0,1fr);gap:10px;}
+  .periodSelect{width:100%;}
+}
+
+/* Пустые панели — у новой организации ещё нет данных */
+.emptyState{margin-top:14px;}

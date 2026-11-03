@@ -1,0 +1,3 @@
+/* «Пожаловаться» — раскладка формы в окне. Поверхности и контролы — компоненты DS. */
+.reasons{display:flex;flex-direction:column;gap:8px;}
+.comment{margin-top:14px;}

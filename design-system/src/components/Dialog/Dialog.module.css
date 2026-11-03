@@ -1,0 +1,44 @@
+/* Алерт (AlertModal из app-nav.jsx макета кабинета). Слой на весь экран, панель по центру. */
+.layer{
+  position:fixed;inset:0;z-index:90;
+  display:flex;align-items:center;justify-content:center;
+  padding:16px;
+}
+
+.scrim{
+  position:absolute;inset:0;
+  background:var(--vt-scrim);
+  animation:dialog-fade .14s ease-out;
+}
+
+.panel{
+  position:relative;
+  width:min(100%, 360px);
+  max-height:100%;overflow-y:auto;
+  background:var(--vt-paper);color:var(--vt-ink);
+  border:1px solid var(--vt-stroke);
+  border-radius:var(--r-btn);
+  padding:20px;
+  box-shadow:var(--vt-modal-shadow);
+  animation:dialog-fade .14s ease-out;
+}
+.panel:focus{outline:none;}
+/* Широкое окно — выбор из вариантов (пакеты credits). */
+.md{width:min(100%, 480px);}
+
+/* Заголовок — Golos Text 700, без капса. ⚑ В макете Oswald; продуктовые экраны — Golos (STYLE_GUIDE.md) */
+.title{
+  margin:0;
+  font-family:var(--f-body);font-weight:700;font-size:var(--fs-md);line-height:1.25;
+}
+.description{margin:8px 0 0;font-size:var(--fs-sm);line-height:1.45;color:var(--vt-mute-2);}
+.body{margin-top:12px;}
+
+/* Кнопки — справа; в макете отступ 18 → 16 (сетка 4) */
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+
+@keyframes dialog-fade{from{opacity:0;}to{opacity:1;}}
+
+@media (prefers-reduced-motion: reduce){
+  .scrim,.panel{animation:none;}
+}

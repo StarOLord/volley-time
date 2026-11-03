@@ -1,0 +1,26 @@
+/* Серия тренировок: раскладка; поверхности — Card cool, контролы — DS */
+.root{display:flex;flex-direction:column;gap:14px;}
+
+/* Подпись группы — как .vt-label (подпись Field) */
+.label{display:block;margin-bottom:6px;font-size:var(--fs-xs);font-weight:600;color:var(--vt-mute-2);}
+
+.dows{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;}
+.dow{width:100%;min-height:40px;}
+
+.preview{padding:16px;}
+.previewHead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.count{display:flex;align-items:baseline;gap:8px;}
+.countUnit{font-size:var(--fs-sm);font-weight:600;}
+.range{font-size:var(--fs-xs);color:var(--vt-mute-2);text-align:right;}
+.rule{margin-top:6px;font-size:var(--fs-sm);color:var(--vt-ink-3);}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+.warn{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:var(--fs-xs);line-height:1.45;color:var(--vt-ink-3);}
+.warnIcon{flex-shrink:0;color:var(--vt-amber-ink);}
+
+/* Нехватка credits — янтарная плашка внутри превью */
+.short{
+  display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:10px 12px;
+  border-radius:var(--r-btn);background:var(--vt-amber-soft);
+  font-size:var(--fs-xs);line-height:1.45;color:var(--vt-ink);
+}
+.hint{margin-top:12px;font-size:var(--fs-xs);line-height:1.45;color:var(--vt-mute-2);}

@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- Картинка описания бота поддержки: 1280×720, рендерится в 0.5× → 640×360.
+     ?env=staging — плашка STAGING рядом с логотипом. -->
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="brand.css">
+<style>
+  body{width:1280px;height:720px;}
+  .banner{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--vt-blue-ink);color:var(--vt-paper);}
+
+  /* Облачко чата крупным планом справа */
+  .big{position:absolute;right:-150px;top:-40px;width:700px;height:700px;}
+  .big path{fill:var(--vt-flame);}
+  .big-mark{position:absolute;right:80px;top:150px;width:260px;height:260px;}
+  .big-mark .check{stroke:var(--vt-paper);}
+  .big-mark .ball{fill:var(--vt-orange);}
+
+  .content{position:absolute;left:88px;top:80px;bottom:88px;display:flex;flex-direction:column;}
+  .logo{display:flex;align-items:center;gap:18px;font-family:Oswald;font-weight:700;font-size:44px;line-height:1;text-transform:uppercase;}
+  .logo svg{width:60px;height:60px;}
+  .logo b{color:var(--vt-orange);font-weight:700;}
+  .logo .sub{margin-left:6px;padding-left:22px;border-left:3px solid rgba(255,255,255,.3);font-weight:500;}
+
+  h1{margin-top:auto;font-family:Oswald;font-weight:700;font-size:112px;line-height:1.02;text-transform:uppercase;letter-spacing:.5px;}
+  h1 em{font-style:normal;color:var(--vt-orange);}
+
+  .chips{display:flex;gap:14px;margin-top:44px;}
+  .chip{padding:14px 24px;border-radius:999px;background:rgba(255,255,255,.14);font-size:28px;font-weight:600;line-height:1;}
+
+  .tag{display:none;}
+  .staging .tag{
+    display:block;margin-left:10px;padding:8px 16px 10px;border-radius:10px;
+    background:var(--vt-amber);color:var(--vt-ink);font-family:Oswald;font-weight:700;font-size:30px;line-height:1;letter-spacing:2px;
+  }
+</style></head>
+<body><div class="banner">
+  <svg class="big" viewBox="0 0 640 640"><path d="M222 136H418A96 96 0 0 1 514 232V352A96 96 0 0 1 418 448H262L178 512V438A96 96 0 0 1 126 352V232A96 96 0 0 1 222 136Z"/></svg>
+  <svg class="big-mark" viewBox="0 0 64 64"><path class="check" d="M8 35L23.5 50.5L45 23" fill="none" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="ball" cx="52" cy="13" r="10.5"/></svg>
+  <div class="content">
+    <div class="logo">
+      <svg viewBox="0 0 64 64"><path d="M8 35L23.5 50.5L45 23" fill="none" stroke="#FFFFFF" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="13" r="10.5" fill="#FF6B1F"/></svg>
+      <span>Volley<b>Time</b></span>
+      <span class="sub">Поддержка</span>
+      <span class="tag">STAGING</span>
+    </div>
+    <h1>Есть вопрос?<br><em>Ответим здесь</em></h1>
+    <div class="chips"><span class="chip">Запись и оплата</span><span class="chip">Кабинет организатора</span><span class="chip">Обычно — в течение дня</span></div>
+  </div>
+</div>
+<script>if(new URLSearchParams(location.search).get('env')==='staging')document.body.classList.add('staging');</script>
+</body></html>

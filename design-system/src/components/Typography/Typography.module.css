@@ -1,0 +1,36 @@
+.heading{
+  font-family:var(--f-display);font-weight:700;
+  text-transform:uppercase;letter-spacing:0;line-height:.92;
+}
+/* Продуктовые экраны: Golos Text — шире Oswald, интерлиньяж свободнее. ⚑ нет в Brand System. */
+.body{font-family:var(--f-body);line-height:1.1;}
+.numeral{
+  font-family:var(--f-num);font-weight:700;
+  letter-spacing:0;line-height:1;
+  font-feature-settings:"tnum","lnum";
+}
+.caption{
+  font-family:var(--f-body);font-size:var(--text-cap);font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;line-height:1.4;
+}
+.mute{color:var(--vt-mute-2);}
+.onHero{color:var(--vt-on-hero-3);}
+
+/* Кегли: резиновые — слой лендинга; фиксированные — шкала макета */
+.fs_display_1{font-size:var(--fs-display-1);}
+.fs_display_2{font-size:var(--fs-display-2);}
+.fs_display_3{font-size:var(--fs-display-3);}
+.fs_display_4{font-size:var(--fs-display-4);}
+.fs_title_1{font-size:var(--fs-title-1);}
+.fs_title_2{font-size:var(--fs-title-2);}
+.fs_title_3{font-size:var(--fs-title-3);}
+.fs_8xl{font-size:var(--fs-8xl);}
+.fs_7xl{font-size:var(--fs-7xl);}
+.fs_6xl{font-size:var(--fs-6xl);}
+.fs_5xl{font-size:var(--fs-5xl);}
+.fs_4xl{font-size:var(--fs-4xl);}
+.fs_3xl{font-size:var(--fs-3xl);}
+.fs_2xl{font-size:var(--fs-2xl);}
+.fs_xl{font-size:var(--fs-xl);}
+.fs_lg{font-size:var(--fs-lg);}
+.fs_md{font-size:var(--fs-md);}

@@ -1,0 +1,168 @@
+/* ============================================================
+   Оболочка кабинета (.vt-web макета кабинета организатора):
+   WebShell (каркас), SideNav (навигация боковой панели), TopBar (шапка).
+   ⚑ В Brand System витрины нет — взято из макета кабинета (CSS .vt-web +
+   слой «BENTO BOLD»). Значения вне сетки сняты к шкале (см. web-shell.md).
+   ============================================================ */
+
+/* ---------- WebShell ---------- */
+.shell{
+  /* Высота компактной полосы с кнопкой «Меню» (< 1024px); TopBar липнет под ней. */
+  --shell-offset:0px;
+  /* Холст — серый (тоновая поверхность, как Card variant="tone"): контролы на нём белые.
+     ⚑ «Инвертированный» вид продукта: в макете холст белый, панели серые (web-shell.md). */
+  --vt-ctl:var(--vt-ctl-tone);
+  --vt-ctl-hover:var(--vt-ctl-tone-hover);
+  --vt-ctl-lift:var(--vt-ctl-tone-lift);
+  --vt-ctl-ink:var(--vt-ink);
+  --vt-ctl-chip:var(--vt-ctl-tone);
+  --vt-ctl-track:var(--vt-ctl-tone);
+  display:grid;
+  grid-template-columns:240px minmax(0,1fr);
+  min-height:100dvh;
+  background:var(--vt-bone);
+  color:var(--vt-ink);
+}
+
+/* Боковая панель — белая поверхность без тени, как Card variant="paper":
+   контролы внутри — серые. */
+.sidebar{
+  --vt-ctl:var(--vt-bone);
+  --vt-ctl-hover:var(--vt-bone-2);
+  --vt-ctl-lift:none;
+  --vt-ctl-ink:var(--vt-ink);
+  --vt-ctl-chip:var(--vt-bone-2);
+  --vt-ctl-track:var(--vt-bone-2);
+  background:var(--vt-paper);
+  color:var(--vt-ink);
+  padding:24px 14px;
+  display:flex;flex-direction:column;gap:4px;
+  position:sticky;top:0;
+  height:100dvh;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+
+.main{min-width:0;background:var(--vt-bone);}
+
+/* Компактная полоса и подложка — только на узком экране. */
+.strip{display:none;}
+.backdrop{display:none;}
+
+.menuBtn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:32px;height:32px;
+  padding:0;border:0;
+  border-radius:var(--r-btn-sm);
+  background:var(--vt-ctl);color:var(--vt-ctl-ink);
+  cursor:pointer;
+  transition:background .15s ease;
+}
+@media (hover:hover){.menuBtn:hover{background:var(--vt-ctl-hover);}}
+.menuBtn:focus-visible{border-radius:var(--r-btn-sm);}
+
+.stripBrand{min-width:0;display:flex;align-items:center;}
+
+@media (max-width:1023.98px){
+  .shell{--shell-offset:48px;grid-template-columns:minmax(0,1fr);}
+
+  .strip{
+    display:flex;align-items:center;gap:12px;
+    height:48px;
+    padding:0 16px;
+    background:var(--vt-bone);
+    position:sticky;top:0;z-index:6;
+  }
+
+  /* Боковая панель → выезжающая шторка слева. */
+  .sidebar{
+    position:fixed;left:0;top:0;bottom:0;z-index:51;
+    width:240px;max-width:85vw;
+    box-shadow:var(--vt-shadow-float);
+    transform:translateX(-100%);
+    visibility:hidden;
+    transition:transform .24s ease, visibility 0s linear .24s;
+  }
+  .shell[data-open="true"] .sidebar{
+    transform:none;
+    visibility:visible;
+    transition:transform .24s ease, visibility 0s;
+  }
+
+  .backdrop{
+    display:block;
+    position:fixed;inset:0;z-index:50;
+    background:var(--vt-scrim);
+    animation:fade .2s ease;
+  }
+}
+
+@keyframes fade{from{opacity:0;}to{opacity:1;}}
+
+/* Reduced motion: шторка не едет, а проявляется. */
+@media (prefers-reduced-motion:reduce){
+  .menuBtn{transition:none;}
+}
+@media (prefers-reduced-motion:reduce) and (max-width:1023.98px){
+  .sidebar{transform:none;opacity:0;transition:opacity .12s ease, visibility 0s linear .12s;}
+  .shell[data-open="true"] .sidebar{opacity:1;transition:opacity .12s ease, visibility 0s;}
+}
+
+/* ---------- SideNav ---------- */
+.nav{display:flex;flex-direction:column;gap:4px;}
+.section{display:flex;flex-direction:column;gap:4px;}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;}
+
+.navhead{
+  font-size:var(--fs-2xs);font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--vt-mute);
+  padding:16px 10px 6px;
+}
+
+.item{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 10px;
+  border-radius:var(--r-btn-sm);
+  font-size:var(--fs-base);font-weight:500;line-height:1.4;
+  color:var(--vt-ink-3);
+  text-decoration:none;
+  cursor:pointer;
+  transition:background .15s ease, color .15s ease;
+}
+@media (hover:hover){.item:hover{background:var(--vt-bone);color:var(--vt-ink);}}
+.item:focus-visible{border-radius:var(--r-btn-sm);}
+.item[aria-current="page"]{background:var(--vt-ink);color:var(--vt-paper);}
+@media (hover:hover){.item[aria-current="page"]:hover{background:var(--vt-ink);color:var(--vt-paper);}}
+
+.itemLabel{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.itemBadge{flex:0 0 auto;margin-left:auto;display:inline-flex;align-items:center;}
+
+/* ---------- TopBar ---------- */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:16px 28px;
+  background:var(--vt-bone);
+  position:sticky;top:0;z-index:5;
+}
+.shell .topbar{top:var(--shell-offset);}
+
+.titles{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:12px;}
+.back{flex:0 0 auto;display:flex;}
+.titleText{min-width:0;}
+.title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sub{
+  margin-top:2px;
+  font-size:var(--fs-sm);color:var(--vt-mute-2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+.actions{
+  flex:1 1 auto;min-width:0;
+  display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px;
+}
+
+@media (max-width:1023.98px){
+  .topbar{padding:16px;flex-wrap:wrap;}
+  .titles{flex:1 1 100%;}
+  .actions{flex:1 1 100%;justify-content:flex-start;}
+}

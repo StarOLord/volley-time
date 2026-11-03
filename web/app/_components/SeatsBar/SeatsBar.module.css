@@ -1,0 +1,11 @@
+.seats{display:flex;gap:2px;}
+.cell{flex:1;height:5px;border-radius:var(--r-pill);background:var(--vt-bone-2);transition:background .3s ease;}
+.md{gap:4px;}
+.md .cell{height:8px;}
+.heroTrack .cell{background:var(--vt-on-hero-line);}
+
+.grass{background:var(--vt-grass);}
+.amber{background:var(--vt-amber);}
+.rose{background:var(--vt-rose);}
+.flame{background:var(--vt-flame);}
+.heroTrack .onHero{background:var(--vt-on-hero);}

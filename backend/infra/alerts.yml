@@ -1,0 +1,50 @@
+# Алерты Prometheus для Volley Time (BACKEND_PLAN §6: ошибки webhook-ов, рост очереди, неотправленные напоминания).
+# Метрики — GET /metrics на api (Authorization: Bearer $METRICS_TOKEN).
+groups:
+  - name: volley
+    rules:
+      - alert: ApiDown
+        expr: up{job="volley-api"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations: { summary: "API не отвечает на /metrics" }
+
+      - alert: Api5xx
+        expr: sum(rate(volley_http_request_duration_seconds_count{status=~"5.."}[5m])) / sum(rate(volley_http_request_duration_seconds_count[5m])) > 0.02
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: "Больше 2% ответов API — 5xx" }
+
+      - alert: OutboxLagging
+        expr: volley_outbox_oldest_seconds > 120
+        for: 5m
+        labels: { severity: critical }
+        annotations: { summary: "Доменные события не публикуются больше 2 минут — воркер стоит?" }
+
+      - alert: OutboxEventsFailed
+        expr: volley_outbox_failed > 0
+        labels: { severity: warning }
+        annotations: { summary: "Есть события, упавшие 10 раз — разобрать lastError в outbox" }
+
+      - alert: NotificationsQueueGrowing
+        expr: volley_notifications_queue_waiting > 500
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "Очередь уведомлений в бот растёт (лимиты Telegram?)" }
+
+      - alert: TelegramDeliveriesFailing
+        expr: volley_notification_deliveries_failed_1h > 50
+        labels: { severity: warning }
+        annotations: { summary: "Много упавших доставок в бот за час" }
+
+      - alert: RemindersMissed
+        expr: volley_reminders_missed > 0
+        for: 10m
+        labels: { severity: critical }
+        annotations: { summary: "Событие через < 1 ч, а напоминание за 2 ч не ушло — планировщик воркера?" }
+
+      - alert: OnlinePaymentsStale
+        expr: volley_online_payments_stale > 10
+        for: 30m
+        labels: { severity: warning }
+        annotations: { summary: "Онлайн-платежи без результата — webhook-и bePaid не доходят?" }

@@ -1,0 +1,10 @@
+.form{display:flex;flex-direction:column;gap:14px;}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.time{min-width:0;}
+.card{padding:14px 16px;margin-bottom:14px;}
+.note{margin:-6px 4px 0;font-size:var(--fs-xs);color:var(--vt-mute-2);}
+.card .note{margin:6px 0 0;}
+.chips{display:flex;flex-wrap:wrap;gap:6px;}
+.hint{margin-top:16px;}
+.series{margin:10px 4px 0;font-size:var(--fs-xs);line-height:1.45;color:var(--vt-mute-2);}
+.series b{color:var(--vt-ink);font-weight:600;}

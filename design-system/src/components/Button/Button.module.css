@@ -1,0 +1,46 @@
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:0;font-family:var(--f-body);font-weight:700;line-height:1.4;
+  cursor:pointer;white-space:nowrap;text-decoration:none;
+  transition:transform .06s,background .15s,color .15s,box-shadow .15s;
+}
+.btn:active{transform:translateY(1px);}
+
+/* Размеры: padding — на сетке 4 с полушагом 2 */
+.sm{padding:6px 10px;border-radius:var(--r-btn-sm);font-size:var(--fs-sm);}
+.md{padding:10px 14px;border-radius:var(--r-btn);font-size:var(--fs-base);}
+.lg{padding:14px 24px;border-radius:var(--r-btn-lg);font-size:var(--fs-md);}
+.full{width:100%;}
+
+.primary{background:var(--vt-flame);color:var(--vt-on-accent);}
+@media (hover:hover){.primary:hover{background:var(--vt-flame-deep);color:var(--vt-on-accent);}}
+
+.accent{background:var(--vt-orange);color:var(--vt-on-accent);}
+@media (hover:hover){.accent:hover{background:var(--vt-orange-deep);color:var(--vt-on-accent);}}
+
+.ink{background:var(--vt-ink);color:var(--vt-paper);}
+@media (hover:hover){.ink:hover{background:var(--vt-ink-3);color:var(--vt-paper);}}
+
+/* telegram — фирменный голубой Telegram: только действия «в Telegram» (вход, Mini App).
+   Hover — тот же голубой, притемнённый постоянным тёмным (своего токена hover в макете нет). */
+.telegram{background:var(--vt-tg-blue);color:var(--vt-on-accent);}
+@media (hover:hover){.telegram:hover{background:color-mix(in oklab, var(--vt-tg-blue) 86%, var(--vt-night));color:var(--vt-on-accent);}}
+
+/* ghost берёт заливку у поверхности: серый на холсте, белый на плитке,
+   полупрозрачный белый на герое (см. components/cards.md) */
+.ghost{background:var(--vt-ctl);color:var(--vt-ctl-ink);}
+@media (hover:hover){.ghost:hover{background:var(--vt-ctl-hover);color:var(--vt-ctl-ink);box-shadow:var(--vt-ctl-lift);}}
+
+/* danger / danger-ghost — нет в Brand System, взяты из макета кабинета (⚑ components/buttons.md).
+   danger: заливка --vt-rose (подтверждение в алерте); hover — тот же приём, что у telegram.
+   danger-ghost: тоновая заливка поверхности, как у ghost, текст --vt-rose. */
+.danger{background:var(--vt-rose);color:var(--vt-on-accent);}
+@media (hover:hover){.danger:hover{background:color-mix(in oklab, var(--vt-rose) 86%, var(--vt-night));color:var(--vt-on-accent);}}
+
+.dangerGhost{background:var(--vt-ctl);color:var(--vt-rose);}
+@media (hover:hover){.dangerGhost:hover{background:var(--vt-ctl-hover);color:var(--vt-rose);box-shadow:var(--vt-ctl-lift);}}
+
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.4;cursor:not-allowed;box-shadow:none;transform:none;}
+
+/* Иллюстрация: выглядит как кнопка, но не реагирует */
+.decorative{cursor:default;pointer-events:none;}

@@ -1,0 +1,157 @@
+/* ============================================================
+   Лендинг Volley Time — только раскладка страницы.
+   Вид поверхностей, кнопок, чипов и текста — у компонентов DS;
+   здесь сетки, отступы и цвета текста из токенов.
+   ============================================================ */
+.page{font-size:var(--fs-md);line-height:1.5;}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px;}
+
+.section{padding:96px 0;}
+.tight{padding-top:24px;}
+.secHead{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:40px;}
+.secNote{max-width:420px;color:var(--vt-mute-2);font-size:var(--fs-lg);}
+
+.checkGrass{color:var(--vt-grass);flex-shrink:0;}
+.dim{color:var(--vt-mute);}
+/* «5 из 8»: вторая часть мельче и приглушена */
+.ofTotal{font-size:var(--fs-2xl);color:var(--vt-mute);}
+.link{font-weight:600;}
+
+/* ---------- Герой ---------- */
+.hero{padding:32px 0 0;}
+.heroGrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;}
+.heroCopy{display:flex;flex-direction:column;padding:40px 8px 40px 0;}
+.badge{align-self:flex-start;}
+.badgeIcon{color:var(--vt-tg-blue);}
+.heroTitle{margin-top:24px;}
+.accent{color:var(--vt-orange);}
+.lead{margin-top:24px;max-width:520px;color:var(--vt-ink-3);font-size:var(--fs-lg);text-wrap:pretty;}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px;}
+.heroNote{display:flex;gap:16px;flex-wrap:wrap;margin-top:20px;font-size:var(--fs-base);color:var(--vt-mute-2);}
+.heroNote span{display:flex;align-items:center;gap:6px;}
+.marquee{margin-top:20px;}
+
+/* ---------- Было / стало ---------- */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.pairTile{display:flex;flex-direction:column;min-height:420px;padding:36px;}
+.pairCap{margin-bottom:12px;}
+.pairBody{display:flex;flex-direction:column;gap:10px;margin-top:auto;padding-top:28px;}
+
+.bubble{
+  align-self:flex-start;max-width:78%;padding:12px 16px;
+  border-radius:var(--r-tile) var(--r-tile) var(--r-tile) var(--r-sm);
+  background:var(--vt-raised);box-shadow:var(--vt-shadow-card);
+}
+.bubbleMine{align-self:flex-end;border-radius:var(--r-tile) var(--r-tile) var(--r-sm) var(--r-tile);}
+.bubbleAuthor{display:block;margin-bottom:2px;font-size:var(--fs-xs);font-weight:600;color:var(--vt-flame);}
+
+.eventCard{padding:20px;}
+.eventHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}
+.eventTitle{margin-top:6px;}
+.eventSeats{margin-top:14px;}
+.eventChips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;}
+.pairText{margin-top:8px;color:var(--vt-on-hero-2);}
+
+/* ---------- Возможности (бенто) ---------- */
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;}
+.tileIcon{margin-bottom:24px;}
+.tileText{margin-top:12px;max-width:420px;color:var(--vt-ink-3);text-wrap:pretty;}
+.tileTextOnHero{color:var(--vt-on-hero-2);}
+.tileTextOnNight{color:var(--vt-on-hero-3);}
+.vis{margin-top:auto;padding-top:24px;}
+.visRow{display:flex;align-items:center;gap:10px;}
+.visBase{display:flex;align-items:baseline;gap:10px;}
+.visSeats{margin-top:14px;}
+.onHeroDim{color:var(--vt-on-hero-3);}
+.orangeInk{color:var(--vt-orange-ink);}
+
+.ledgerRow{display:flex;align-items:center;gap:12px;padding:12px 0;}
+.ledgerRow + .ledgerRow{box-shadow:inset 0 1px 0 var(--vt-bone-2);}
+.ledgerLabel{flex:1;font-weight:600;}
+.plus{color:var(--vt-grass);}
+.minus{color:var(--vt-rose);}
+
+.reminder{
+  padding:12px 14px;font-size:var(--fs-base);
+  border-radius:var(--r-tile) var(--r-tile) var(--r-tile) var(--r-sm);
+  background:var(--vt-on-hero-fill);
+}
+
+/* ---------- Как это работает ---------- */
+.band{margin:0 12px;}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+.step{display:flex;flex-direction:column;min-height:300px;padding:32px;}
+.stepNum{display:inline-block;color:var(--vt-flame);transition:transform .5s cubic-bezier(.2,.7,.2,1);}
+.stepTitle{margin-top:auto;padding-top:24px;}
+.stepText{margin-top:12px;color:var(--vt-ink-3);}
+.code{padding:2px 6px;border-radius:var(--r-sm);background:var(--vt-ctl);font:inherit;font-weight:600;}
+@media (pointer: fine){.step:hover .stepNum{transform:translateX(8px);}}
+
+/* ---------- Кому ---------- */
+/* Плитки пары равной высоты: список прижат к низу, чтобы нижний отступ у обеих был одинаковым */
+.audTile{padding:36px;display:flex;flex-direction:column;}
+.audTile .points{margin-top:auto;padding-top:24px;}
+.audTitle{margin-top:12px;}
+.points{list-style:none;display:flex;flex-direction:column;gap:14px;margin:24px 0 0;padding:0;}
+.points li{display:flex;align-items:flex-start;gap:12px;}
+.pointIcon{flex-shrink:0;margin-top:2px;}
+.onNight{color:var(--vt-orange);}
+.onWarm{color:var(--vt-orange-ink);}
+
+/* ---------- Тарифы (секция скрыта флагом PRICING_ENABLED) ---------- */
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch;}
+.plan{position:relative;display:flex;flex-direction:column;padding:32px;}
+.planBadge{position:absolute;top:28px;right:28px;}
+.planCapFeatured{padding-right:120px;}
+.planEvents{margin-top:16px;}
+.planPer{margin-top:6px;color:var(--vt-mute-2);}
+.planPerOnHero{color:var(--vt-on-hero-3);}
+.planRule{height:1px;margin:24px 0;border:0;background:var(--vt-bone-2);}
+.planRuleOnHero{background:var(--vt-on-hero-line);}
+.planCta{margin-top:28px;}
+.planNotes{display:flex;gap:28px;flex-wrap:wrap;justify-content:center;margin-top:28px;color:var(--vt-mute-2);}
+.planNotes span{display:flex;align-items:center;gap:8px;}
+@media (pointer: fine){.plan:hover{translate:0 -6px;}}
+
+/* ---------- Вопросы ---------- */
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px;align-items:start;}
+.faqNote{margin-top:20px;color:var(--vt-mute-2);font-size:var(--fs-lg);}
+
+/* ---------- Финальный баннер ---------- */
+.final{position:relative;overflow:hidden;padding:72px 56px;}
+.finalOrb{position:absolute;width:480px;height:480px;border-radius:50%;background:var(--vt-orange);right:-160px;bottom:-240px;}
+.finalTitle{position:relative;max-width:900px;}
+.finalText{position:relative;margin-top:24px;max-width:520px;color:var(--vt-on-hero-2);font-size:var(--fs-lg);}
+.finalCtas{position:relative;}
+
+/* ---------- Подвал ---------- */
+.footer{padding:56px 0 40px;}
+.foot{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;flex-wrap:wrap;}
+.footNote{margin-top:12px;max-width:300px;color:var(--vt-mute-2);font-size:var(--fs-base);}
+.footCols{display:flex;gap:64px;flex-wrap:wrap;}
+.footCol{display:flex;flex-direction:column;gap:10px;}
+.footLink{color:var(--vt-ink-3);font-size:var(--fs-base);}
+.footLink:hover{color:var(--vt-ink);}
+.footBottom{
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin-top:48px;padding-top:24px;box-shadow:inset 0 1px 0 var(--vt-bone-2);
+  font-size:var(--fs-base);color:var(--vt-mute-2);
+}
+
+/* ---------- Адаптив ---------- */
+@media (max-width:1080px){
+  .heroGrid{grid-template-columns:1fr;}
+  .heroCopy{padding:24px 0 8px;}
+  .bento{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:860px){
+  .pair,.faq,.steps,.plans{grid-template-columns:1fr;}
+  .section{padding:72px 0;}
+  .tight{padding-top:24px;}
+  .final{padding:48px 28px;}
+}
+@media (max-width:620px){
+  .wrap{padding:0 16px;}
+  .bento{grid-template-columns:1fr;}
+  .pairTile,.audTile,.step,.plan{padding:24px;}
+}

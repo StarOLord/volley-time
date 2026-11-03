@@ -1,0 +1,7 @@
+/* Сайдбар админки и экран «Нет доступа» — только раскладка. */
+.brand{display:flex;flex-direction:column;gap:4px;padding:2px 10px 16px;}
+.role{padding-left:2px;}
+.back{margin-top:auto;align-self:flex-start;}
+
+.denied{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:var(--vt-bone);}
+.deniedCard{width:100%;max-width:480px;padding:24px;}

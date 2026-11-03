@@ -1,0 +1,4 @@
+.hint{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;}
+.icon{margin-top:2px;color:var(--vt-flame-deep);}
+.iconWarm{margin-top:2px;color:var(--vt-orange-ink);}
+.text{font-size:var(--fs-xs);line-height:1.45;color:var(--vt-ink-3);}

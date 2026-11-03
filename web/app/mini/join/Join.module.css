@@ -1,0 +1,9 @@
+.badge{display:flex;justify-content:center;margin-top:8px;}
+.card{display:flex;flex-direction:column;align-items:center;margin-top:16px;padding:24px 20px;text-align:center;}
+.name{margin-top:14px;font-size:var(--fs-2xl);font-weight:700;line-height:1.15;}
+.sub{margin-top:6px;font-size:var(--fs-sm);color:var(--vt-mute-2);}
+.stack{margin-top:16px;}
+.divider{align-self:stretch;margin:20px 0;}
+.inviter{display:flex;flex-direction:column;gap:6px;align-self:stretch;text-align:left;}
+.inviterRow{display:flex;align-items:center;gap:10px;font-size:var(--fs-sm);font-weight:500;}
+.note{margin:16px 4px 0;font-size:var(--fs-xs);line-height:1.5;color:var(--vt-mute-2);}

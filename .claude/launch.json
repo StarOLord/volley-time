@@ -1,0 +1,44 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "web",
+        "run",
+        "dev"
+      ],
+      "port": 3010
+    },
+    {
+      "name": "api",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file=backend/.env",
+        "backend/dist/main.api.js"
+      ],
+      "port": 4000
+    },
+    {
+      "name": "storybook",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "design-system",
+        "run",
+        "storybook"
+      ],
+      "port": 6007
+    },
+    {
+      "name": "art",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        ".claude/serve.js"
+      ],
+      "port": 4610
+    }
+  ]
+}

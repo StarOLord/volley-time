@@ -1,0 +1,14 @@
+.web{margin-bottom:20px;text-align:center;}
+.mini{margin-bottom:0;}
+.title{line-height:1;text-wrap:balance;}
+/* Веб: Golos Text (как Heading font="body"), по центру, в одну строку в колонке 360px
+   (2xl = 24px ≈ 321px; на телефоне колонка ~300px — xl = 20px). */
+.bodyTitle{
+  margin:0;font-family:var(--f-body);font-size:var(--fs-2xl);font-weight:700;
+  text-transform:uppercase;line-height:1.1;text-align:center;text-wrap:balance;
+}
+@media (max-width:480px){
+  .bodyTitle{font-size:var(--fs-xl);}
+}
+.sub{margin-top:8px;font-size:var(--fs-sm);line-height:1.5;color:var(--vt-mute-2);text-wrap:pretty;}
+.sub b{color:var(--vt-ink);font-weight:600;}

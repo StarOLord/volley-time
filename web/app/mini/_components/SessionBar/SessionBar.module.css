@@ -1,0 +1,6 @@
+.bar{display:flex;gap:6px;}
+.bar > span{flex:1;height:6px;border-radius:var(--r-pill);}
+.used{background:var(--vt-bone-2);}
+.left{background:var(--vt-flame);}
+.onHero .used{background:var(--vt-on-hero-line);}
+.onHero .left{background:var(--vt-amber-on-hero);}

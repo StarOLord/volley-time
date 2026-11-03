@@ -1,0 +1,22 @@
+.nav{
+  position:sticky;top:0;z-index:30;
+  background:color-mix(in oklab, var(--vt-paper) 88%, transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  transition:box-shadow .3s;
+}
+.scrolled{box-shadow:var(--vt-shadow-card);}
+.inner{display:flex;align-items:center;gap:32px;height:72px;max-width:1240px;margin:0 auto;padding:0 28px;}
+
+.links{display:flex;gap:28px;margin-left:12px;}
+.link{position:relative;color:var(--vt-ink-3);font-size:var(--fs-base);font-weight:500;white-space:nowrap;}
+.link:hover,.on{color:var(--vt-ink);}
+.on::after{content:'';position:absolute;left:0;right:0;bottom:-6px;height:2px;border-radius:var(--r-xs);background:var(--vt-orange);}
+
+.cta{margin-left:auto;display:flex;gap:10px;}
+
+@media (max-width:1000px){.links{display:none;}}
+@media (max-width:620px){
+  .inner{padding:0 16px;}
+  /* специфичность выше, чем у класса кнопки: display задаёт сам Button */
+  .cta .login{display:none;}
+}

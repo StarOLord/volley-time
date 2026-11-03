@@ -1,0 +1,22 @@
+.avi{
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+  border:0;border-radius:50%;
+  font-family:var(--f-display);font-weight:600;line-height:1;
+}
+.sm{width:24px;height:24px;font-size:var(--fs-2xs);}
+.md{width:32px;height:32px;font-size:var(--fs-xs);}
+.lg{width:44px;height:44px;font-size:var(--fs-md);}
+
+.neutral{background:var(--vt-bone-2);color:var(--vt-ink);}
+.flame{background:var(--vt-flame);color:var(--vt-on-accent);}
+.ink{background:var(--vt-ink);color:var(--vt-paper);}
+.amber{background:var(--vt-amber);color:var(--vt-night);}
+.grass{background:var(--vt-grass);color:var(--vt-on-accent);}
+.orange{background:var(--vt-orange);color:var(--vt-on-accent);}
+.image{background:var(--vt-paper);box-shadow:inset 0 0 0 1px var(--vt-bone-2);overflow:hidden;}
+.img{display:block;width:100%;height:100%;object-fit:cover;}
+.brand{background:var(--vt-on-hero) url('../../assets/logo/vt-mark-color.svg') center/72% no-repeat;}
+
+.stack{display:inline-flex;}
+.stack > *{margin-left:-8px;box-shadow:0 0 0 2px var(--vt-paper);}
+.stack > *:first-child{margin-left:0;}

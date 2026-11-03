@@ -1,0 +1,54 @@
+/* ============================================================
+   Базовые стили Volley Time: шрифты, reset, фокус, reduced motion.
+   Подключаются один раз (в Storybook — через preview.tsx; в приложении —
+   в корневом layout). Значения — из блока атомов макета (.vt-frame).
+   Шрифт задаётся ТОЛЬКО здесь; в компонентах — var(--f-…) или inherit.
+   ============================================================ */
+@import './fonts.css';
+
+*,*::before,*::after{box-sizing:border-box;}
+
+/* color-scheme — чтобы нативные контролы и скроллбары следовали теме. */
+:root{color-scheme:light;}
+:root[data-theme="dark"], .vt-dark{color-scheme:dark;}
+
+html{scroll-behavior:smooth;}
+
+body{
+  margin:0;
+  font-family:var(--f-body);
+  font-size:var(--fs-base);
+  line-height:1.4;
+  background:var(--vt-paper);
+  color:var(--vt-ink);
+  font-feature-settings:"ss01","cv11";
+  -webkit-font-smoothing:antialiased;
+}
+
+h1,h2,h3,h4,p{margin:0;}
+
+/* Ссылки: :where — нулевая специфичность, любой класс компонента её перекрывает. */
+:where(a){color:var(--vt-flame);text-decoration:none;}
+@media (hover:hover){:where(a:hover){color:var(--vt-flame-deep);}}
+
+/* Фокус — только с клавиатуры, никогда не анимируется. */
+:is(button,a,input,select,textarea,summary,[tabindex]):focus-visible{
+  outline:2px solid var(--vt-focus);
+  outline-offset:2px;
+  border-radius:var(--r-sm);
+  transition:none;
+}
+:is(button,a,input,select,textarea,summary):focus:not(:focus-visible){outline:none;}
+
+/* Иконочная утилита: контурные иконки 24×24 (см. icons.art.tsx). */
+.ds-ic{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;display:block;}
+
+/* Reduced motion — движение схлопывается до короткого перехода. */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:150ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:120ms !important;
+    scroll-behavior:auto !important;
+  }
+}

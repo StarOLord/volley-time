@@ -1,0 +1,6 @@
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px;}
+.issue{margin-top:12px;}
+.seg{margin-top:14px;}
+.list{margin-top:14px;}
+.empty{margin-top:14px;padding:20px;}
+.dialog{display:flex;flex-direction:column;gap:12px;}

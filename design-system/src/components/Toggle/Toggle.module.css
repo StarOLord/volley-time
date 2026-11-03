@@ -1,0 +1,66 @@
+/* ---------- Дорожка и ручка (общие для голого тумблера и строки) ----------
+   Макет: дорожка 36×20, пилюля; вкл — --vt-ink, выкл — --vt-stroke-2;
+   ручка 16, --vt-paper, ходит 2 → 18 за .15s. */
+.track{
+  position:relative;flex:0 0 auto;display:block;
+  width:36px;height:20px;border-radius:var(--r-pill);
+  background:var(--vt-stroke-2);
+  transition:background .15s;
+}
+.knob{
+  position:absolute;top:2px;left:2px;
+  width:16px;height:16px;border-radius:var(--r-pill);
+  background:var(--vt-paper);
+  transition:transform .15s;
+}
+.on{background:var(--vt-ink);}
+.on .knob{transform:translateX(16px);}
+
+/* ---------- Голый тумблер ---------- */
+.bare{
+  display:inline-flex;padding:0;margin:0;border:0;background:none;
+  border-radius:var(--r-pill);cursor:pointer;
+}
+/* Глобальное кольцо фокуса ставит радиус --r-sm; у пилюли оставляем пилюлю */
+.bare.bare:focus-visible{border-radius:var(--r-pill);}
+.bare:disabled{opacity:.4;cursor:not-allowed;}
+
+/* ---------- Строка-настройка ----------
+   Brand System: padding 10 × 12, gap 12, радиус --r-chip, заливка поверхности --vt-ctl,
+   обводка 1px --vt-stroke. С описанием (макет кабинета) — padding 12 × 14. */
+.row{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:10px 12px;margin:0;
+  border:1px solid var(--vt-stroke);border-radius:var(--r-chip);
+  background:var(--vt-ctl);color:var(--vt-ctl-ink);
+  font:inherit;text-align:left;cursor:pointer;
+  transition:background .15s,box-shadow .15s;
+}
+.withDesc{padding:12px 14px;}
+@media (hover:hover){.row:hover{background:var(--vt-ctl-hover);box-shadow:var(--vt-ctl-lift);}}
+.row:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;}
+.row:disabled:hover{background:var(--vt-ctl);}
+
+/* Строка с действием (action): div-контейнер; недоступна — гаснут текст и дорожка, действие остаётся. */
+.withAction{cursor:pointer;}
+.action{
+  flex:0 0 auto;display:flex;
+  /* Строка — серый контрол, кнопка ghost на ней — белая (инверсия тона, как на серой Card) */
+  --vt-ctl:var(--vt-ctl-tone);--vt-ctl-hover:var(--vt-ctl-tone-hover);--vt-ctl-lift:var(--vt-ctl-tone-lift);
+}
+.rowDisabled{cursor:default;}
+.rowDisabled:hover{background:var(--vt-ctl);box-shadow:none;}
+.rowDisabled .text,.rowDisabled .icon,.rowDisabled .bare{opacity:.4;}
+
+.icon{color:var(--vt-icon-idle);transition:color .15s;}
+.rowOn .icon{color:var(--vt-ctl-ink);}
+
+.text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+/* Без описания — как в Brand System (13 / 500); с описанием — как в кабинете (14 / 600) */
+.title{font-size:var(--fs-sm);font-weight:500;line-height:1.4;}
+.withDesc .title{font-size:var(--fs-base);font-weight:600;}
+.desc{font-size:var(--fs-xs);line-height:1.4;color:var(--vt-mute-2);}
+
+@media (prefers-reduced-motion: reduce){
+  .track,.knob,.row,.icon{transition:none;}
+}

@@ -1,0 +1,164 @@
+# Volley Time: web + бэкенд (api, worker, bot) + Postgres, Redis, S3 (SeaweedFS).
+#   docker compose up -d --build          — всё
+#   docker compose up -d postgres redis s3     — только инфраструктура для локальной разработки
+# Настройки бэкенда (бот, секреты) — в корневом .env, см. backend/.env.example.
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  image: volley-backend
+  # Настраиваемое — из корневого .env или окружения шелла (docker compose читает .env сам)
+  environment: &backend-env
+    NODE_ENV: production
+    DATABASE_URL: postgres://volley:volley@postgres:5432/volley
+    REDIS_URL: redis://redis:6379
+    S3_ENDPOINT: http://s3:9000
+    S3_PRESIGN_ENDPOINT: http://localhost:9000
+    S3_ACCESS_KEY: volley
+    S3_SECRET_KEY: volleysecret
+    S3_PUBLIC_URL: http://localhost:9000/volley
+    # Локальное значение; на staging/prod — обязательно своё
+    APP_SECRET: ${APP_SECRET:-local-compose-secret-change-me-32b}
+    APP_URL: ${APP_URL:-http://localhost:8080}
+    CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:3010}
+    TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-000000:dev-token}
+    TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-volleytime_bot}
+    # Бот поддержки: пусто — поддержка в основном боте
+    SUPPORT_BOT_TOKEN: ${SUPPORT_BOT_TOKEN:-}
+    SUPPORT_BOT_USERNAME: ${SUPPORT_BOT_USERNAME:-volleytime_help_bot}
+    TELEGRAM_WEBHOOK_URL: ${TELEGRAM_WEBHOOK_URL:-}
+    TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-change-me}
+    # Без настоящего бота сообщения не отправляются (доставка пишется как skipped)
+    TELEGRAM_DRY_RUN: ${TELEGRAM_DRY_RUN:-true}
+    # Платная публикация (credits): на запуске выключена
+    BILLING_ENABLED: ${BILLING_ENABLED:-true}
+    # Онлайн-оплата: fake — без денег; bepaid — нужен публичный https-адрес API для webhook-ов
+    PAYMENTS_PROVIDER: ${PAYMENTS_PROVIDER:-fake}
+    API_PUBLIC_URL: ${API_PUBLIC_URL:-http://localhost:4000}
+    # Локальное значение; на staging/prod — обязательно своё (openssl rand -base64 32)
+    MERCHANT_ENC_KEY: ${MERCHANT_ENC_KEY:-bG9jYWwtY29tcG9zZS1tZXJjaGFudC1rZXktMzJieXQ=}
+    # Локальное значение; на staging/prod — обязательно своё
+    METRICS_TOKEN: ${METRICS_TOKEN:-local-compose-metrics-token}
+    SENTRY_DSN: ${SENTRY_DSN:-}
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+    migrate: { condition: service_completed_successfully }
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: volley-postgres
+    environment:
+      POSTGRES_USER: volley
+      POSTGRES_PASSWORD: volley
+      POSTGRES_DB: volley
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U volley"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: volley-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+  # S3-совместимое хранилище (локально и на staging): логотипы, выгрузки. Бакет создаёт api при старте.
+  s3:
+    image: chrislusf/seaweedfs:4.47
+    container_name: volley-s3
+    command: server -dir=/data -s3 -s3.port=9000 -s3.config=/etc/seaweedfs/s3.json
+    ports:
+      - "9000:9000"
+    volumes:
+      - s3data:/data
+      - ./backend/infra/s3.json:/etc/seaweedfs/s3.json:ro
+    restart: unless-stopped
+
+  # Миграции (и сиды, если SEED=1) — до старта api/worker/bot
+  migrate:
+    <<: *backend
+    depends_on:
+      postgres: { condition: service_healthy }
+    command: ["sh", "-c", "node dist/db/migrate.js && if [ \"$$SEED\" = 1 ]; then node dist/db/seed.js; fi"]
+    environment:
+      <<: *backend-env
+      SEED: ${SEED:-1}
+      SEED_OWNER_TG_ID: ${SEED_OWNER_TG_ID:-}
+      SEED_ADMIN_TG_ID: ${SEED_ADMIN_TG_ID:-}
+    restart: "no"
+
+  api:
+    <<: *backend
+    container_name: volley-api
+    command: ["node", "dist/main.api.js"]
+    ports:
+      - "4000:4000"
+
+  worker:
+    <<: *backend
+    container_name: volley-worker
+    command: ["node", "dist/main.worker.js"]
+
+  bot:
+    <<: *backend
+    container_name: volley-bot
+    command: ["node", "dist/main.bot.js"]
+    ports:
+      - "4001:4001"
+    profiles: ["bot"]
+
+  # Ежедневный бэкап Postgres в ./backups (хранение 14 дней); проверка восстановления — restore-check.sh
+  backup:
+    image: postgres:16-alpine
+    container_name: volley-backup
+    entrypoint: ["/infra/backup.sh"]
+    environment:
+      PGHOST: postgres
+      PGUSER: volley
+      PGPASSWORD: volley
+      PGDATABASE: volley
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./backups:/backups
+      - ./backend/infra:/infra:ro
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: unless-stopped
+    profiles: ["ops"]
+
+  web:
+    build: .
+    container_name: volley-web
+    ports:
+      - "8080:3000"
+    restart: unless-stopped
+
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: volley-ngrok
+    command: ["http", "web:3000", "--url=https://cried-violator-yarn.ngrok-free.dev", "--config", "/etc/ngrok.yml"]
+    volumes:
+      - "${HOME}/Library/Application Support/ngrok/ngrok.yml:/etc/ngrok.yml:ro"
+    ports:
+      - "4040:4040"
+    depends_on:
+      - web
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  s3data:

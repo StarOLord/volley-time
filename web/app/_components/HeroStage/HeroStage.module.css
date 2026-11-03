@@ -1,0 +1,27 @@
+.stage{position:relative;overflow:hidden;min-height:640px;}
+
+/* Слой параллакса: --base — собственный поворот, --tx/--ty пишет скрипт */
+.layer{--base:translate(0);--tx:0px;--ty:0px;position:absolute;transform:var(--base) translate(var(--tx),var(--ty));}
+
+.orb{width:420px;height:420px;border-radius:50%;background:var(--vt-orange);right:-140px;top:-150px;}
+.orbSoft{position:absolute;width:220px;height:220px;border-radius:50%;background:var(--vt-on-hero-fill);left:-70px;bottom:-60px;}
+
+.phone{z-index:2;will-change:transform;}
+.phoneA{--base:rotate(-4deg);left:10%;top:64px;}
+.phoneB{--base:rotate(5deg);right:7%;top:150px;}
+
+/* Композиция «телефон + ноутбук»: ноутбук приподнят справа от центра, телефон — впереди слева */
+.laptop{z-index:1;will-change:transform;left:50%;top:52px;--base:translateX(-44%) rotate(3deg);}
+.phoneFront{z-index:2;will-change:transform;left:50%;top:auto;bottom:22px;--base:translateX(-74%) rotate(-5deg);}
+
+.note{z-index:3;}
+.noteA{left:6%;bottom:80px;}
+.noteB{right:5%;bottom:40px;}
+
+@media (max-width:1080px){.stage{min-height:600px;}}
+@media (max-width:620px){
+  .stage{min-height:560px;}
+  .phoneB,.noteB,.laptop{display:none;}
+  .phoneA{--base:translateX(-50%) rotate(-3deg);left:50%;}
+  .phoneFront{--base:translateX(-50%) rotate(-3deg);left:50%;bottom:auto;top:64px;}
+}

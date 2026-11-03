@@ -1,0 +1,29 @@
+/* Форма плана абонемента — только раскладка; поверхности и контролы — DS */
+.layout{max-width:640px;}
+.main{padding:24px;}
+
+.sectionTitle{font-size:var(--fs-md);font-weight:700;}
+.block{margin-top:16px;}
+
+/* Подпись группы — как .vt-label (подпись Field) */
+.label{display:block;margin-bottom:6px;font-size:var(--fs-xs);font-weight:600;color:var(--vt-mute-2);}
+
+.modes{display:flex;gap:6px;}
+.mode{flex:1;}
+.note{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:var(--fs-xs);color:var(--vt-mute-2);}
+.noteIcon{flex-shrink:0;}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px;align-items:start;}
+.wide{grid-column:1/-1;}
+
+.hint{margin-top:12px;font-size:var(--fs-xs);color:var(--vt-mute-2);}
+.hint b{color:var(--vt-ink);}
+.num{font-family:var(--f-num);font-weight:700;}
+
+.divider{margin:16px 0;}
+.toggles{display:flex;flex-direction:column;gap:8px;}
+
+@media (max-width:720px){
+  .main{padding:20px 16px;}
+  .grid{grid-template-columns:minmax(0,1fr);}
+}

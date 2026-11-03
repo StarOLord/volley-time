@@ -1,0 +1,3 @@
+.divider{display:flex;align-items:center;gap:12px;margin:16px 0;}
+.line{flex:1;height:1px;background:var(--vt-bone-2);}
+.label{font-size:var(--fs-2xs);font-weight:600;color:var(--vt-mute);}

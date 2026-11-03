@@ -1,0 +1,11 @@
+/* Плашка даты: на белой панели серая, на сером холсте белая (--vt-ctl). */
+.badge{
+  display:flex;flex-direction:column;align-items:center;
+  flex-shrink:0;
+  min-width:44px;
+  padding:6px 0;
+  border-radius:var(--r-sm);
+  background:var(--vt-ctl);
+  color:var(--vt-ink);
+}
+.day{margin-top:2px;}

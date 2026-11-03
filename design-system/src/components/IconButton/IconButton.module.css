@@ -1,0 +1,36 @@
+/* Кнопка только с иконкой: квадрат, иконка по центру. Форма и поведение — как у Button. */
+.btn{
+  position:relative;
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  padding:0;border:0;
+  cursor:pointer;text-decoration:none;
+  transition:transform .06s,background .15s,color .15s,box-shadow .15s;
+}
+.btn:active{transform:translateY(1px);}
+
+/* Размеры: сторона квадрата = высота Button того же размера (sm ≈ 32, md ≈ 40) */
+.sm{width:32px;height:32px;border-radius:var(--r-btn-sm);}
+.md{width:40px;height:40px;border-radius:var(--r-btn);}
+/* Глобальное кольцо фокуса задаёт радиус --r-sm — у квадратной кнопки сохраняем свой */
+.sm:focus-visible{border-radius:var(--r-btn-sm);}
+.md:focus-visible{border-radius:var(--r-btn);}
+
+/* ghost — заливку даёт поверхность (--vt-ctl), как Button ghost */
+.ghost{background:var(--vt-ctl);color:var(--vt-ctl-ink);}
+@media (hover:hover){.ghost:hover{background:var(--vt-ctl-hover);color:var(--vt-ctl-ink);box-shadow:var(--vt-ctl-lift);}}
+
+/* plain — без заливки: приглушённая иконка, на наведении темнеет (ActionMore макета) */
+.plain{background:transparent;color:var(--vt-mute);}
+@media (hover:hover){.plain:hover{color:var(--vt-ink);}}
+
+.btn:disabled,.btn[aria-disabled="true"]{opacity:.4;cursor:not-allowed;box-shadow:none;transform:none;}
+
+/* Точка «есть новое» (колокольчик в шапке кабинета) */
+.badge{
+  position:absolute;
+  width:6px;height:6px;border-radius:var(--r-pill);
+  background:var(--vt-flame);
+  pointer-events:none;
+}
+.sm .badge{top:6px;right:6px;}
+.md .badge{top:8px;right:8px;}

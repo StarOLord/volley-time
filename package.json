@@ -1,0 +1,27 @@
+{
+  "name": "volley-frontend",
+  "private": true,
+  "version": "0.0.0",
+  "workspaces": [
+    "design-system",
+    "web",
+    "backend",
+    "packages/api-client",
+    "e2e"
+  ],
+  "scripts": {
+    "dev": "trap 'kill 0' EXIT; npm --prefix web run dev & npm --prefix design-system run storybook & wait",
+    "lint:ds": "node scripts/ds-lint.mjs",
+    "art:sync": "node scripts/art-sync.mjs",
+    "art:unpack": "node scripts/art-sync.mjs --unpack",
+    "dev:api": "npm --workspace @volley/backend run dev:api",
+    "backend:test": "npm --workspace @volley/backend test",
+    "e2e": "npm --workspace @volley/e2e test",
+    "api:generate": "npm --workspace @volley/backend run build && npm --workspace @volley/backend run openapi && npm --workspace @volley/api-client run generate"
+  },
+  "devDependencies": {
+    "drizzle-orm": "^0.45.4",
+    "postcss": "^8.4.31",
+    "typescript": "^5.6.3"
+  }
+}

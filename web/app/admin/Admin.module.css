@@ -1,0 +1,22 @@
+/* Админка — раскладка страниц и мелкие ячейки таблиц (общие для разделов). */
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;}
+.search{width:260px;max-width:100%;}
+
+.cell{display:flex;flex-direction:column;gap:2px;min-width:0;}
+.name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.muted{font-size:var(--fs-2xs);color:var(--vt-mute-2);overflow:hidden;text-overflow:ellipsis;}
+.num{font-family:var(--f-num);font-size:var(--fs-sm);font-weight:600;}
+.chips{display:flex;flex-wrap:wrap;gap:4px;}
+.actions{display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;}
+
+.form{display:grid;gap:12px;}
+.emptyCard{padding:24px;}
+.more{display:flex;justify-content:center;margin-top:14px;}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px;}
+.select{width:240px;max-width:100%;}
+.data{font-family:var(--f-num);font-size:var(--fs-2xs);color:var(--vt-mute-2);word-break:break-word;}
+
+@media (max-width:720px){
+  .search{width:100%;}
+}

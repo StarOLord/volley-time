@@ -1,0 +1,21 @@
+.hello{margin:8px 4px 0;font-size:var(--fs-sm);color:var(--vt-mute-2);}
+.h2{margin:4px 4px 0;}
+.bento{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr;gap:12px;margin-top:16px;}
+.hero{grid-row:span 2;display:flex;flex-direction:column;align-items:flex-start;padding:16px;}
+.balance{margin-top:12px;}
+.heroSub{margin-top:4px;font-size:var(--fs-xs);color:var(--vt-on-hero-3);}
+.flow{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:auto;padding-top:16px;}
+.flowIn,.flowOut{display:block;margin-top:2px;font-family:var(--f-num);font-weight:700;font-size:var(--fs-md);}
+.flowIn{color:var(--vt-amber-on-hero);}
+.flowOut{color:var(--vt-on-hero);}
+.tile{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:12px;min-height:112px;padding:16px;}
+/* Без плитки credits (биллинг выключен) — «ждут подтверждения» на обе строки рядом с кассой */
+.tileTall{grid-row:span 2;}
+.tileIcon{color:var(--vt-ink-3);}
+.tileIconWarm{color:var(--vt-orange-ink);}
+.tileLabel{display:block;margin-top:4px;font-size:var(--fs-xs);color:var(--vt-ink-3);}
+
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px;}
+.action{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 10px;}
+.actionLabel{font-size:var(--fs-2xs);font-weight:600;color:var(--vt-ink-3);}
+.empty{padding:20px;}

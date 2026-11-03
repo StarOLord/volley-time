@@ -1,0 +1,13 @@
+/* Касса по неделям: поступления (grass) над расходами (rose), высота 160 — как BarChart size="lg". */
+.chart{display:flex;gap:10px;align-items:flex-end;height:160px;margin-top:20px;}
+.col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;}
+.track{width:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-height:0;}
+.income{background:var(--vt-grass);border-radius:var(--r-xs) var(--r-xs) 0 0;opacity:.85;flex-shrink:0;}
+.expense{background:var(--vt-rose);border-radius:0 0 var(--r-xs) var(--r-xs);opacity:.7;flex-shrink:0;}
+.label{font-family:var(--f-num);font-size:var(--fs-2xs);color:var(--vt-mute-2);font-feature-settings:"tnum";}
+
+.legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px;font-size:var(--fs-xs);color:var(--vt-mute-2);}
+.key{display:inline-flex;align-items:center;gap:6px;}
+.swatch{width:10px;height:10px;border-radius:var(--r-xs);}
+.swIncome{background:var(--vt-grass);}
+.swExpense{background:var(--vt-rose);}

@@ -1,0 +1,43 @@
+/* Brand System «Radio · выбор оплаты»: радиус --r-chip, padding 12, gap 12,
+   обводка 1px --vt-stroke, заливка поверхности --vt-ctl; выбрана — --vt-flame + --vt-accent-soft. */
+.card{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:12px;margin:0;
+  border:1px solid var(--vt-stroke);border-radius:var(--r-chip);
+  background:var(--vt-ctl);color:var(--vt-ctl-ink);
+  font:inherit;text-align:left;cursor:pointer;
+  transition:background .15s,border-color .15s;
+}
+@media (hover:hover){.card:hover{background:var(--vt-ctl-hover);}}
+.checked,.checked:hover{border-color:var(--vt-flame);background:var(--vt-accent-soft);}
+.card:disabled{opacity:.4;cursor:not-allowed;}
+.card:disabled:hover{background:var(--vt-ctl);}
+.checked:disabled:hover{background:var(--vt-accent-soft);}
+
+/* С пояснением — точка по верхней строке (макет кабинета) */
+.rich{align-items:flex-start;}
+.rich .dot{margin-top:2px;}
+
+/* Точка-радио 18: выкл — обводка 2px --vt-stroke; вкл — 5px --vt-flame
+   (2px рамка + 3px внутренняя тень: обводка в системе только 1 / 2px). */
+.dot{
+  flex:0 0 auto;width:18px;height:18px;border-radius:var(--r-pill);
+  border:2px solid var(--vt-stroke);
+  transition:border-color .15s,box-shadow .15s;
+}
+.checked .dot{border-color:var(--vt-flame);box-shadow:inset 0 0 0 3px var(--vt-flame);}
+
+.text{flex:1;min-width:0;display:flex;flex-direction:column;}
+/* Без пояснения — 13 / 600 (Brand System); с пояснением — 14 / 600 (кабинет) */
+.title{font-size:var(--fs-sm);font-weight:600;line-height:1.4;}
+.rich .title{font-size:var(--fs-base);}
+.more{display:flex;flex-direction:column;gap:6px;margin-top:4px;}
+.desc{font-size:var(--fs-xs);line-height:1.4;color:var(--vt-mute-2);}
+.meta{
+  font-family:var(--f-num);font-weight:600;font-size:var(--fs-2xs);line-height:1.4;
+  font-feature-settings:"tnum","lnum";color:var(--vt-mute-2);
+}
+
+@media (prefers-reduced-motion: reduce){
+  .card,.dot{transition:none;}
+}

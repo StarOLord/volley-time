@@ -1,0 +1,89 @@
+/* ============================================================
+   Обзор кабинета (WebDashboard) — только раскладка.
+   Поверхности, цвета чисел и чипов — пропсы компонентов DS.
+   ============================================================ */
+
+/* ---------- KPI ----------
+   С абонементами: герой «Касса» на 2 строки + 2 плитки сверху + абонементы на 2 колонки снизу.
+   Без абонементов: обе плитки растягиваются на 2 колонки — по одной в строке. */
+.kpi{
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);
+  grid-template-rows:auto auto;
+  gap:16px;
+}
+.hero{grid-row:span 2;}
+.wide{grid-column:span 2;}
+
+/* ---------- Основная сетка ---------- */
+.main{
+  display:grid;
+  grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+  gap:16px;
+  margin-top:16px;
+}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0;}
+
+/* Карточка секции */
+.panel{padding:20px;min-width:0;}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}
+.h{font-size:var(--fs-md);font-weight:700;letter-spacing:-.01em;}
+.count{margin-left:6px;font-size:var(--fs-xs);font-weight:600;color:var(--vt-amber-ink);}
+.sum{font-family:var(--f-num);font-size:var(--fs-xs);font-weight:600;color:var(--vt-grass);}
+
+/* ---------- Ближайшие события ---------- */
+.events{list-style:none;margin:14px 0 0;padding:0;}
+.event{
+  display:flex;align-items:center;gap:14px;
+  padding:12px 0;
+}
+.event + .event{border-top:1px solid var(--vt-bone-2);}
+.eventBody{flex:1;min-width:0;}
+.eventTop{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+.eventName{font-family:var(--f-body);font-size:var(--fs-md);font-weight:600;}
+.eventFill{font-family:var(--f-num);font-size:var(--fs-xs);color:var(--vt-mute-2);flex-shrink:0;}
+.eventMeta{margin-top:2px;font-size:var(--fs-xs);color:var(--vt-mute-2);}
+.meter{margin-top:8px;}
+.eventSide{
+  display:flex;flex-direction:column;align-items:flex-end;gap:6px;
+  min-width:132px;
+}
+
+/* ---------- Платежи ---------- */
+.payments{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;}
+.payment{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 10px;
+  border-radius:var(--r-sm);
+  background:var(--vt-bone);
+}
+.payBody{flex:1;min-width:0;}
+.payName{font-size:var(--fs-sm);font-weight:600;}
+.payMeta{font-size:var(--fs-2xs);color:var(--vt-mute-2);}
+.payDue{font-family:var(--f-num);font-size:var(--fs-sm);font-weight:700;flex-shrink:0;}
+.hint{margin-top:4px;font-size:var(--fs-xs);color:var(--vt-mute-2);}
+.empty{margin-top:14px;font-size:var(--fs-sm);color:var(--vt-mute-2);}
+
+/* ---------- Касса за 4 недели ---------- */
+.chart{margin-top:16px;}
+
+/* ---------- Адаптив ---------- */
+@media (max-width:1180px){
+  .kpi{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;}
+  .hero{grid-row:auto;grid-column:span 2;}
+  .main{grid-template-columns:minmax(0,1fr);}
+}
+@media (max-width:720px){
+  .kpi{grid-template-columns:minmax(0,1fr);}
+  .hero,.wide{grid-column:auto;}
+  .event{flex-wrap:wrap;}
+  .eventSide{
+    flex-direction:row;flex-wrap:wrap;align-items:center;
+    min-width:0;width:100%;
+    padding-left:56px;
+  }
+}
+.emptyState{margin-top:14px;}
+
+/* Баннер доступа (бесплатный период, мало credits) — над KPI */
+.notice{margin-bottom:16px;}

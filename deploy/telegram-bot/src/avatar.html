@@ -1,0 +1,28 @@
+<!doctype html>
+<!-- Аватар бота 640×640. Telegram обрезает его в круг — знак держится в центральной зоне.
+     ?env=staging — версия для тестового бота: янтарный фон, тёмная галочка, плашка STAGING. -->
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="brand.css">
+<style>
+  body{width:640px;height:640px;}
+  .tile{position:relative;width:640px;height:640px;background:var(--vt-blue-ink);display:grid;place-items:center;}
+  .mark{width:380px;height:380px;transform:translate(-6px,8px);}
+  .check{stroke:var(--vt-paper);}
+  .ball{fill:var(--vt-orange);}
+  .tag{display:none;}
+
+  .staging .tile{background:var(--vt-amber);}
+  .staging .mark{width:300px;height:300px;transform:translate(-6px,-46px);}
+  .staging .check{stroke:var(--vt-ink);}
+  .staging .ball{fill:var(--vt-paper);}
+  .staging .tag{
+    display:block;position:absolute;left:50%;bottom:118px;transform:translateX(-50%);
+    padding:10px 26px 12px;border-radius:14px;background:var(--vt-ink);color:var(--vt-amber);
+    font-family:Oswald;font-weight:700;font-size:64px;line-height:1;letter-spacing:4px;
+  }
+</style></head>
+<body><div class="tile">
+  <svg class="mark" viewBox="0 0 64 64"><path class="check" d="M8 35L23.5 50.5L45 23" fill="none" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/><circle class="ball" cx="52" cy="13" r="10.5"/></svg>
+  <div class="tag">STAGING</div>
+</div>
+<script>if(new URLSearchParams(location.search).get('env')==='staging')document.body.classList.add('staging');</script>
+</body></html>
