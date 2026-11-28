@@ -1,0 +1,20 @@
+/* Окно игрока: описание под именем, сводка из четырёх Stat, вкладки и список. */
+.desc{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px 8px;}
+
+.stats{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:8px;margin-top:4px;}
+.tabs{margin-top:16px;}
+
+/* Область вкладок фиксированной высоты (≈ 5 строк, 26.11.2026): окно не меняет высоту при переключении,
+   длинный список прокручивается внутри. Выступает на 14 по бокам — текст строк вровень с содержимым окна.
+   На низком экране — не выше 45% высоты окна браузера. */
+.panel{height:min(330px, 45dvh);margin:8px -14px 0;overflow-y:auto;overscroll-behavior:contain;}
+
+.meta{display:flex;align-items:center;gap:4px;}
+.amount{display:flex;flex-direction:column;align-items:flex-end;gap:2px;}
+.sum{font-family:var(--f-num);font-size:var(--fs-base);font-weight:600;}
+
+.empty{margin:0;padding:48px 0;text-align:center;font-size:var(--fs-sm);color:var(--vt-mute-2);}
+
+@media (max-width:560px){
+  .stats{grid-template-columns:repeat(2, minmax(0, 1fr));}
+}

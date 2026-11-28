@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { subscribeModal, type ModalState } from '@volley/design-system';
 
 /* Telegram WebApp SDK (telegram-web-app.js подключается в layout).
    Вне Telegram объекта нет — все вызовы молча пропускаются, Mini App работает как обычная страница. */
@@ -25,12 +26,20 @@ interface TgWebApp {
   ready(): void;
   expand(): void;
   disableVerticalSwipes?(): void;
+  /** ios, android, android_x — телефоны; tdesktop, macos, weba, webk — компьютер и веб. */
+  platform?: string;
+  isVersionAtLeast?(version: string): boolean;
+  /** Bot API 8.0+: полноэкранный режим — без шапки Telegram, его кнопки поверх приложения. */
+  isFullscreen?: boolean;
+  requestFullscreen?(): void;
   safeAreaInset?: TgInset;
   contentSafeAreaInset?: TgInset;
   onEvent?(event: TgInsetEvent, fn: () => void): void;
   offEvent?(event: TgInsetEvent, fn: () => void): void;
   setHeaderColor?(color: string): void;
   setBackgroundColor?(color: string): void;
+  /** Bot API 7.10+: полоса Telegram под веб-вью (зона полоски «домой»). */
+  setBottomBarColor?(color: string): void;
   BackButton?: TgBackButton;
   openLink?(url: string): void;
 }
@@ -69,7 +78,46 @@ export function startInvite(): string | null {
 
 const INSET_EVENTS: TgInsetEvent[] = ['safeAreaChanged', 'contentSafeAreaChanged', 'fullscreenChanged', 'viewportChanged'];
 
-/** Готовность и цвета: шапка и фон Telegram — цветом холста Mini App (--vt-bone).
+type Rgba = [number, number, number, number];
+
+/** Цвет токена → [r, g, b, a]: #RGB / #RRGGBB / rgb() / rgba(). Иное — null. */
+function parseColor(value: string): Rgba | null {
+  const v = value.trim();
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(v);
+  if (hex) {
+    const h = hex[1].length === 3 ? hex[1].replace(/./g, c => c + c) : hex[1];
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16), 1];
+  }
+  const fn = /^rgba?\(([^)]+)\)$/i.exec(v);
+  if (!fn) return null;
+  const [r, g, b, a = '1'] = fn[1].split(/[\s,/]+/).filter(Boolean);
+  return [Number(r), Number(g), Number(b), Number(a)];
+}
+
+const toHex = (c: Rgba) => `#${c.slice(0, 3).map(n => Math.round(n).toString(16).padStart(2, '0')).join('')}`;
+
+/** Непрозрачный цвет фона под полупрозрачным слоем: так подложка шторки ложится на холст. */
+function over(base: Rgba, layer: Rgba): Rgba {
+  const a = layer[3];
+  return [0, 1, 2].map(i => layer[i] * a + base[i] * (1 - a)).concat(1) as Rgba;
+}
+
+/** Цвета хрома Telegram по токенам: холст, бумага (шторка) и холст под подложкой. Telegram принимает только #RRGGBB. */
+function chromeColors() {
+  const css = getComputedStyle(document.documentElement);
+  const bone = parseColor(css.getPropertyValue('--vt-bone'));
+  const paper = parseColor(css.getPropertyValue('--vt-paper'));
+  const scrim = parseColor(css.getPropertyValue('--vt-scrim'));
+  if (!bone || !paper || !scrim) return null;
+  return { canvas: toHex(bone), paper: toHex(paper), dimmed: toHex(over(bone, scrim)) };
+}
+
+const MOBILE = new Set(['ios', 'android', 'android_x']);
+
+/** Готовность и цвета: шапка, фон и нижняя полоса Telegram — цветом холста Mini App (--vt-bone).
+ *  Пока открыта шторка или диалог, шапка и фон темнеют вместе с подложкой (--vt-scrim поверх холста),
+ *  а нижняя полоса — белая под шторкой (её край у полоски «домой») и тёмная под диалогом.
+ *  На телефоне Mini App открывается во весь экран (requestFullscreen), на компьютере — обычным окном.
  *  Свайп вниз не сворачивает Mini App — только кнопки Telegram «Закрыть» и «⌄».
  *  Безопасные зоны Telegram (строка состояния + его кнопки сверху, полоска «домой» снизу) → --vt-inset-*. */
 export function useTelegramInit() {
@@ -79,6 +127,16 @@ export function useTelegramInit() {
     tg.ready();
     tg.expand();
     tg.disableVerticalSwipes?.();
+    // Режим окна задаёт код, а не настройки бота в BotFather (решение 25.11.2026): на телефоне — во весь экран,
+    // как на проде; на компьютере и в вебе — обычное окно (полноэкранное там разворачивает окно на весь монитор).
+    // Отступ под кнопки Telegram даёт contentSafeAreaInset (--vt-inset-top)
+    if (MOBILE.has(tg.platform ?? '') && tg.isVersionAtLeast?.('8.0') && !tg.isFullscreen) {
+      try {
+        tg.requestFullscreen?.();
+      } catch {
+        /* клиент отказал — остаётся обычное окно */
+      }
+    }
 
     const root = document.documentElement.style;
     const insets = () => {
@@ -92,14 +150,33 @@ export function useTelegramInit() {
     insets();
     INSET_EVENTS.forEach(e => tg.onEvent?.(e, insets));
 
-    const canvas = getComputedStyle(document.documentElement).getPropertyValue('--vt-bone').trim();
-    try {
-      tg.setHeaderColor?.(canvas);
-      tg.setBackgroundColor?.(canvas);
-    } catch {
-      /* старый клиент Telegram — цвета остаются системными */
-    }
-    return () => INSET_EVENTS.forEach(e => tg.offEvent?.(e, insets));
+    const colors = chromeColors();
+    let current: ModalState = 'none';
+    const paint = (state: ModalState) => {
+      current = state;
+      if (!colors) return;
+      const top = state === 'none' ? colors.canvas : colors.dimmed;
+      const bottom = state === 'sheet' ? colors.paper : top;
+      try {
+        tg.setHeaderColor?.(top);
+        tg.setBackgroundColor?.(top);
+        tg.setBottomBarColor?.(bottom);
+      } catch {
+        /* старый клиент Telegram — цвета остаются системными */
+      }
+    };
+    const unsubscribe = subscribeModal(paint);
+    // Переход во весь экран (requestFullscreen) и смена окна пересоздают хром Telegram — нижняя полоса под
+    // полоской «домой» возвращается к цвету темы (тёмная полоса снизу). Перекрашиваем после каждого такого события
+    const repaint = () => paint(current);
+    INSET_EVENTS.forEach(e => tg.onEvent?.(e, repaint));
+    return () => {
+      unsubscribe();
+      INSET_EVENTS.forEach(e => {
+        tg.offEvent?.(e, insets);
+        tg.offEvent?.(e, repaint);
+      });
+    };
   }, []);
 }
 

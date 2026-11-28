@@ -1,0 +1,17 @@
+/* «Что нового»: дни сверху вниз; в дне — дата, затем разделы с плашкой вида изменения посередине линии */
+.days{display:flex;flex-direction:column;gap:28px;}
+.day{display:flex;flex-direction:column;gap:12px;}
+
+.date{display:flex;align-items:center;justify-content:center;gap:6px;margin:0;}
+.unread{width:6px;height:6px;border-radius:var(--r-pill);background:var(--vt-flame);}
+
+/* Плашка вида на линии-разделителе */
+.kind{display:flex;align-items:center;gap:12px;margin-top:4px;}
+.kind::before,.kind::after{content:"";flex:1;height:1px;background:var(--vt-stroke);}
+
+.notes{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:12px;}
+.note{line-height:1.45;font-size:var(--fs-base);}
+.note::marker{color:var(--vt-mute-2);}
+.title{display:block;font-weight:600;}
+.text{display:block;margin-top:2px;color:var(--vt-ink-2);}
+.points{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:4px;color:var(--vt-ink-2);}

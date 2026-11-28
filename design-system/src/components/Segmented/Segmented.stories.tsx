@@ -21,7 +21,8 @@ export default meta;
 
 type Story = StoryObj<typeof Segmented>;
 
-/** «Список / Календарь» — витрина Brand System и шапка «События» кабинета. Стрелки ← → переключают. */
+/** «Список / Календарь» — витрина Brand System и шапка «События» кабинета. Стрелки ← → переключают;
+ *  белая плашка переезжает пружиной, как капсула TabBar (во всех стори). */
 export const Default: Story = { render: () => <Live options={VIEW} initial="list" label="Вид" /> };
 
 /** «Планы / Активные абонементы» — экран «Абонементы» кабинета. */
@@ -46,6 +47,22 @@ export const WithCount: Story = {
         { value: 'all', label: 'Все', count: 17 },
         { value: 'requests', label: 'Заявки', count: 2 },
         { value: 'guests', label: 'Гости', count: 1 },
+      ]}
+      initial="all"
+      label="Игроки"
+    />
+  ),
+};
+
+/** countTone="amber" — счётчик требует внимания (заявки); при нуле — нейтральный. */
+export const CountAttention: Story = {
+  render: () => (
+    <Live
+      options={[
+        { value: 'all', label: 'Все', count: 17 },
+        { value: 'active', label: 'Активные', count: 15 },
+        { value: 'requests', label: 'Заявки', count: 2, countTone: 'amber' },
+        { value: 'blocked', label: 'Заблокированы', count: 0 },
       ]}
       initial="all"
       label="Игроки"

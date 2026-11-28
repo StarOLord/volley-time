@@ -33,7 +33,7 @@ const HOME_SCHEDULE: { dow: string; day: number; title: string; meta: string; me
 const PLAYER_TABS: TabBarItem[] = [
   { key: 'home', label: 'Главная', icon: 'home', href: '#', active: true },
   { key: 'subs', label: 'Абонементы', icon: 'ticket', href: '#' },
-  { key: 'me', label: 'Профиль', icon: 'user', href: '#' },
+  { key: 'me', label: 'Профиль', avatar: { initials: 'АР', tone: 'flame' }, href: '#' },
 ];
 
 /** Главная игрока: переключатель группы, ближайшая игра, абонемент и записи, расписание, таб-бар. */
@@ -57,7 +57,7 @@ export function PlayerHomeScreen() {
           actions={<IconButton icon="bell" label="Уведомления" badge />}
         />
       }
-      tabBar={<TabBar items={PLAYER_TABS} />}
+      tabBar={<TabBar compact items={PLAYER_TABS} />}
     >
       <p className={styles.hello}>Привет, Артём</p>
       <Heading as="div" size="2xl" font="body" className={styles.h2}>Ваша ближайшая игра</Heading>

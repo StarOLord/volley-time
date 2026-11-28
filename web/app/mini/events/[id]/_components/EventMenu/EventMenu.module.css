@@ -1,0 +1,17 @@
+/* Меню «⋯» события внутри ActionSheet: шапка события и плитки действий в ряд (как «Меню группы»). */
+.menu{display:flex;flex-direction:column;}
+
+/* Шапка: иконка 48, название, дата · время — как шапка группы в «Меню группы» */
+.head{display:flex;align-items:center;gap:12px;min-height:48px;padding:2px;}
+.text{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;}
+.name{font-size:var(--fs-md);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sub{font-size:var(--fs-xs);color:var(--vt-mute-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* Плитки в ряд колонками равной ширины; от шапки — 16 */
+.grid{display:grid;grid-auto-columns:1fr;grid-auto-flow:column;gap:8px;margin-top:16px;}
+.tile{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  min-height:104px;padding:14px 10px;cursor:pointer;
+}
+.label{font-size:var(--fs-sm);font-weight:600;line-height:1.25;text-align:center;}
+.danger{color:var(--vt-rose);}

@@ -1,0 +1,52 @@
+/* Пустое состояние «площадка»: белая панель, корт сверху, заголовок и пояснение. */
+/* Корт — на 12 от края панели, текст — на 20, как в остальных панелях */
+.panel{display:flex;flex-direction:column;align-items:flex-start;padding:12px;}
+.body{padding:0 8px 8px;}
+
+/* Корт: нажатие перебрасывает мяч */
+.court{position:relative;width:100%;border-radius:var(--r-field);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.court:focus-visible{outline:2px solid var(--vt-focus);outline-offset:2px;}
+.courtSvg{display:block;width:100%;height:auto;}
+.floor{fill:var(--vt-orange-soft);}
+.line{fill:none;stroke:var(--vt-paper);stroke-width:3;}
+.net{stroke:var(--vt-ink-3);stroke-width:3;stroke-dasharray:2 4;stroke-linecap:round;}
+.post{fill:var(--vt-ink-3);}
+
+/* Мяч: точка на площадке (перелёт — переходом left/top), тень на полу, подъём в полёте, покачивание в покое */
+.spot{
+  position:absolute;width:12%;aspect-ratio:1;transform:translate(-50%, -50%);
+  transition:left .7s cubic-bezier(.45,0,.55,1), top .7s cubic-bezier(.45,0,.55,1);
+}
+.shadow{
+  position:absolute;left:8%;right:8%;bottom:-8%;height:20%;
+}
+/* В покое тень дышит в такт мячу: мяч выше — тень меньше и светлее (тот же ритм, что у bob) */
+.shadowIdle{
+  display:block;width:100%;height:100%;border-radius:var(--r-pill);
+  background:color-mix(in oklab, var(--vt-orange-ink) 22%, transparent);
+  animation:shadowBob 2.4s ease-in-out infinite;
+}
+@keyframes shadowBob{0%,100%{transform:scale(1);opacity:1;}50%{transform:scale(.8);opacity:.7;}}
+.shadowHop{animation:shadowHop .7s cubic-bezier(.45,0,.55,1);}
+@keyframes shadowHop{50%{transform:scale(.55);opacity:.35;}}
+.lift{display:block;width:100%;height:100%;}
+/* Вид сверху: в верхней точке мяч ближе к камере — крупнее и выше своей тени */
+.liftHop{animation:lift .7s cubic-bezier(.45,0,.55,1);}
+@keyframes lift{
+  0%{transform:translateY(0) scale(1) rotate(0);}
+  50%{transform:translateY(-36%) scale(1.7) rotate(200deg);}
+  100%{transform:translateY(0) scale(1) rotate(360deg);}
+}
+.ballIdle{display:block;width:100%;height:100%;animation:bob 2.4s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0);}50%{transform:translateY(-8px) rotate(20deg);}}
+.ball{display:block;width:100%;height:100%;overflow:visible;}
+.ballBody{fill:var(--vt-amber);}
+.ballSeam{fill:none;stroke:var(--vt-amber-ink);stroke-width:2.2;stroke-linecap:round;}
+
+.title{margin:16px 0 0;font-size:var(--fs-lg);font-weight:700;line-height:1.25;color:var(--vt-ink);}
+.text{margin:4px 0 0;font-size:var(--fs-base);line-height:1.5;color:var(--vt-mute-2);}
+
+@media (prefers-reduced-motion:reduce){
+  .spot{transition:none;}
+  .shadowHop,.shadowIdle,.liftHop,.ballIdle{animation:none;}
+}

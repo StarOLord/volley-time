@@ -25,6 +25,14 @@ export interface SheetOptions {
   title?: string;
   sub?: string;
   items: ActionSheetEntry[];
+  /** Текст закрывающей кнопки: по умолчанию «Отмена»; для выбора из списка — «Закрыть». */
+  cancelLabel?: string;
+  /** Свой блок над строками (меню-плитки); функция получает close. См. ActionSheet → content. */
+  content?: ReactNode | ((close: () => void) => ReactNode);
+  /** Доступное имя шторки без заголовка. */
+  'aria-label'?: string;
+  /** Шторку отклонили (закрывающая кнопка, подложка, Escape). См. ActionSheet → onDismiss. */
+  onDismiss?: () => void;
 }
 
 /** Открыть шторку действий; выбор строки закрывает шторку и вызывает её onSelect. */
@@ -74,6 +82,10 @@ export function OverlayProvider({ children }: { children?: ReactNode }) {
             title={sheet?.title}
             sub={sheet?.sub}
             items={sheet?.items ?? []}
+            cancelLabel={sheet?.cancelLabel}
+            content={sheet?.content}
+            aria-label={sheet?.['aria-label']}
+            onDismiss={sheet?.onDismiss}
           />
           <Dialog
             open={confirmState !== null}
@@ -100,7 +112,7 @@ export function useConfirm(): ConfirmFn {
   return useContext(ConfirmContext) ?? outside('useConfirm');
 }
 
-/** openSheet({ title?, sub?, items }) — шторка действий. */
+/** openSheet({ title?, sub?, items, cancelLabel? }) — шторка действий. */
 export function useActionSheet(): OpenSheetFn {
   return useContext(SheetContext) ?? outside('useActionSheet');
 }

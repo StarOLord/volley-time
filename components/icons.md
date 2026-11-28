@@ -1,18 +1,18 @@
 # Иконки (Icon)
 
-> **Источник:** `art/Volley Time Brand System.html` → `atoms.jsx`, компонент `Icon`. В коде набор — `design-system/src/icons.art.tsx` (**производный**, руками не править).
+> **Источник:** код — `design-system/src/icons.art.tsx` (набор перенесён из макета Brand System, `art/` — архив; дальше правится здесь).
 
-Один набор контурных иконок 24×24 на весь продукт и лендинг.
+Один набор контурных иконок 24×24 на весь продукт и лендинг. У части иконок есть залитый силуэт (`ICONS_FILLED`) — для таб-бара Mini App.
 
 ## Правила рисунка
 - Контур без заливки, скруглённые концы и стыки, цвет — `currentColor`.
 - Геометричные, без фигурок людей «в стиле иллюстрации».
 
-## Набор (44)
+## Набор (49)
 
-Навигация и действия: `home` `calendar` `ticket` `user` `users` `settings` `menu` `more` `search` `filter` `plus` `close` `check` `edit` `trash` `copy` `link` `send` `flag` (пожаловаться) `chat` (поддержка, переписка) `paperclip` (вложение) `logout`
+Навигация и действия: `home` `calendar` `ticket` `user` `users` `settings` `menu` `more` `search` `filter` `sliders` (управление группой, режим организатора) `plus` `close` `check` `edit` `trash` `copy` `link` `send` `flag` (пожаловаться) `chat` (поддержка, переписка) `paperclip` (вложение) `image` (фото, скриншот) `ban` (заблокировать) `logout`
 Стрелки: `chevronR` `chevronL` `chevronD` `arrowR` `arrowU` `arrowD`
-Домен: `bell` `pin` `clock` `wallet` `card` `chart` `building` `globe` `qr` `gift` `star` `tg`
+Домен: `bell` `pin` `clock` `wallet` `card` `receipt` (чек об оплате) `chart` `building` `globe` `qr` `gift` `star` `sparkle` («Что нового») `tg`
 Спорт и категории: `ball` `trophy` `shirt` `arena` `party` `bus` `court`
 
 Каталог с именами — Storybook → «Основы / Icon».
@@ -34,8 +34,14 @@
 - `Icon` ставит `aria-hidden`: иконка декоративна, смысл — в тексте рядом.
 - Кнопка только с иконкой обязана иметь `aria-label` (такого варианта `Button` пока нет).
 
-## Синхронизация
-`npm run art:sync -- --icons` перечитывает `atoms.jsx` из макета и перезаписывает `icons.art.tsx`. Имя в коде = имя в макете в camelCase (`chevron-d` → `chevronD`). **Свои контуры не рисуются**: нужной иконки нет → заглушка + флаг.
+## Залитые силуэты (`filled`)
+Есть у `home` `calendar` `ticket` `user` `users` `wallet` — вкладки таб-бара (`TabBar` рисует иконки только залитыми, и в обычном, и в активном виде).
+- Силуэт — тот же, что у контурной иконки, на сетке 24; внутренние линии — прорези (`fillRule="evenodd"`), скруглённые, без пунктира и точек.
+- Иконка без залитой версии в `filled` рисуется контуром 2.2 (так выглядит `menu` в таб-баре).
+- Новая вкладка таб-бара → дорисовать силуэт в `ICONS_FILLED` по контурной иконке.
+
+## Новая иконка
+Нужной нет → добавить в `icons.art.tsx` в стиле набора (сетка 24, контур той же толщины, скругления), имя в camelCase, строка в разделе «Набор» (`CLAUDE.md` → «Иконки»).
 
 ## Флаги
 - Иконки лендинга совпадают с набором Brand System (те же контуры), отдельного набора нет.
@@ -56,5 +62,7 @@
   | `sw={2.4}`; `stroke-width="2.4"` | `strokeWidth={2.4}` |
   | `stroke="var(--vt-grass)"` | класс страницы с `color: var(--vt-grass)` |
   | инлайн-SVG Landing с тем же контуром (`m5 12 5 5 9-11` и т.п.) | `name` по совпадению контура: `check`, `tg`, `bell`, `users`, `wallet`, `user`, `chart`, `ticket`, `arrowD`, `arrowU`, `plus` |
+
+- **Пропсы:** `name`, `size?` (18), `strokeWidth?` (1.6; с `filled` без силуэта — 2.2), `filled?` — залитый силуэт из `ICONS_FILLED` (класс `ds-ic--fill`: заливка `currentColor`, без контура).
 
 - **Не реализовано в коде / заглушки:** иконки сборов `CampaignIcon` (иконка в цветной плашке) — не перенесены.

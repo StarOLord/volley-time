@@ -9,7 +9,7 @@ import { ClubPage } from './ClubPage';
  *  Данные — GET /api/v1/clubs/:slug, ISR: страница пересобирается раз в CLUBS_REVALIDATE секунд;
  *  статус игрока и свежая приватность дочитываются в браузере (clubs.store.ts).
  *  Статичные адреса (cabinet, login, mini, clubs, players) у Next в приоритете — slug-и с ними не пересекаются
- *  (служебные адреса заняты на бэкенде, reserved_slugs).
+ *  (служебные адреса заняты на бэкенде — RESERVED_SLUGS в backend/src/shared/slug.ts; новый раздел добавить туда).
  *  Скрытая из каталога группа открывается по ссылке, но в поиск не попадает (pages/seo.md). */
 export const revalidate = CLUBS_REVALIDATE;
 

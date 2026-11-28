@@ -167,10 +167,10 @@ function ReportsExport() {
       sub="Период, поля и формат выгрузки"
       actions={
         <>
-          <Button variant="ghost" size="sm" href={CABINET_ROUTES.reports}>
+          <Button variant="ghost" href={CABINET_ROUTES.reports}>
             К отчётам
           </Button>
-          <Button size="sm" icon="arrowD" onClick={submit} disabled={cols.length === 0 || create.isPending || !orgId}>
+          <Button icon="arrowD" onClick={submit} disabled={cols.length === 0 || create.isPending || !orgId}>
             Скачать {FORMAT_LABEL[fmt]}
           </Button>
         </>
@@ -260,7 +260,7 @@ function ReportsExport() {
 
         <div className={styles.result}>
           <div className={styles.stats}>
-            <Stat variant="hero" size="lg" label={T.title} value={p ? p.total : '—'} delta={`строк за «${periodLabel(period).toLowerCase()}»`} />
+            <Stat variant="hero" size="lg" label={T.title} loading={!p} value={p ? p.total : undefined} delta={`строк за «${periodLabel(period).toLowerCase()}»`} />
             <Stat variant="paper" size="lg" label="Колонки" value={cols.length} />
             <Stat variant="warm" size="lg" label="Формат" value={FORMAT_LABEL[fmt]} delta={fmt === 'csv' ? ENCODING_LABEL[enc] : 'лист .xlsx'} />
           </div>

@@ -25,6 +25,8 @@ test('жалоба на группу → админ скрывает её из �
   const admin = await adminCtx.newPage();
   await openCabinet(admin, OWNER_TG_ID, 'VolleyTime Минск');
   await admin.goto('/admin/reports');
+  // Таблица листается страницами (28.11.2026) — строку ищем поиском над таблицей
+  await admin.getByRole('searchbox', { name: 'Поиск: Жалобы на группы' }).fill('E2E: просят предоплату');
   const row = admin.getByRole('row', { name: /E2E: просят предоплату/ });
   await expect(row).toContainText(NAME);
   await row.getByRole('button', { name: 'Скрыть' }).click();

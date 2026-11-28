@@ -1,0 +1,16 @@
+/* Заявки: заголовок со счётчиком и горизонтальные карточки, слева направо с переносом.
+   Ширина карточки — от 300 до доли строки: сколько влезает, столько в ряд; узко — одна во всю ширину. */
+/* Белая панель (Card paper) — как у таблицы; карточки заявок внутри — серые (tone) */
+.root{display:flex;flex-direction:column;gap:12px;padding:16px;}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.title{margin:0;font-size:var(--fs-md);font-weight:700;}
+.count{margin-left:6px;font-size:var(--fs-xs);font-weight:600;color:var(--vt-amber-ink);}
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fill, minmax(min(100%, 300px), 1fr));gap:12px;
+  margin:0;padding:0;list-style:none;
+}
+.card{display:flex;align-items:center;gap:12px;height:100%;padding:12px 12px 12px 14px;}
+.text{flex:1;min-width:0;}
+.name{font-size:var(--fs-base);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sub{font-size:var(--fs-sm);color:var(--vt-mute-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.actions{display:flex;gap:6px;flex-shrink:0;}

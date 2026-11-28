@@ -98,6 +98,7 @@ export const AUDIT_ACTION: Record<string, string> = {
   'venue.archive': 'Зал в архиве',
   'plan.create': 'Создан абонемент',
   'subscription.issue': 'Выдан абонемент',
+  'subscription.grant': 'Начислен абонемент (без оплаты)',
 };
 
 /** Фильтр журнала по действию — самые нужные админу. */

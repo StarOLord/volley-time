@@ -5,21 +5,11 @@ import { canManage, useMe, type MeOrg } from '../_lib/api/me';
 
 /* ---------- Текущая организация кабинета — одно хранилище ----------
    Организации пользователя — из GET /api/v1/me (роль owner / organizer). Переключатель в сайдбаре
-   пишет сюда выбранную, экраны читают её; выбор запоминается в браузере.
-   Разделы следующих этапов (события, касса, абонементы…) ещё на демо-фикстурах: они берут данные
-   по ключу фикстуры OrgId — VolleyTime Минск (slug vt-minsk) свою, любая другая организация —
-   пустую фикстуру «новой организации». */
+   пишет сюда выбранную, экраны читают её; выбор запоминается в браузере. */
 
-/** Ключ демо-фикстуры раздела, который ещё не переведён на API. */
-export type OrgId = 'vt-minsk' | 'spike';
-
-export const DEFAULT_ORG_ID: OrgId = 'vt-minsk';
 const STORAGE_KEY = 'vt-cabinet-org';
 
-/** Фикстура организации по её slug. */
-export const fixtureOf = (slug?: string | null): OrgId => (slug === 'vt-minsk' ? 'vt-minsk' : 'spike');
-
-/** Выбранная организация: id из API и slug (по нему — фикстура). */
+/** Выбранная организация: id и slug из API. */
 export interface OrgRef {
   id: string;
   slug: string;
@@ -67,21 +57,6 @@ export function setCurrentOrg(org: OrgRef) {
 /** Выбранная организация (id и slug) с подпиской. На сервере и при гидратации — null. */
 export function useOrgRef(): OrgRef | null {
   return useSyncExternalStore(subscribe, snapshot, () => null);
-}
-
-/** Ключ фикстуры текущей организации вне React (сеттеры других хранилищ). */
-export function getOrgId(): OrgId {
-  return fixtureOf(snapshot()?.slug ?? DEFAULT_ORG_ID);
-}
-
-/** Ключ фикстуры текущей организации с подпиской. */
-export function useOrgId(): OrgId {
-  return fixtureOf(useOrgRef()?.slug ?? DEFAULT_ORG_ID);
-}
-
-/** Данные фикстуры, привязанные к организации: каждая видит свою копию. */
-export function useByOrg<T>(byOrg: Record<OrgId, T>): T {
-  return byOrg[useOrgId()];
 }
 
 /** Организации, которыми пользователь управляет (переключатель кабинета), и выбранная из них.

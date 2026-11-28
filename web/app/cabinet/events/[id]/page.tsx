@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import { Button, Card, EmptyState, useConfirm, useToast } from '@volley/design-system';
 import { CabinetPage } from '../../_components/CabinetPage/CabinetPage';
 import { evDate, plural } from '../../cabinet.data';
@@ -15,12 +15,14 @@ import { CABINET_ROUTES } from '../../routes';
 import { EventRoster } from '../_components/EventRoster/EventRoster';
 import { EventTimeline } from '../_components/EventTimeline/EventTimeline';
 import { PaymentSeats } from '../_components/PaymentSeats/PaymentSeats';
+import { CoachNoteDialog } from '../_components/CoachNoteDialog/CoachNoteDialog';
 import { eventLog } from '../events.data';
 import styles from './event.module.css';
+import { ListSkeleton, TextSkeleton } from '../../../_components/LoadingBlocks/LoadingBlocks';
 
 const PAY: Record<string, PayState> = { paid: 'paid', subscription: 'subs', pending: 'pending', refunded: 'pending' };
 
-const person = (p: { userId: string; name: string }): Person => ({ id: p.userId, name: p.name, init: initialsOf(p.name), tone: toneOf(p.userId), level: 'B' });
+const person = (p: { userId: string; name: string }): Person => ({ id: p.userId, name: p.name, init: initialsOf(p.name), tone: toneOf(p.userId) });
 
 function rosterRows(r: RosterDto | undefined): RosterRow[] {
   return (r?.bookings ?? [])
@@ -41,6 +43,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
   const roster = useRoster(params.id);
   const action = useEventAction();
   const creditsRequired = useCreditsRequired();
+  const [coachNote, setCoachNote] = useState(false);
   const receive = useReceivePayment(orgId);
   const attendance = useAttendance();
 
@@ -58,14 +61,21 @@ export default function EventPage({ params }: { params: { id: string } }) {
               description={isApiError(ev.error, 404) ? 'Возможно, его удалили или оно принадлежит другой организации.' : errorText(ev.error)}
               actions={
                 isApiError(ev.error, 404) ? (
-                  <Button size="sm" href={CABINET_ROUTES.events}>К событиям</Button>
+                  <Button href={CABINET_ROUTES.events}>К событиям</Button>
                 ) : (
-                  <Button size="sm" onClick={() => void ev.refetch()}>Повторить</Button>
+                  <Button onClick={() => void ev.refetch()}>Повторить</Button>
                 )
               }
             />
           </Card>
-        ) : null}
+        ) : (
+          <div className={styles.layout}>
+            <ListSkeleton rows={6} label="Загружаем состав" />
+            <Card variant="paper" className={styles.params}>
+              <TextSkeleton lines={5} label="Загружаем параметры события" />
+            </Card>
+          </div>
+        )}
       </CabinetPage>
     );
   }
@@ -86,7 +96,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
   const cancelEvent = async () => {
     const ok = await confirm({
       title: 'Отменить событие?',
-      description: 'Все записи будут отменены, игроки получат уведомление, сессии абонементов вернутся. Оплату картой вернём автоматически, наличные, переводы и ЕРИП появятся в «Вернуть деньги» на обзоре.',
+      description: 'Все записи будут отменены, игроки получат уведомление, сессии абонементов вернутся. Оплату картой вернём автоматически, а наличные, переводы и ЕРИП останутся у вас — игрокам они засчитаются как оплата следующей тренировки.',
       confirmLabel: 'Отменить событие',
       danger: true,
     });
@@ -127,19 +137,19 @@ export default function EventPage({ params }: { params: { id: string } }) {
         locked ? undefined : (
           <>
             {e.draft ? (
-              <Button size="sm" icon="send" onClick={() => run('publish', 'Событие опубликовано')}>
+              <Button icon="send" onClick={() => run('publish', 'Событие опубликовано')}>
                 Опубликовать
               </Button>
             ) : d.status === 'closed' ? (
-              <Button variant="ghost" size="sm" icon="check" onClick={() => run('reopen', 'Запись открыта')}>
+              <Button variant="ghost" icon="check" onClick={() => run('reopen', 'Запись открыта')}>
                 Открыть запись
               </Button>
             ) : (
-              <Button variant="ghost" size="sm" icon="close" onClick={() => run('close', 'Запись закрыта')}>
+              <Button variant="ghost" icon="close" onClick={() => run('close', 'Запись закрыта')}>
                 Закрыть запись
               </Button>
             )}
-            <Button variant="danger-ghost" size="sm" onClick={() => void cancelEvent()}>
+            <Button variant="danger-ghost" onClick={() => void cancelEvent()}>
               Отменить
             </Button>
           </>
@@ -162,8 +172,23 @@ export default function EventPage({ params }: { params: { id: string } }) {
 
         <div className={styles.side}>
           <Card variant="paper" className={styles.params}>
-            <h2 className={styles.title}>Параметры</h2>
+            <div className={styles.titleRow}>
+              <h2 className={styles.title}>Параметры</h2>
+              {!locked ? (
+                <Button variant="ghost" size="sm" icon="edit" onClick={() => setCoachNote(true)}>
+                  Тренер и заметка
+                </Button>
+              ) : null}
+            </div>
             <dl className={styles.dl}>
+              <dt>Тренер</dt>
+              <dd>{d.coach?.name ?? 'Без тренера'}</dd>
+              {d.note ? (
+                <>
+                  <dt>Заметка</dt>
+                  <dd className={styles.note}>{d.note}</dd>
+                </>
+              ) : null}
               <dt>Цена за место</dt>
               <dd className={styles.num}>{brKop(d.priceKop)}</dd>
               <dt>Запись закроется</dt>
@@ -217,6 +242,7 @@ export default function EventPage({ params }: { params: { id: string } }) {
           {roster.data && roster.data.log.length > 0 && <EventTimeline entries={eventLog(roster.data.log, tz)} />}
         </div>
       </div>
+      <CoachNoteDialog open={coachNote} onClose={() => setCoachNote(false)} eventId={e.id} coachId={d.coach?.id ?? null} note={d.note} orgId={orgId} />
     </CabinetPage>
   );
 }

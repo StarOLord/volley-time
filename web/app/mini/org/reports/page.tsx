@@ -81,6 +81,13 @@ export default function OrgReportsPage() {
             />
           ))}
         </div>
+      ) : !q.error ? (
+        <div className={styles.kpis}>
+          {/* Те же плитки, что придут из reportKpis: подписи известны заранее */}
+          {['Чистая касса', 'Поступления', 'Расходы', 'Заполняемость'].map((label, i) => (
+            <Stat key={label} variant={i === 0 ? 'hero' : 'paper'} label={label} loading className={i === 0 || i === 3 ? styles.wide : undefined} />
+          ))}
+        </div>
       ) : null}
 
       {r && !hasCash(r) && r.topPlayers.length === 0 ? (

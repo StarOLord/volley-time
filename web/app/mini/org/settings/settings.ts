@@ -2,15 +2,15 @@ import { VISIBLE_SETTINGS_TABS, type SettingsTabId } from '../../../cabinet/sett
 import type { IconName } from '@volley/design-system';
 
 /* Разделы настроек организации в Mini App — разделы кабинета, которые работают через API.
-   «Уведомления» и «Опасная зона» в кабинете пока без API — в Mini App их нет. */
+   «Опасная зона» в кабинете пока без API — в Mini App её нет. */
 
 const MINI_TABS: Partial<Record<SettingsTabId, { icon: IconName; sub: string }>> = {
   profile: { icon: 'building', sub: 'логотип, название, город, описание' },
   access: { icon: 'globe', sub: 'страница группы, каталог, вступление' },
   booking: { icon: 'ticket', sub: 'абонементы, мест на игрока' },
   schedule: { icon: 'clock', sub: 'до какого срока игрок отменяет запись' },
-  venues: { icon: 'pin', sub: 'адреса и аренда' },
   payments: { icon: 'wallet', sub: 'наличные, перевод, ЕРИП' },
+  notifications: { icon: 'bell', sub: 'что бот присылает игрокам и организаторам' },
 };
 
 export const MINI_SETTINGS_TABS = VISIBLE_SETTINGS_TABS.flatMap(t => {

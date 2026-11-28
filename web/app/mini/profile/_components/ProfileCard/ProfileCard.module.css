@@ -1,0 +1,4 @@
+.card{display:flex;align-items:center;gap:14px;padding:16px;}
+.text{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;}
+.name{font-size:var(--fs-lg);font-weight:700;line-height:1.2;}
+.handle{font-size:var(--fs-xs);color:var(--vt-mute-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}

@@ -8,11 +8,13 @@
 .lg{width:44px;height:44px;font-size:var(--fs-md);}
 
 .neutral{background:var(--vt-bone-2);color:var(--vt-ink);}
-.flame{background:var(--vt-flame);color:var(--vt-on-accent);}
-.ink{background:var(--vt-ink);color:var(--vt-paper);}
-.amber{background:var(--vt-amber);color:var(--vt-night);}
-.grass{background:var(--vt-grass);color:var(--vt-on-accent);}
-.orange{background:var(--vt-orange);color:var(--vt-on-accent);}
+/* Тона монограммы — токены --vt-avi-*: на лендинге яркие, в оболочках продукта (MiniApp, WebShell,
+   AuthShell, Menu) — пастель (tokens.css → «Аватары»). */
+.flame{background:var(--vt-avi-flame);color:var(--vt-avi-flame-ink);}
+.ink{background:var(--vt-avi-ink);color:var(--vt-avi-ink-ink);}
+.amber{background:var(--vt-avi-amber);color:var(--vt-avi-amber-ink);}
+.grass{background:var(--vt-avi-grass);color:var(--vt-avi-grass-ink);}
+.orange{background:var(--vt-avi-orange);color:var(--vt-avi-orange-ink);}
 .image{background:var(--vt-paper);box-shadow:inset 0 0 0 1px var(--vt-bone-2);overflow:hidden;}
 .img{display:block;width:100%;height:100%;object-fit:cover;}
 .brand{background:var(--vt-on-hero) url('../../assets/logo/vt-mark-color.svg') center/72% no-repeat;}

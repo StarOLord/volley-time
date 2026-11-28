@@ -105,6 +105,15 @@ export function useEvent(id: string | undefined) {
   });
 }
 
+/** «Кто идёт» для игроков группы: основной состав — короткое имя, фото, места (GET /events/:id/players). */
+export function useEventPlayers(id: string | undefined) {
+  return useQuery({
+    queryKey: [...eventKey(id ?? ''), 'players'],
+    queryFn: async () => (await unwrap(api.GET('/api/v1/events/{id}/players', { params: { path: { id: id! } } }))).players,
+    enabled: !!id,
+  });
+}
+
 export function useRoster(id: string | undefined) {
   return useQuery({
     queryKey: [...eventKey(id ?? ''), 'roster'],
@@ -146,6 +155,16 @@ export function useEventAction() {
   });
 }
 
+/** Тренер и заметка события (PATCH /events/:id): игрокам не уведомляется. */
+export function useUpdateCoachNote() {
+  const invalidate = useInvalidateEvents();
+  return useMutation({
+    mutationFn: ({ id, coachId, note }: { id: string; coachId: string | null; note: string | null }) =>
+      unwrap(api.PATCH('/api/v1/events/{id}', { params: { path: { id } }, body: { coachId, note } })),
+    onSettled: (_d, _e, v) => invalidate(v.id),
+  });
+}
+
 /** Статус записи из состава → посещение. */
 export const attendanceOf = (status: string): 'attended' | 'no_show' | null => (status === 'attended' || status === 'no_show' ? status : null);
 
@@ -175,6 +194,20 @@ export function useCreateEvent(orgId: string | undefined) {
         }),
       ),
     onSuccess: () => invalidate(),
+  });
+}
+
+/* ---------- Тренеры — /api/v1/orgs/:id/coaches (справочник группы, как залы) ---------- */
+
+export type CoachDto = Schemas['CoachDto'];
+
+export const coachesKey = (orgId: string | undefined) => ['org', orgId, 'coaches'] as const;
+
+export function useOrgCoaches(orgId: string | undefined) {
+  return useQuery({
+    queryKey: coachesKey(orgId),
+    queryFn: async () => (await unwrap(api.GET('/api/v1/orgs/{id}/coaches', { params: { path: { id: orgId! } } }))).items,
+    enabled: !!orgId,
   });
 }
 

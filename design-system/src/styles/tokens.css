@@ -39,6 +39,7 @@
   --vt-orange:     #FF6B1F;       /* energy accent (from logo) */
   --vt-orange-soft:#FFE9DC;
   --vt-blue-soft-tile:#E8EBFF;
+  --vt-amber-tile: color-mix(in oklab, var(--vt-amber) 62%, var(--vt-paper)); /* жёлтая плитка: ожидание (лист ожидания) */
 
   /* Semantic */
   --vt-amber:      #FFB627;
@@ -57,14 +58,39 @@
   --vt-rose-soft:   color-mix(in oklab, var(--vt-rose) 11%, transparent);
   --vt-focus:       var(--vt-ink);
   --vt-on-accent:   #FFFFFF;
+  /* Тепловая шкала заполнения (календарь «События», 28.11.2026): чем синее день, тем полнее зал */
+  --vt-heat-1:      color-mix(in oklab, var(--vt-flame) 12%, var(--vt-paper)); /* до 65% мест */
+  --vt-heat-2:      color-mix(in oklab, var(--vt-flame) 26%, var(--vt-paper)); /* 65–79% */
+  --vt-heat-3:      color-mix(in oklab, var(--vt-flame) 48%, var(--vt-paper)); /* 80–94% */
+  --vt-heat-4:      var(--vt-flame);                                           /* 95%+ — полный зал, текст --vt-on-accent */
   --vt-tg-blue:     #2AABEE;
   --vt-night:       #15161A;       /* constant dark — dock, avatar gradients */
   --vt-raised:      #FFFFFF;       /* lifted surface above the canvas */
-  --vt-dock:        #15161A;       /* floating tab bar */
+  --vt-dock:        #15161A;       /* тёмная панель-заглушка в мини-макете телефона (PhoneMock) */
   --vt-dock-idle:   #8A8C96;
+  /* Таб-бар Mini App — светлая парящая панель (TabBar) */
+  --vt-dock-glass:  color-mix(in oklab, var(--vt-paper) 86%, transparent); /* фон: белый, чуть просвечивает */
+  --vt-dock-edge:   color-mix(in oklab, var(--vt-ink) 13%, transparent);   /* обводка панели */
+  --vt-dock-sheen:  color-mix(in oklab, var(--vt-paper) 90%, transparent); /* белый внутренний кант */
+  --vt-shadow-dock: 0 2px 6px color-mix(in oklab, var(--vt-ink) 6%, transparent), 0 14px 32px -8px color-mix(in oklab, var(--vt-ink) 16%, transparent);
+  /* Тень парящей кнопки действия Mini App (MiniScreen floatingFooter) — синяя, в цвет кнопки primary */
+  --vt-shadow-cta:  0 2px 6px color-mix(in oklab, var(--vt-flame) 25%, transparent), 0 10px 24px -6px color-mix(in oklab, var(--vt-flame) 55%, transparent);
   --vt-inverse-bg:  #15161A;       /* highlighted cell — flips per theme */
   --vt-inverse-fg:  #FFFFFF;
   --vt-orange-ink:  #A33C08;
+  /* Аватары — монограммы (Avatar tone). По умолчанию (лендинг, публичные страницы) — яркая заливка;
+     оболочки продукта (MiniScreen, WebShell, AuthShell, Menu) переназначают их на пастель:
+     цвет тона в белом ~¼ + текст --vt-<цвет>-ink (STYLE_GUIDE.md → «Аватары»). */
+  --vt-avi-flame:      var(--vt-flame);
+  --vt-avi-flame-ink:  var(--vt-on-accent);
+  --vt-avi-amber:      var(--vt-amber);
+  --vt-avi-amber-ink:  var(--vt-night);
+  --vt-avi-grass:      var(--vt-grass);
+  --vt-avi-grass-ink:  var(--vt-on-accent);
+  --vt-avi-orange:     var(--vt-orange);
+  --vt-avi-orange-ink: var(--vt-on-accent);
+  --vt-avi-ink:        var(--vt-ink);
+  --vt-avi-ink-ink:    var(--vt-paper);
 
   /* Elevation — tone and shadow separate surfaces, not outlines */
   --vt-shadow-card:   0 1px 2px rgba(21,22,26,.04), 0 10px 28px -10px rgba(21,22,26,.14);
@@ -73,6 +99,8 @@
 
   /* Radii & spacing — 4·8·12·16·20·24·32 */
   --r-xs: 4px; --r-sm: 8px; --r-chip: 10px; --r-field: 12px; --r-btn: 14px; --r-tile: 18px; --r-card: 20px; --r-pill: 999px;
+  --r-panel: 28px;   /* подложка продуктовых экранов: панели (оболочки ставят --r-card: var(--r-panel)), шторки, диалоги */
+  --r-nest: var(--r-chip); /* строка-контрол (Toggle, RadioCard); в Card inset — концентрично подложке: радиус карточки − 8 */
   /* Spacing — 4-pt grid with 2-pt half-steps for tight UI */
   --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:20px; --s-6:24px; --s-8:32px; --s-10:40px; --s-12:48px;
 
@@ -100,6 +128,9 @@
   --vt-pop-shadow:   0 12px 32px rgba(0,0,0,.15), 0 0 0 .5px rgba(0,0,0,.04);
   --vt-modal-shadow: 0 24px 48px rgba(0,0,0,.25);
   --vt-toast-shadow: 0 8px 24px rgba(0,0,0,.25);
+  --vt-scrim-blur:   16px;                   /* размытие экрана под подложкой шторки, окна, выезжающего меню */
+  --vt-skeleton:       color-mix(in oklab, currentColor 8%, transparent);   /* болванка загрузки (Skeleton): цвет текста поверхности — видна на холсте, панели и герое */
+  --vt-skeleton-sheen: color-mix(in oklab, var(--vt-paper) 55%, transparent); /* бегущий блик по болванке */
   --vt-blur-locked:  6px;                    /* размытие превью выключенного модуля под карточкой «Включить» */
   --vt-toast-bottom: 32px;                   /* отступ тоста от низа окна; Phone поднимает его над таб-баром */
   --vt-inset-top:    0px;                    /* безопасная зона сверху: в Telegram — строка состояния и кнопки «Закрыть» / «⋯» (ставит Mini App) */

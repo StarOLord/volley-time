@@ -82,7 +82,16 @@ export class Client {
     return { status: res.statusCode, body: (res.body ? res.json() : undefined) as T, headers: res.headers };
   }
   get = <T = any>(url: string) => this.req<T>('GET', url);
-  post = <T = any>(url: string, body?: unknown, headers?: Record<string, string>) => this.req<T>('POST', url, body ?? {}, headers);
+  /** Новая группа не принимает оплату (все способы выключены). В тестах после POST /orgs включаем наличные и перевод —
+   *  как у настроенной группы; тест без способов передаёт `{ 'x-test-raw-org': '1' }`. */
+  post = async <T = any>(url: string, body?: unknown, headers?: Record<string, string>) => {
+    const raw = headers?.['x-test-raw-org'];
+    const res = await this.req<T>('POST', url, body ?? {}, headers);
+    if (url === '/orgs' && res.status === 201 && !raw) {
+      await this.req('PATCH', `/orgs/${(res.body as { id: string }).id}/settings`, { paymentMethods: { cash: true, transfer: true, erip: false, card: false } });
+    }
+    return res;
+  };
   patch = <T = any>(url: string, body: unknown) => this.req<T>('PATCH', url, body);
   del = <T = any>(url: string, body?: unknown) => this.req<T>('DELETE', url, body);
 }

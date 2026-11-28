@@ -11,7 +11,7 @@ export function ClubCard({ club }: { club: Club }) {
     <a href={clubRoute(club.slug)} className={styles.link}>
     <Card radius="block" className={styles.card}>
       <div className={styles.head}>
-        <OrgAvatar org={{ id: club.slug, name: club.name, logo: club.logo }} size="lg" label={false} />
+        <OrgAvatar org={{ id: club.id, name: club.name, logo: club.logo }} size="lg" label={false} />
         <div className={styles.titles}>
           <Heading as="h3" size="2xl" className={styles.name}>{club.name}</Heading>
           <Caption as="span">{club.district ? `${club.city} · ${club.district}` : club.city}</Caption>

@@ -34,15 +34,16 @@ Volley Time — Telegram-бот и Mini App для организаторов л
 - [**STYLE_GUIDE.md**](STYLE_GUIDE.md) — ядро: стиль Bento Bold, цвет и токены, поверхности, типографика, отступы, радиусы, тени, иконки, движение.
 - [**PATTERNS.md**](PATTERNS.md) — паттерны: бенто-композиция, статусная модель, деньги, места, лендинг; анти-паттерны; чек-лист перед сдачей.
 - [**CLAUDE.md**](CLAUDE.md) — рабочие правила для LLM: источник истины (код), токены, ds-lint, флоу экрана, DoD.
+- [**guidelines/git-workflow.md**](guidelines/git-workflow.md) — ветки, коммиты, pull request и squash, параллельные сессии, релиз тегом, уборка веток.
 
 **Компоненты (`components/`)** — [реестр и что ещё не перенесено](components/README.md):
-[реестр](components/README.md) — 34 компонента: кнопки (и выбор файла), поля, контролы форм, меню и оверлеи, оболочки кабинета и Mini App, таблица, список, метрики, баннер
+[реестр](components/README.md) — 36 компонентов: кнопки (и выбор файла), поля, контролы форм, меню и оверлеи (диалог, шторка, боковая панель), оболочки кабинета и Mini App, таблица, список, метрики, баннер, болванка загрузки
 
 **Локальные компоненты (`local-components/`)** — блоки одной страницы, не входят в DS: [правила и реестр](local-components/README.md).
 
 **Страницы (`pages/`):** [landing](pages/landing.md) · [players](pages/players.md) · [clubs](pages/clubs.md) · [login](pages/login.md) · [cabinet](pages/cabinet.md) · [admin](pages/admin.md) · [mini-app](pages/mini-app.md) · [privacy](pages/privacy.md) · [terms](pages/terms.md) · [seo](pages/seo.md) (индексация, страницы городов, разметка)
 
-**Проектирование компонентов (`guidelines/`):** [component-design-principles](guidelines/component-design-principles.md) · [component-template](guidelines/component-template.md)
+**Проектирование компонентов (`guidelines/`):** [component-design-principles](guidelines/component-design-principles.md) · [component-template](guidelines/component-template.md) · [demo-pages](guidelines/demo-pages.md) (демо вариантов экрана: оболочка `DemoLab`, раскладка, моки)
 
 ### 🗄 Бэкенд
 - [**BACKEND_PLAN.md**](BACKEND_PLAN.md) — план реализации бэкенда: технологии, архитектура, модель данных, API по модулям, этапы и статус.

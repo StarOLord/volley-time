@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Avatar, Button, Card, ChipButton, EmptyState, Menu, Toggle, useConfirm, useToast } from '@volley/design-system';
+import { Avatar, Button, Card, ChipButton, EmptyState, IconButton, useConfirm, useToast } from '@volley/design-system';
 import { ReceiptDialog, type ReceiptPayment } from '../../_components/ReceiptDialog/ReceiptDialog';
 import { plural } from '../cabinet.data';
 import { errorText } from '../../_lib/api/client';
@@ -11,6 +11,7 @@ import { usePaymentDecision, usePayments, type PaymentItem } from '../../_lib/ap
 import { useCurrentOrgId } from '../org.store';
 import { CABINET_ROUTES } from '../routes';
 import styles from './Dashboard.module.css';
+import { ListSkeleton } from '../../_components/LoadingBlocks/LoadingBlocks';
 
 interface PendingPaymentsProps {
   /** Ссылка «Все» на кассу; на самой кассе не нужна. */
@@ -30,8 +31,8 @@ export function paymentPurpose(p: PaymentItem) {
 }
 
 /** Платежи, ждущие подтверждения (GET /orgs/:id/payments?status=pending): игрок отметил «оплатил»
- *  наличными или переводом. Тумблер «получено» → «Игрок точно отдал деньги?» → POST /payments/:id/confirm,
- *  сумма — в кассу. В меню строки — «Отклонить» (деньги не пришли). */
+ *  наличными или переводом. «Получено» → «Игрок точно отдал деньги?» → POST /payments/:id/confirm,
+ *  сумма — в кассу; крестик — «Отклонить» (деньги не пришли). С чеком — сначала окно чека. */
 export function PendingPayments({ showAll = true }: PendingPaymentsProps) {
   const router = useRouter();
   const toast = useToast();
@@ -115,9 +116,11 @@ export function PendingPayments({ showAll = true }: PendingPaymentsProps) {
 
       {list.error && !list.data ? (
         <p className={styles.empty}>{errorText(list.error)}</p>
-      ) : !list.data ? null : pending.length ? (
+      ) : !list.data ? (
+        <ListSkeleton rows={3} value className={styles.skList} label="Загружаем платежи" />
+      ) : pending.length ? (
         <>
-          <p className={styles.hint}>Отметьте, когда игрок отдал деньги.</p>
+          <p className={styles.hint}>«Получено» — деньги у вас, крестик — не пришли.</p>
           <ul className={styles.payments}>
             {pending.map(p => (
               <li key={p.id} className={styles.payment}>
@@ -132,23 +135,28 @@ export function PendingPayments({ showAll = true }: PendingPaymentsProps) {
                 </div>
                 <div className={styles.payDue}>+{brKop(p.amountKop)}</div>
                 {p.hasReceipt ? (
-                  <ChipButton icon="paperclip" onClick={() => setReceipt(receiptOf(p))} aria-label={`Чек об оплате: ${p.user.name}`}>
-                    чек
+                  <ChipButton size="md" icon="receipt" onClick={() => setReceipt(receiptOf(p))} aria-label={`Чек об оплате: ${p.user.name}`}>
+                    Чек
                   </ChipButton>
                 ) : null}
-                <Toggle
-                  checked={busy.includes(p.id)}
+                <IconButton
+                  icon="close"
+                  label={`Деньги не пришли — отклонить: ${p.user.name}`}
+                  variant="ghost"
+                  size="sm"
                   disabled={busy.includes(p.id)}
-                  onChange={on => (on ? (p.hasReceipt ? setReceipt(receiptOf(p)) : void confirm(p)) : undefined)}
+                  onClick={() => void reject(p)}
+                />
+                <Button
+                  variant="primary"
+                  size="sm"
+                  icon="check"
+                  disabled={busy.includes(p.id)}
+                  onClick={() => (p.hasReceipt ? setReceipt(receiptOf(p)) : void confirm(p))}
                   aria-label={`Деньги получены: ${p.user.name}, ${brKop(p.amountKop)}`}
-                />
-                <Menu
-                  label={`Действия с оплатой ${p.user.name}`}
-                  items={[
-                    ...(p.hasReceipt ? [{ icon: 'paperclip' as const, label: 'Посмотреть чек', onSelect: () => setReceipt(receiptOf(p)) }] : []),
-                    { icon: 'close', label: 'Отклонить', tone: 'danger', onSelect: () => void reject(p) },
-                  ]}
-                />
+                >
+                  Получено
+                </Button>
               </li>
             ))}
           </ul>

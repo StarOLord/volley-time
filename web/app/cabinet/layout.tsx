@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { MobileGate } from '../_components/MobileGate/MobileGate';
 import { CabinetShell } from './_components/CabinetShell/CabinetShell';
 
 export const metadata: Metadata = {
@@ -9,5 +10,9 @@ export const metadata: Metadata = {
 
 /** Кабинет организатора (макет — art/Volley Time Кабинет организатора.html, описание — pages/cabinet.md). */
 export default function CabinetLayout({ children }: { children: ReactNode }) {
-  return <CabinetShell>{children}</CabinetShell>;
+  return (
+    <MobileGate>
+      <CabinetShell>{children}</CabinetShell>
+    </MobileGate>
+  );
 }

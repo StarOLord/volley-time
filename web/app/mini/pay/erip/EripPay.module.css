@@ -1,17 +1,32 @@
 /* Оплата через ЕРИП — раскладка. Вид блоков — компоненты DS. */
-.card{padding:20px;}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px;}
-.recipient{margin-top:4px;font-size:var(--fs-sm);font-weight:600;color:var(--vt-ink);}
-.gap{margin-top:16px;}
-.open{margin-top:16px;}
-.steps{margin:0;padding:0 0 0 20px;font-size:var(--fs-sm);line-height:1.5;color:var(--vt-ink-3);}
-.steps li + li{margin-top:6px;}
-.steps b{color:var(--vt-ink);font-weight:600;}
+.card{padding:16px;}
+/* Сумма и лицевой счёт — две плитки в ряд; плитка счёта — кнопка «Копировать» */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:12px 14px;text-align:left;}
+.tileLabel{margin-bottom:4px;font-size:var(--fs-2xs);font-weight:600;line-height:1.4;color:var(--vt-mute-2);}
+.tileSub{font-size:var(--fs-xs);line-height:1.35;color:var(--vt-mute-2);overflow-wrap:anywhere;}
+.copy{display:inline-flex;align-items:center;gap:4px;margin-top:2px;font-size:var(--fs-xs);font-weight:600;color:var(--vt-flame);}
+.open{margin-top:12px;}
 .hint{margin-top:12px;}
-.receiptLead{font-size:var(--fs-sm);line-height:1.5;color:var(--vt-ink-3);}
-.receipt{display:flex;align-items:center;gap:12px;}
+
+/* Шаги в ЕРИП: номер в кружке и текст */
+.steps{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;list-style:none;}
+.step{display:flex;align-items:flex-start;gap:10px;}
+.num{display:inline-flex;flex-shrink:0;align-items:center;justify-content:center;width:24px;height:24px;border-radius:var(--r-pill);background:var(--vt-bone);font-family:var(--f-num);font-size:var(--fs-xs);font-weight:700;color:var(--vt-ink-3);}
+.stepText{padding-top:2px;font-size:var(--fs-sm);line-height:1.45;color:var(--vt-ink-3);}
+.stepText b{font-weight:600;color:var(--vt-ink);}
+
+/* Чек: как быстро взять его в банке */
+.tips{display:flex;flex-direction:column;gap:10px;padding:14px 16px;}
+.tipsLead{font-size:var(--fs-sm);line-height:1.45;color:var(--vt-ink-3);}
+.tip{display:flex;align-items:flex-start;gap:10px;font-size:var(--fs-sm);line-height:1.45;color:var(--vt-ink-3);}
+.tip b{font-weight:600;color:var(--vt-ink);}
+.tipIcon{flex-shrink:0;margin-top:2px;color:var(--vt-flame);}
+
+/* Прикреплённый чек: превью, имя файла, «Заменить» */
+.receipt{display:flex;align-items:center;gap:12px;padding:12px;}
 .preview{width:56px;height:56px;flex-shrink:0;border-radius:var(--r-sm);object-fit:cover;background:var(--vt-bone);}
 .fileIcon{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;flex-shrink:0;border-radius:var(--r-sm);background:var(--vt-bone);color:var(--vt-ink-3);}
 .receiptText{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0;}
 .receiptName{overflow:hidden;font-size:var(--fs-sm);font-weight:600;color:var(--vt-ink);text-overflow:ellipsis;white-space:nowrap;}
-.receiptSub{font-size:var(--fs-xs);color:var(--vt-grass);}
+.receiptSub{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-xs);color:var(--vt-grass);}

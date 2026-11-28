@@ -1,0 +1,14 @@
+/* Болванки загрузки экранов (components/skeleton.md): списки, карточки, текстовые блоки. */
+.sub{margin-top:4px;}
+
+.cards{display:grid;gap:12px;}
+.c1{grid-template-columns:minmax(0, 1fr);}
+.c2{grid-template-columns:repeat(2, minmax(0, 1fr));}
+.c3{grid-template-columns:repeat(3, minmax(0, 1fr));}
+@media (max-width:720px){
+  .c2,.c3{grid-template-columns:minmax(0, 1fr);}
+}
+.inline{display:contents;}
+.card{display:flex;flex-direction:column;gap:12px;padding:20px;}
+
+.text{display:flex;flex-direction:column;gap:12px;}

@@ -2,7 +2,7 @@
    События — справочники и правила экранов «События» и «Карточка события».
    Данные — из API (web/app/_lib/api/events.ts).
    ============================================================ */
-import type { EventCounts, EventFilter as ApiFilter, RosterDto } from '../../_lib/api/events';
+import type { ApiEvent, EventCounts, EventFilter as ApiFilter, RosterDto } from '../../_lib/api/events';
 import { whenLabel } from '../../_lib/api/format';
 
 /* ---------- Фильтры списка ---------- */
@@ -15,6 +15,22 @@ export const EVENT_FILTERS: { value: EventFilter; label: string; count?: keyof E
   { value: 'past', label: 'Прошедшие' },
   { value: 'cancelled', label: 'Отменённые' },
 ];
+
+/* ---------- Вид: календарь (по умолчанию, 28.11.2026) или список ---------- */
+
+export type EventsView = 'calendar' | 'list';
+
+export const EVENTS_VIEW_OPTIONS: { value: EventsView; label: string }[] = [
+  { value: 'calendar', label: 'Календарь' },
+  { value: 'list', label: 'Список' },
+];
+
+/** Порядок списка: сначала предстоящие по дате, затем прошедшие — новые сверху. */
+export function sortEvents(items: ApiEvent[]) {
+  return [...items].sort(
+    (x, y) => Number(x.past) - Number(y.past) || (x.past ? y.dto.startsAt.localeCompare(x.dto.startsAt) : x.dto.startsAt.localeCompare(y.dto.startsAt)),
+  );
+}
 
 /* ---------- Календарь ---------- */
 

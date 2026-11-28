@@ -34,3 +34,6 @@ backups/
 # E2E (Playwright)
 e2e/test-results/
 e2e/playwright-report/
+
+# Задачи на доработку — локальные заметки, в git не идут
+tasks/

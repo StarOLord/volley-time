@@ -8,16 +8,30 @@
 }
 .btn:active{transform:translateY(1px);}
 
-/* Размеры: сторона квадрата = высота Button того же размера (sm ≈ 32, md ≈ 40) */
+/* Размеры: сторона квадрата = высота Button того же размера (sm ≈ 32, md ≈ 40, lg 48);
+   скругление растёт с размером: 48 → --r-tile (18) */
 .sm{width:32px;height:32px;border-radius:var(--r-btn-sm);}
 .md{width:40px;height:40px;border-radius:var(--r-btn);}
+.lg{width:48px;height:48px;border-radius:var(--r-tile);}
 /* Глобальное кольцо фокуса задаёт радиус --r-sm — у квадратной кнопки сохраняем свой */
 .sm:focus-visible{border-radius:var(--r-btn-sm);}
 .md:focus-visible{border-radius:var(--r-btn);}
+.lg:focus-visible{border-radius:var(--r-tile);}
+
+/* primary — основное действие иконкой: синяя заливка и hover как у Button primary (29.11.2026) */
+.primary{background:var(--vt-flame);color:var(--vt-on-accent);}
+@media (hover:hover){.primary:hover{background:var(--vt-flame-deep);color:var(--vt-on-accent);}}
 
 /* ghost — заливку даёт поверхность (--vt-ctl), как Button ghost */
 .ghost{background:var(--vt-ctl);color:var(--vt-ctl-ink);}
 @media (hover:hover){.ghost:hover{background:var(--vt-ctl-hover);color:var(--vt-ctl-ink);box-shadow:var(--vt-ctl-lift);}}
+
+/* success / danger — решение «да / нет» в строке (принять / отклонить заявку): сплошная заливка, белая иконка;
+   наведение — темнее на 14%, как у Button telegram */
+.success{background:var(--vt-grass);color:var(--vt-on-accent);}
+@media (hover:hover){.success:hover{background:color-mix(in oklab, var(--vt-grass) 86%, var(--vt-night));color:var(--vt-on-accent);}}
+.danger{background:var(--vt-rose);color:var(--vt-on-accent);}
+@media (hover:hover){.danger:hover{background:color-mix(in oklab, var(--vt-rose) 86%, var(--vt-night));color:var(--vt-on-accent);}}
 
 /* plain — без заливки: приглушённая иконка, на наведении темнеет (ActionMore макета) */
 .plain{background:transparent;color:var(--vt-mute);}
@@ -34,3 +48,11 @@
 }
 .sm .badge{top:6px;right:6px;}
 .md .badge{top:8px;right:8px;}
+.lg .badge{top:10px;right:10px;}
+/* edge — точка на границе угла: центр лежит на дуге скругления (≈ 0.3 радиуса от краёв), обводка цвета холста
+   отделяет её от кнопки и фона */
+.primary .badge{background:var(--vt-on-accent);}
+.badgeEdge{width:12px;height:12px;border:2px solid var(--vt-paper);}
+.sm .badgeEdge{top:-3px;right:-3px;}
+.md .badgeEdge{top:-2px;right:-2px;}
+.lg .badgeEdge{top:-1px;right:-1px;}

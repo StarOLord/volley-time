@@ -6,7 +6,7 @@ import type { AvatarTone } from '@volley/design-system';
 import type { Schemas } from '@volley/api-client';
 import { api, unwrap } from '../../_lib/api/client';
 import { ME_KEY } from '../../_lib/api/me';
-import type { Member, MemberRole, MemberTab } from './members.data';
+import type { Member, MemberApiTab, MemberRole } from './members.data';
 
 /* ---------- Игроки группы — /api/v1/orgs/:id/members ----------
    Список вкладки и счётчики всех вкладок приходят одним ответом. Решения (принять, отклонить,
@@ -47,7 +47,6 @@ export function memberFromDto(m: MemberDto): Member {
     name: m.name,
     init: initials(m.firstName, m.lastName),
     tone: toneOf(m.userId),
-    level: 'B',
     role: m.role as MemberRole,
     status: m.status,
     tg: m.tg ?? '',
@@ -56,15 +55,17 @@ export function memberFromDto(m: MemberDto): Member {
     lastSeen: m.status === 'request' ? since(m.requestedAt) : '—',
     sub: null,
     debt: 0,
+    creditKop: m.creditKop,
     photo: m.photoUrl ?? undefined,
     joined: m.joinedAt ? shortDate(m.joinedAt) : undefined,
+    joinedAt: m.joinedAt ?? undefined,
   };
 }
 
-const membersKey = (orgId: string | undefined, tab?: MemberTab) => ['org', orgId, 'members', ...(tab ? [tab] : [])] as const;
+const membersKey = (orgId: string | undefined, tab?: MemberApiTab) => ['org', orgId, 'members', ...(tab ? [tab] : [])] as const;
 
 /** Участники вкладки и счётчики. Список перечитывается раз в 20 с — новые заявки приходят без перезагрузки. */
-export function useMembers(orgId: string | undefined, tab: MemberTab) {
+export function useMembers(orgId: string | undefined, tab: MemberApiTab) {
   return useQuery({
     queryKey: membersKey(orgId, tab),
     queryFn: async () => {
@@ -143,4 +144,28 @@ export function useInviteLink(orgId: string | undefined) {
   }, [qc, key, orgId]);
   const link = query.data?.items[0]?.link;
   return { link: link ? withScheme(link) : undefined, get };
+}
+
+/* ---------- Окно игрока (26.11.2026): его записи и платежи в группе ---------- */
+
+export type MemberBooking = Schemas['MemberBookingsDto']['items'][number];
+
+/** Записи игрока на события группы — последние 100 (посещения, неявки, отмены). Только пока окно открыто. */
+export function useMemberBookings(orgId: string | undefined, userId: string | undefined) {
+  return useQuery({
+    queryKey: ['org', orgId, 'members', 'bookings', userId] as const,
+    queryFn: async () =>
+      (await unwrap(api.GET('/api/v1/orgs/{id}/members/{userId}/bookings', { params: { path: { id: orgId!, userId: userId! } } }))).items,
+    enabled: !!orgId && !!userId,
+  });
+}
+
+/** Все платежи игрока в группе (любой статус, новые сверху) — с чеками. Только пока окно открыто. */
+export function useMemberPayments(orgId: string | undefined, userId: string | undefined) {
+  return useQuery({
+    queryKey: ['org', orgId, 'payments', 'all', userId] as const,
+    queryFn: async () =>
+      (await unwrap(api.GET('/api/v1/orgs/{id}/payments', { params: { path: { id: orgId! }, query: { status: 'all', userId } } }))).items,
+    enabled: !!orgId && !!userId,
+  });
 }

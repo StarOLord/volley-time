@@ -1,0 +1,36 @@
+/* Абонемент билетом (решение 26.11.2026, вариант 1 из 5): белая панель, оранжевая плитка, на ней билеты —
+   действующий (жёлтый), следующие (белые, целые), закончившийся (серый, всё пробито). Поля как у EmptyTicket. */
+.panel{display:flex;flex-direction:column;padding:12px;}
+.floor{display:flex;flex-direction:column;gap:14px;padding:20px 14px;border-radius:var(--r-field);background:var(--vt-orange-soft);}
+.foot{display:flex;justify-content:space-between;gap:8px;padding:14px 8px 0;font-size:var(--fs-sm);color:var(--vt-mute-2);}
+.foot strong{font-weight:600;color:var(--vt-ink);}
+.warn strong{color:var(--vt-orange-ink);}
+.note{padding:6px 8px 0;font-size:var(--fs-xs);line-height:1.4;color:var(--vt-mute-2);}
+.title{margin:14px 8px 0;font-size:var(--fs-lg);font-weight:700;line-height:1.25;color:var(--vt-ink);}
+.text{margin:4px 8px 0;font-size:var(--fs-base);line-height:1.5;color:var(--vt-mute-2);}
+.action{padding:16px 8px 8px;}
+
+/* Билет */
+.ticket{position:relative;display:grid;grid-template-columns:1fr 92px;border:2px solid var(--vt-amber-ink);border-radius:var(--r-tile);background:var(--vt-amber);color:var(--vt-amber-ink);transform:rotate(-2deg);}
+.main{display:flex;flex-direction:column;gap:10px;min-width:0;padding:14px;}
+.name{overflow:hidden;font-size:var(--fs-md);font-weight:700;line-height:1.2;color:var(--vt-ink);text-overflow:ellipsis;white-space:nowrap;}
+.holes{display:grid;grid-template-columns:repeat(4, 20px);gap:8px;}
+.holes > span{width:20px;height:20px;border:2px solid var(--vt-amber-ink);border-radius:var(--r-pill);}
+.holes > .punched{background:var(--vt-orange-soft);}
+.unlimited{font-size:var(--fs-sm);font-weight:600;}
+.stub{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-left:2px dashed var(--vt-amber-ink);color:var(--vt-ink);}
+.stubText{font-size:var(--fs-xs);font-weight:600;color:var(--vt-amber-ink);}
+.notch{position:absolute;right:84px;width:16px;height:16px;border:2px solid var(--vt-amber-ink);border-radius:var(--r-pill);background:var(--vt-orange-soft);}
+.notchTop{top:-10px;clip-path:inset(50% 0 0 0);}
+.notchBottom{bottom:-10px;clip-path:inset(0 0 50% 0);}
+
+/* Следующий — белый, меньше, с другим наклоном */
+.next{margin-left:24px;transform:rotate(2deg);background:var(--vt-paper);}
+.next .main{gap:8px;padding:10px 14px;}
+.next .holes > span{width:14px;height:14px;}
+
+/* Закончился — серый, всё пробито, цвета приглушены */
+.expired{border-color:var(--vt-mute);background:var(--vt-bone-2);color:var(--vt-mute);}
+.expired .name,.expired .stub{color:var(--vt-mute-2);}
+.expired .holes > span,.expired .stub,.expired .notch{border-color:var(--vt-mute);}
+.expired .stubText{color:var(--vt-mute);}

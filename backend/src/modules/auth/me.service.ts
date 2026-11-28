@@ -27,6 +27,7 @@ export class MeService {
         id: organizations.id,
         slug: organizations.slug,
         name: organizations.name,
+        city: organizations.city,
         logoKey: organizations.logoKey,
         role: memberships.role,
         blockedAt: organizations.blockedAt,
@@ -51,6 +52,7 @@ export class MeService {
       name: r.name,
       role: r.role,
       logoUrl: this.storage.publicUrl(r.logoKey),
+      city: r.city,
       players: r.players,
       blocked: !!r.blockedAt,
     }));

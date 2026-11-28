@@ -18,8 +18,9 @@ test('игрок с долгом сначала оплачивает прошл�
   await expect(page.getByText('Оплатите прошлую игру')).toBeVisible();
 
   // Попытка записаться → «Сначала оплатите прошлую игру» → «К оплате» → событие с долгом
-  await page.goto(`/mini/events/${next.id}/book`);
+  await page.goto(`/mini/events/${next.id}`);
   await page.getByRole('button', { name: 'Записаться · 15,00 Br' }).click();
+  await page.getByRole('dialog', { name: 'Запись на тренировку' }).getByRole('button', { name: 'Записаться · 15,00 Br' }).click();
   const dialog = page.getByRole('alertdialog', { name: 'Сначала оплатите прошлую игру' });
   await expect(dialog).toContainText(past.title);
   await dialog.getByRole('button', { name: 'К оплате' }).click();
@@ -30,7 +31,8 @@ test('игрок с долгом сначала оплачивает прошл�
   await expect(page.getByText('Отметили оплату 15,00 Br · организатор подтвердит')).toBeVisible();
 
   // Оплата отмечена — запись открыта
-  await page.goto(`/mini/events/${next.id}/book`);
+  await page.goto(`/mini/events/${next.id}`);
   await page.getByRole('button', { name: 'Записаться · 15,00 Br' }).click();
-  await expect(page.getByText('Вы записаны', { exact: true }).first()).toBeVisible();
+  await page.getByRole('dialog', { name: 'Запись на тренировку' }).getByRole('button', { name: 'Записаться · 15,00 Br' }).click();
+  await expect(page.getByRole('dialog', { name: 'Вы записаны' }).getByRole('heading', { name: 'Вы записаны!' })).toBeVisible();
 });

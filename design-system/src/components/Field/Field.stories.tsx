@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Field, TextArea } from './Field';
 import { Card } from '../Card/Card';
@@ -5,7 +6,7 @@ import { Card } from '../Card/Card';
 const meta: Meta<typeof Field> = {
   title: 'Формы/Field',
   component: Field,
-  args: { label: 'Название', placeholder: 'Среда — основа' },
+  args: { label: 'Название' },
   argTypes: {
     disabled: { control: 'boolean' },
     size: { control: 'inline-radio', options: ['md', 'sm'] },
@@ -18,7 +19,7 @@ type Story = StoryObj<typeof Field>;
 
 export const Default: Story = {};
 export const Filled: Story = { args: { defaultValue: 'Среда — основа' } };
-export const Email: Story = { args: { label: 'Email', type: 'email', placeholder: 'ivan@example.com', autoComplete: 'email' } };
+export const Email: Story = { args: { label: 'Email', type: 'email', autoComplete: 'email' } };
 export const WithError: Story = {
   args: { label: 'Email', type: 'email', defaultValue: 'ivan@example', error: 'Проверьте адрес — например, ivan@example.com' },
 };
@@ -27,7 +28,7 @@ export const WithoutLabel: Story = { args: { label: undefined, 'aria-label': 'Н
 
 /** sm + иконка — поиск в шапке кабинета. */
 export const Search: Story = {
-  args: { label: undefined, 'aria-label': 'Поиск', size: 'sm', icon: 'search', type: 'search', placeholder: 'Поиск или ⌘K' },
+  args: { label: undefined, 'aria-label': 'Поиск', size: 'sm', icon: 'search', type: 'search' },
   decorators: [Story => <div style={{ width: 260 }}><Story /></div>],
 };
 
@@ -62,6 +63,24 @@ export const TextAreaDefault: Story = {
     </div>
   ),
 };
+
+function NoteDemo() {
+  const [v, setV] = useState('Берите светлую форму');
+  return (
+    <TextArea
+      label="Заметка для игроков"
+      rows={3}
+      maxLength={300}
+      showCount
+      value={v}
+      onChange={e => setV(e.target.value)}
+      hint="Увидят все в расписании: что взять, как пройти, формат"
+    />
+  );
+}
+
+/** Подсказка и счётчик «N / 300» под полем (заметка к событию). */
+export const TextAreaHintCount: Story = { name: 'TextArea · подсказка и счётчик', render: () => <NoteDemo /> };
 
 /** Форма из витрины Brand System: поля в столбик и в ряд. */
 export const Form: Story = {

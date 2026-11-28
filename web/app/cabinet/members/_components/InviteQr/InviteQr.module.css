@@ -1,4 +1,0 @@
-/* QR-код invite-ссылки: квадрат 200px, модули — чернила на белом (тихая зона — внутри SVG). */
-.qr{display:block;width:200px;height:200px;border-radius:var(--r-field);overflow:hidden;}
-.bg{fill:var(--vt-paper);}
-.dots{fill:var(--vt-ink);}

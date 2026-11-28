@@ -1,20 +1,6 @@
-/* Игроки — раскладка страницы и мелкие ячейки таблицы. */
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+/* Игроки — раскладка страницы. Ячейки таблицы — _components/MembersTable. */
+.requests{margin-bottom:20px;}
 
-.tg{
-  display:inline-flex;align-items:center;gap:4px;
-  font-family:var(--f-num);font-size:var(--fs-sm);color:var(--vt-mute-2);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-}
-.num,.numMuted,.debt{font-family:var(--f-num);font-size:var(--fs-xs);font-weight:600;}
-.numMuted{color:var(--vt-mute-2);}
-.debt{color:var(--vt-rose);}
-.muted{font-size:var(--fs-2xs);color:var(--vt-mute-2);}
-
-/* Окно «Пригласить игрока»: поле со ссылкой и способы отправки */
-.inviteField{margin-top:4px;}
-.inviteActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
-.inviteQr{display:flex;justify-content:center;margin-top:16px;}
 
 /* Пустой состав — новая организация */
 .emptyCard{padding:24px;}

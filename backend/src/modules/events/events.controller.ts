@@ -4,7 +4,7 @@ import { createZodDto } from '../../shared/dto';
 import { z } from 'zod';
 import { roleAtLeast } from '../auth/auth.guard';
 import { CurrentOrg, CurrentUser, OrgRole, type AuthUser, type OrgContext } from '../auth/auth.decorators';
-import { CancelEventDto, CreateEventDto, CreateEventResponseDto, EventDto, EventsQueryDto, EventsResponseDto, RosterDto, UpdateEventDto } from './events.dto';
+import { CancelEventDto, CreateEventDto, CreateEventResponseDto, EventDto, EventPlayersDto, EventsQueryDto, EventsResponseDto, RosterDto, UpdateEventDto } from './events.dto';
 import { EventsService } from './events.service';
 
 class StopSeriesDto extends createZodDto(z.object({ cancelled: z.number().int().describe('Отменено будущих событий без записей') })) {}
@@ -79,6 +79,14 @@ export class EventsController {
   async cancel(@CurrentOrg() org: OrgContext, @CurrentUser() u: AuthUser, @Body() dto: CancelEventDto): Promise<EventDto> {
     await this.events.cancel(org.entityId!, u.id, dto.reason);
     return this.events.view(org.entityId!, { userId: u.id, organizer: true });
+  }
+
+  /** «Кто идёт» — основной состав для участников группы: короткое имя, фото, места. Без контактов и оплат. */
+  @Get('events/:id/players')
+  @OrgRole('player', 'event')
+  @ApiOkResponse({ type: EventPlayersDto })
+  players(@CurrentOrg() org: OrgContext, @CurrentUser() u: AuthUser): Promise<EventPlayersDto> {
+    return this.events.players(org.entityId!, u.id);
   }
 
   /** Состав, оплаты, лист ожидания, журнал. */

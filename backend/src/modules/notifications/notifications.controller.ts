@@ -40,7 +40,9 @@ class FeedDto extends createZodDto(
 class MarkReadDto extends createZodDto(z.object({ ids: z.array(z.string().uuid()).max(500).optional().describe('Нет — прочитать все') })) {}
 
 const Telegram = z.record(z.enum(CATEGORIES), z.boolean()).describe('Категория → слать ли в бот');
-const Reminders = z.object({ '24h': z.boolean(), '2h': z.boolean() }).describe('Напоминания о записи в бот: за 24 ч и за 2 ч до начала');
+const Reminders = z
+  .object({ on: z.boolean().describe('Слать ли напоминание в бот'), lead: z.enum(['2h', '1h']).describe('За сколько до начала: 2 ч или 1 ч') })
+  .describe('Напоминание о записи в бот (по умолчанию — включено, за 2 ч)');
 class SettingsDto extends createZodDto(z.object({ telegram: Telegram, reminders: Reminders, botBlocked: z.boolean() })) {}
 class UpdateSettingsDto extends createZodDto(z.object({ telegram: Telegram.optional(), reminders: Reminders.partial().optional() })) {}
 

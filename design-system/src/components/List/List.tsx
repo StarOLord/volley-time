@@ -33,6 +33,8 @@ export interface ListRowProps extends Omit<HTMLAttributes<HTMLElement>, 'title'>
   sub?: ReactNode;
   /** Справа: сумма, Chip, кнопка, IconButton. */
   meta?: ReactNode;
+  /** Значение настройки справа, как в iOS / Telegram («Русский», «За 2 часа»): обычный вес, --vt-mute-2. */
+  value?: ReactNode;
   /** Шеврон справа — строка ведёт на другой экран. */
   chevron?: boolean;
   /** Опасное действие («Выйти из аккаунта»): заголовок в --vt-rose. */
@@ -50,7 +52,7 @@ export interface ListRowProps extends Omit<HTMLAttributes<HTMLElement>, 'title'>
 /** Строка списка Mini App: ведущий элемент, заголовок с пояснением, значение справа.
  *  Кликабельная строка — кнопка или ссылка во всю ширину, hover — заливка контрола. */
 export const ListRow = forwardRef<HTMLElement, ListRowProps>(function ListRow(
-  { lead, title, titleAside, sub, meta, chevron, tone, href, linkAs: LinkTag = 'a', onClick, size = 'md', className, ...rest },
+  { lead, title, titleAside, sub, meta, value, chevron, tone, href, linkAs: LinkTag = 'a', onClick, size = 'md', className, ...rest },
   ref,
 ) {
   const interactive = href !== undefined || onClick !== undefined;
@@ -67,6 +69,7 @@ export const ListRow = forwardRef<HTMLElement, ListRowProps>(function ListRow(
         </span>
         {sub != null ? <span className={styles.sub}>{sub}</span> : null}
       </span>
+      {value != null ? <span className={styles.value}>{value}</span> : null}
       {meta != null ? <span className={styles.meta}>{meta}</span> : null}
       {chevron ? <Icon name="chevronR" size={16} className={styles.chevron} /> : null}
     </>

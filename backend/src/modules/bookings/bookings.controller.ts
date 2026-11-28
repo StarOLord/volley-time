@@ -45,7 +45,13 @@ class MyBookingsDto extends createZodDto(
   z.object({
     bookings: z.array(
       BookingSchema.extend({
-        event: Brief.extend({ venue: z.object({ name: z.string(), address: z.string() }).nullable(), cancelUntil: z.string() }),
+        event: Brief.extend({
+          venue: z.object({ name: z.string(), address: z.string() }).nullable(),
+          /** Тренер (имя) и заметка организатора; null — нет. */
+          coach: z.string().nullable(),
+          note: z.string().nullable(),
+          cancelUntil: z.string(),
+        }),
         org: OrgBrief,
       }),
     ),

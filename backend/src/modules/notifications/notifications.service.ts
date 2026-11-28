@@ -2,7 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { and, desc, eq, inArray, isNull, lt, type SQL } from 'drizzle-orm';
 import { CONFIG, type AppConfig } from '../../config/config';
 import { DB, type Db, type Tx } from '../../db/db';
-import { notificationDeliveries, notifications, users, type NotificationAction, type NotificationSettings, type ReminderKind } from '../../db/schema';
+import { notificationDeliveries, notifications, reminderOf, users, type NotificationAction, type NotificationSettings, type ReminderLead } from '../../db/schema';
 import { signPayload } from '../../shared/tokens';
 import { QUEUES, QueueService } from '../queue/queue.service';
 import { TelegramService, type OutgoingMessage } from '../telegram/telegram.service';
@@ -67,9 +67,10 @@ export class NotificationsService {
         .where(and(eq(notificationDeliveries.notificationId, n.id), eq(notificationDeliveries.status, 'queued')));
 
     const settings = u.notificationSettings as NotificationSettings;
+    // «Освободилось место» — всегда: место держится ограниченное время, игрок должен успеть ответить
     const disabled =
-      settings.telegram?.[n.category] === false ||
-      (n.template === 'event.reminder' && settings.reminders?.[(n.params as TemplateParams).kind as ReminderKind] === false);
+      (n.template !== 'waitlist.offered' && settings.telegram?.[n.category] === false) ||
+      (n.template === 'event.reminder' && !reminderOf(settings).on);
     if (u.botBlockedAt || disabled) {
       await setDelivery({ status: 'skipped', error: u.botBlockedAt ? 'bot_blocked' : 'disabled' });
       return 'skipped';
@@ -160,10 +161,10 @@ export class NotificationsService {
   async settings(userId: string) {
     const [u] = await this.db.select({ s: users.notificationSettings, blocked: users.botBlockedAt }).from(users).where(eq(users.id, userId));
     const s = (u?.s as NotificationSettings) ?? {};
-    return { telegram: s.telegram ?? {}, reminders: { '24h': s.reminders?.['24h'] !== false, '2h': s.reminders?.['2h'] !== false }, botBlocked: !!u?.blocked };
+    return { telegram: s.telegram ?? {}, reminders: reminderOf(s), botBlocked: !!u?.blocked };
   }
 
-  async updateSettings(userId: string, patch: Pick<NotificationSettings, 'telegram' | 'reminders'>) {
+  async updateSettings(userId: string, patch: { telegram?: NotificationSettings['telegram']; reminders?: { on?: boolean; lead?: ReminderLead } }) {
     const current = await this.settings(userId);
     const next: NotificationSettings = { telegram: { ...current.telegram, ...patch.telegram }, reminders: { ...current.reminders, ...patch.reminders } };
     await this.db.update(users).set({ notificationSettings: next, updatedAt: new Date() }).where(eq(users.id, userId));

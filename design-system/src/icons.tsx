@@ -1,7 +1,7 @@
 import type { SVGProps } from 'react';
-import { ICONS, type IconName } from './icons.art';
+import { ICONS, ICONS_FILLED, type IconName } from './icons.art';
 
-export { ICONS };
+export { ICONS, ICONS_FILLED };
 export type { IconName };
 
 export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
@@ -11,21 +11,24 @@ export interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
   size?: number;
   /** Толщина контура: 1.6 — по умолчанию; 2–2.4 — мелкие иконки в чипах и галочки. */
   strokeWidth?: number;
+  /** Залитый силуэт (ICONS_FILLED) — пункты таб-бара. Залитой версии нет → контур 2.2. */
+  filled?: boolean;
 }
 
-/** Контурная иконка 24×24 из набора макета. Цвет — currentColor. */
-export function Icon({ name, size = 18, strokeWidth = 1.6, className, ...rest }: IconProps) {
+/** Иконка 24×24 из набора: контурная, с `filled` — залитая. Цвет — currentColor. */
+export function Icon({ name, size = 18, strokeWidth, filled, className, ...rest }: IconProps) {
+  const solid = filled ? ICONS_FILLED[name] : undefined;
   return (
     <svg
-      className={['ds-ic', className].filter(Boolean).join(' ')}
+      className={['ds-ic', solid ? 'ds-ic--fill' : '', className].filter(Boolean).join(' ')}
       viewBox="0 0 24 24"
       width={size}
       height={size}
-      strokeWidth={strokeWidth}
+      strokeWidth={solid ? undefined : strokeWidth ?? (filled ? 2.2 : 1.6)}
       aria-hidden
       {...rest}
     >
-      {ICONS[name]}
+      {solid ?? ICONS[name]}
     </svg>
   );
 }

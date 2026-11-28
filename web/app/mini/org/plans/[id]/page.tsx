@@ -9,6 +9,7 @@ import { MiniPage } from '../../../_components/MiniPage/MiniPage';
 import { MINI_ROUTES } from '../../../routes';
 import { MiniPlanForm } from '../_components/MiniPlanForm/MiniPlanForm';
 import styles from '../Plans.module.css';
+import { TextSkeleton } from '../../../../_components/LoadingBlocks/LoadingBlocks';
 
 /** Редактирование плана абонемента: та же форма, что при создании, с заполненными полями. */
 export default function OrgPlanEditPage() {
@@ -22,7 +23,11 @@ export default function OrgPlanEditPage() {
         <Card variant="paper" className={styles.empty}>
           <EmptyState size="sm" icon="ticket" title="План не найден" description="Возможно, вы переключили организацию." />
         </Card>
-      ) : null}
+      ) : (
+        <Card variant="paper" className={styles.empty}>
+          <TextSkeleton lines={4} label="Загружаем план" />
+        </Card>
+      )}
     </MiniPage>
   );
 }

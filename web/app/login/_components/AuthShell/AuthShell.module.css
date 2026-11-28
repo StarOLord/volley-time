@@ -1,4 +1,21 @@
-.shell{height:100%;min-height:inherit;display:flex;flex-direction:column;background:var(--vt-bone);color:var(--vt-ink);}
+.shell{
+  /* Подложки продуктовых экранов (STYLE_GUIDE.md → «Продуктовые экраны»): базовое скругление — --r-panel,
+     синяя карточка (Card hero) — без тени */
+  --r-card:var(--r-panel);
+  --vt-shadow-accent:none;
+  /* Пастельные монограммы аватаров (tokens.css → «Аватары»): яркая заливка в продукте «била по глазам» */
+  --vt-avi-flame:color-mix(in oklab, var(--vt-flame) 24%, var(--vt-paper));
+  --vt-avi-flame-ink:var(--vt-flame-deep);
+  --vt-avi-amber:color-mix(in oklab, var(--vt-amber) 36%, var(--vt-paper));
+  --vt-avi-amber-ink:var(--vt-amber-ink);
+  --vt-avi-grass:color-mix(in oklab, var(--vt-grass) 26%, var(--vt-paper));
+  --vt-avi-grass-ink:var(--vt-grass-ink);
+  --vt-avi-orange:color-mix(in oklab, var(--vt-orange) 28%, var(--vt-paper));
+  --vt-avi-orange-ink:var(--vt-orange-ink);
+  --vt-avi-ink:color-mix(in oklab, var(--vt-ink) 12%, var(--vt-paper));
+  --vt-avi-ink-ink:var(--vt-ink-3);
+  height:100%;min-height:inherit;display:flex;flex-direction:column;background:var(--vt-bone);color:var(--vt-ink);
+}
 .main{flex:1;display:flex;align-items:center;justify-content:center;padding:32px 28px;}
 .col{width:100%;max-width:416px;}
 .card{padding:28px;}

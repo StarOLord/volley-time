@@ -1,11 +1,12 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Button, Caption, Card, EmptyState, FileButton, Icon, IconButton, Numeral, useToast } from '@volley/design-system';
+import { Button, Caption, Card, EmptyState, FileButton, Icon, Numeral, useToast } from '@volley/design-system';
 import { errorText } from '../../../_lib/api/client';
 import { brKop } from '../../../_lib/api/format';
-import { RECEIPT_ACCEPT, RECEIPT_MAX_BYTES, receiptType, useMarkPaid, usePurchasePlan, useUploadReceipt } from '../../../_lib/api/player';
+import { RECEIPT_ACCEPT, RECEIPT_MAX_BYTES, receiptType, useBotReceipt, useMarkPaid, usePurchasePlan, useUploadReceipt } from '../../../_lib/api/player';
+import { BOT_USERNAME } from '../../../_lib/site';
 import { eripSteps, readEripLink } from '../../../_lib/erip';
 import { Hint } from '../../_components/Hint/Hint';
 import { MiniPage } from '../../_components/MiniPage/MiniPage';
@@ -68,16 +69,16 @@ function EripPay() {
     );
   };
 
-  const paid = () => {
-    if (busy) return;
-    if (!receipt) return toast('Прикрепите чек об оплате', { tone: 'danger' });
+  /** Отправить чек организатору: запись — «оплатил ЕРИП», абонемент — заявка на покупку. */
+  const submit = (key: string, fromBot = false) => {
     const fail = (e: unknown) => toast(errorText(e), { tone: 'danger' });
+    const sent = fromBot ? 'Чек из бота принят' : 'Чек отправлен';
     if (booking)
       mark.mutate(
-        { bookingId: booking, method: 'erip', eventId: event ?? undefined, receiptKey: receipt.key },
+        { bookingId: booking, method: 'erip', eventId: event ?? undefined, receiptKey: key },
         {
           onSuccess: () => {
-            toast(`Чек отправлен · ${brKop(amountKop)} · организатор подтвердит`);
+            toast(`${sent} · ${brKop(amountKop)} · организатор подтвердит`);
             router.push(back);
           },
           onError: fail,
@@ -85,16 +86,42 @@ function EripPay() {
       );
     else if (plan && org)
       purchase.mutate(
-        { orgId: org, planId: plan, method: 'erip', receiptKey: receipt.key },
+        { orgId: org, planId: plan, method: 'erip', receiptKey: key },
         {
           onSuccess: () => {
-            toast(`Заявка на «${title}» · ${brKop(amountKop)} · ждёт подтверждения оплаты`);
+            toast(`${sent} · «${title}» · ${brKop(amountKop)} · ждёт подтверждения оплаты`);
             router.push(MINI_ROUTES.subs);
           },
           onError: fail,
         },
       );
   };
+  const paid = () => {
+    if (busy) return;
+    if (!receipt) return toast('Прикрепите чек об оплате', { tone: 'danger' });
+    submit(receipt.key);
+  };
+
+  // Чек из бота засчитывается без «Отправить чек» (решение 26.11.2026): игрок в приложении банка жмёт «Поделиться» →
+  // Telegram → бот. Одна запись с долгом — бот отправил чек сам: экран этой записи только сообщает об этом и уходит
+  // назад. Иначе экран, пока открыт, отправляет свежий чек из бота за свою запись или абонемент.
+  const fromBot = useBotReceipt(!!details && !!(booking || plan)).data;
+  const adopted = useRef<string>(undefined);
+  useEffect(() => {
+    if (!fromBot || fromBot.receiptKey === adopted.current || busy) return;
+    if (fromBot.usedAt) {
+      if (!booking || fromBot.bookingId !== booking) return;
+      adopted.current = fromBot.receiptKey;
+      toast(`Чек из бота принят · ${brKop(amountKop)} · организатор подтвердит`);
+      router.push(back);
+      return;
+    }
+    adopted.current = fromBot.receiptKey;
+    setReceipt({ key: fromBot.receiptKey, name: fromBot.type === 'application/pdf' ? 'Чек из Telegram (PDF)' : 'Чек из Telegram', preview: null });
+    submit(fromBot.receiptKey, true);
+    // submit — новый на каждом рендере; эффект срабатывает на новый чек из бота
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fromBot, busy]);
 
   let body;
   if ((!booking && !plan) || !org) {
@@ -118,36 +145,35 @@ function EripPay() {
   } else {
     body = (
       <>
-        <Card variant="paper" className={styles.card}>
-          <Caption tone="mute">К оплате</Caption>
-          <Numeral as="div" size="xl">
-            {brKop(amountKop)}
-          </Numeral>
-          {info?.recipient ? (
-            <div className={styles.gap}>
-              <Caption tone="mute">Получатель</Caption>
-              <div className={styles.recipient}>{info.recipient}</div>
-            </div>
-          ) : null}
+        {/* Сумма и лицевой счёт — две плитки в ряд (26.11.2026): сумма слева, счёт-кнопка «Копировать» справа */}
+        <div className={styles.pair}>
+          <Card variant="paper" radius="tile" className={styles.tile}>
+            <span className={styles.tileLabel}>К оплате</span>
+            <Numeral as="span" size="lg">
+              {brKop(amountKop)}
+            </Numeral>
+            {info?.recipient ? <span className={styles.tileSub}>{info.recipient}</span> : null}
+          </Card>
           {account ? (
-            <div className={styles.gap}>
-              <Caption tone="mute">Лицевой счёт</Caption>
-              <div className={styles.row}>
-                <Numeral as="div" size="lg">
-                  {account}
-                </Numeral>
-                <IconButton icon="copy" label="Скопировать лицевой счёт" onClick={() => copy(account)} />
-              </div>
-            </div>
+            <Card as="button" type="button" variant="paper" radius="tile" className={styles.tile} onClick={() => copy(account)} aria-label={`Скопировать лицевой счёт ${account}`}>
+              <span className={styles.tileLabel}>Лицевой счёт</span>
+              <Numeral as="span" size="lg">
+                {account}
+              </Numeral>
+              <span className={styles.copy}>
+                <Icon name="copy" size={14} />
+                Копировать
+              </span>
+            </Card>
           ) : null}
-          {details.link ? (
-            <Button fullWidth icon="link" onClick={() => openExternal(details.link!)} className={styles.open}>
-              Оплатить в приложении банка
-            </Button>
-          ) : null}
-        </Card>
+        </div>
+        {details.link ? (
+          <Button fullWidth variant="ghost" icon="link" onClick={() => openExternal(details.link!)} className={styles.open}>
+            Оплатить в приложении банка
+          </Button>
+        ) : null}
         {info?.amountKop && info.amountKop !== amountKop ? (
-          <Hint icon="wallet" className={styles.hint}>
+          <Hint icon="wallet" tone="warm" className={styles.hint}>
             Банк может предложить {brKop(info.amountKop)} — проверьте и укажите {brKop(amountKop)}.
           </Hint>
         ) : null}
@@ -156,52 +182,70 @@ function EripPay() {
           <Section title={details.link ? 'Если ссылка не открылась' : 'Как оплатить в ЕРИП'}>
             <Card variant="paper" className={styles.card}>
               <ol className={styles.steps}>
-                {steps.map((s, i) => (
-                  <li key={i}>{s}</li>
-                ))}
-                {account ? (
-                  <li>
-                    Введите лицевой счёт <b>{account}</b>
+                {[
+                  ...steps,
+                  ...(account
+                    ? [
+                        <>
+                          Введите лицевой счёт <b>{account}</b>
+                        </>,
+                      ]
+                    : []),
+                  <>
+                    Укажите сумму <b>{brKop(amountKop)}</b> и оплатите
+                  </>,
+                ].map((s, i) => (
+                  <li key={i} className={styles.step}>
+                    <span className={styles.num} aria-hidden>
+                      {i + 1}
+                    </span>
+                    <span className={styles.stepText}>{s}</span>
                   </li>
-                ) : null}
-                <li>
-                  Укажите сумму <b>{brKop(amountKop)}</b> и оплатите
-                </li>
+                ))}
               </ol>
             </Card>
           </Section>
         ) : null}
+
         <Section title="Чек об оплате">
-          <Card variant="paper" className={styles.card}>
-            {receipt ? (
-              <div className={styles.receipt}>
-                {receipt.preview ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- локальный object URL выбранного файла
-                  <img src={receipt.preview} alt="Чек" className={styles.preview} />
-                ) : (
-                  <span className={styles.fileIcon} aria-hidden>
-                    <Icon name="paperclip" size={18} />
-                  </span>
-                )}
-                <div className={styles.receiptText}>
-                  <span className={styles.receiptName}>{receipt.name}</span>
-                  <span className={styles.receiptSub}>Чек прикреплён</span>
-                </div>
-                <FileButton size="sm" variant="ghost" accept={RECEIPT_ACCEPT} onFile={attach} disabled={busy}>
-                  Заменить
-                </FileButton>
+          {receipt ? (
+            <Card variant="paper" className={styles.receipt}>
+              {receipt.preview ? (
+                // eslint-disable-next-line @next/next/no-img-element -- локальный object URL выбранного файла
+                <img src={receipt.preview} alt="Чек" className={styles.preview} />
+              ) : (
+                <span className={styles.fileIcon} aria-hidden>
+                  <Icon name="paperclip" size={18} />
+                </span>
+              )}
+              <div className={styles.receiptText}>
+                <span className={styles.receiptName}>{receipt.name}</span>
+                <span className={styles.receiptSub}>
+                  <Icon name="check" size={14} />
+                  Чек прикреплён
+                </span>
               </div>
-            ) : (
-              <>
-                <p className={styles.receiptLead}>
-                  Оплатили — сохраните чек в приложении банка (скриншот или PDF) и прикрепите его. Без чека организатор не подтвердит оплату.
-                </p>
-                <FileButton fullWidth icon="paperclip" accept={RECEIPT_ACCEPT} onFile={attach} disabled={busy} className={styles.open}>
-                  {upload.isPending ? 'Загружаем чек…' : 'Прикрепить чек'}
-                </FileButton>
-              </>
-            )}
-          </Card>
+              <FileButton size="sm" variant="ghost" accept={RECEIPT_ACCEPT} onFile={attach} disabled={busy}>
+                Заменить
+              </FileButton>
+            </Card>
+          ) : (
+            <Card variant="paper" className={styles.tips}>
+              <p className={styles.tipsLead}>Без чека организатор не подтвердит оплату. Проще всего — так:</p>
+              <span className={styles.tip}>
+                <Icon name="tg" size={16} className={styles.tipIcon} />
+                <span>
+                  <b>Перешлите чек боту.</b> В приложении банка у чека нажмите «Поделиться» → Telegram → @{BOT_USERNAME}. Чек сразу уйдёт организатору
+                </span>
+              </span>
+              <span className={styles.tip}>
+                <Icon name="image" size={16} className={styles.tipIcon} />
+                <span>
+                  <b>Или скриншот</b> чека — нажмите «Прикрепить чек», он будет первым в галерее
+                </span>
+              </span>
+            </Card>
+          )}
         </Section>
       </>
     );
@@ -212,11 +256,17 @@ function EripPay() {
       title="Оплата через ЕРИП"
       sub={title || undefined}
       back={back}
-      footer={
+      floatingFooter={
         details && (booking || plan) ? (
-          <Button size="lg" fullWidth onClick={paid} disabled={busy || !receipt}>
-            {receipt ? `Отправить чек · ${brKop(amountKop)}` : 'Сначала прикрепите чек'}
-          </Button>
+          receipt ? (
+            <Button size="lg" fullWidth onClick={paid} disabled={busy}>
+              {mark.isPending || purchase.isPending ? 'Отправляем чек…' : `Отправить чек · ${brKop(amountKop)}`}
+            </Button>
+          ) : (
+            <FileButton size="lg" fullWidth icon="paperclip" accept={RECEIPT_ACCEPT} onFile={attach} disabled={busy}>
+              {upload.isPending ? 'Загружаем чек…' : 'Прикрепить чек'}
+            </FileButton>
+          )
         ) : undefined
       }
     >

@@ -24,7 +24,7 @@ const dataText = (d: Record<string, unknown>) =>
     .join(' · ');
 
 /** Журнал действий — GET /admin/audit: фильтры по действию (префикс), организации и автору — в адресе
- *  (?action=admin.&org=<id>&actor=<id>); страницы по 50, «Показать ещё» — по nextBefore. */
+ *  (?action=admin.&org=<id>&actor=<id>); порции по 50 по nextBefore — догружаются, когда открыта последняя страница таблицы. */
 function AdminAudit() {
   const router = useRouter();
   const pathname = usePathname();
@@ -85,28 +85,7 @@ function AdminAudit() {
   ];
 
   return (
-    <AdminPage title="Журнал" sub="Действия организаторов, игроков и админов">
-      <div className={styles.filters}>
-        <Select
-          size="sm"
-          aria-label="Действие"
-          options={AUDIT_FILTERS}
-          value={filter.action}
-          onChange={v => setParam('action', v)}
-          className={styles.select}
-        />
-        {filter.orgId ? (
-          <ChipButton size="md" selected onClick={() => setParam('org', '')} aria-label="Снять фильтр по организации">
-            {orgName} ✕
-          </ChipButton>
-        ) : null}
-        {filter.actorId ? (
-          <ChipButton size="md" selected onClick={() => setParam('actor', '')} aria-label="Снять фильтр по автору">
-            {actorName} ✕
-          </ChipButton>
-        ) : null}
-      </div>
-
+    <AdminPage fill title="Журнал" sub="Действия организаторов, игроков и админов">
       {audit.error && !audit.data ? (
         <Card variant="paper" className={styles.emptyCard}>
           <EmptyState
@@ -129,16 +108,36 @@ function AdminAudit() {
             columns={columns}
             rows={rows}
             rowKey={r => r.id}
-            empty={audit.isLoading ? 'Загружаем…' : 'Записей нет'}
+            loading={audit.isLoading}
+            empty={'Записей нет'}
             minWidth={820}
+            toolbar={
+              <div className={styles.filters}>
+                <Select
+                  size="sm"
+                  aria-label="Действие"
+                  options={AUDIT_FILTERS}
+                  value={filter.action}
+                  onChange={v => setParam('action', v)}
+                  className={styles.select}
+                />
+                {filter.orgId ? (
+                  <ChipButton size="md" selected onClick={() => setParam('org', '')} aria-label="Снять фильтр по организации">
+                    {orgName} ✕
+                  </ChipButton>
+                ) : null}
+                {filter.actorId ? (
+                  <ChipButton size="md" selected onClick={() => setParam('actor', '')} aria-label="Снять фильтр по автору">
+                    {actorName} ✕
+                  </ChipButton>
+                ) : null}
+              </div>
+            }
+            search={{ text: r => `${AUDIT_ACTION[r.action] ?? r.action} ${r.actor?.name ?? ''} ${r.org?.name ?? ''} ${dataText(r.data)}` }}
+            pageSize="fill"
+            // Журнал с курсором: дошли до последней загруженной страницы — догружаем следующую порцию
+            onLastPage={() => (audit.hasNextPage && !audit.isFetchingNextPage ? void audit.fetchNextPage() : undefined)}
           />
-          {audit.hasNextPage ? (
-            <div className={styles.more}>
-              <Button variant="ghost" size="sm" onClick={() => void audit.fetchNextPage()} disabled={audit.isFetchingNextPage}>
-                {audit.isFetchingNextPage ? 'Загружаем…' : 'Показать ещё'}
-              </Button>
-            </div>
-          ) : null}
         </>
       )}
     </AdminPage>

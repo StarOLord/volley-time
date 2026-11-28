@@ -28,7 +28,7 @@ export function planName(kind: Plan['kind'], sessions: number | null, validDays:
 
 /** «Истекает»: на неделе или осталась одна сессия. */
 export const EXPIRING_DAYS = 7;
-export function subState(s: Subscription, now = new Date()): 'pending' | 'active' | 'expiring' | 'expired' | 'cancelled' {
+export function subState(s: Subscription, now = new Date()): 'pending' | 'queued' | 'active' | 'expiring' | 'expired' | 'cancelled' {
   if (s.status !== 'active') return s.status;
   const soon = s.expiresAt && s.expiresAt.getTime() - now.getTime() <= EXPIRING_DAYS * 86_400_000;
   return soon || s.sessionsLeft === 1 ? 'expiring' : 'active';
@@ -86,7 +86,7 @@ export class PlansService {
       ? await this.db
           .select({ planId: subscriptions.planId, n: sql<number>`count(*)::int` })
           .from(subscriptions)
-          .where(and(inArray(subscriptions.planId, rows.map(r => r.id)), inArray(subscriptions.status, ['active', 'expired'])))
+          .where(and(inArray(subscriptions.planId, rows.map(r => r.id)), inArray(subscriptions.status, ['queued', 'active', 'expired'])))
           .groupBy(subscriptions.planId)
       : [];
     return { items: rows.map(p => this.view(p, sold.find(s => s.planId === p.id)?.n ?? 0)) };
@@ -119,13 +119,13 @@ export class PlansService {
       const [{ n }] = await tx
         .select({ n: sql<number>`count(*)::int` })
         .from(subscriptions)
-        .where(and(eq(subscriptions.planId, planId), inArray(subscriptions.status, ['active', 'expired'])));
+        .where(and(eq(subscriptions.planId, planId), inArray(subscriptions.status, ['queued', 'active', 'expired'])));
       return this.view(p, n);
     });
   }
 
   /** Абонементы игроков группы и KPI экрана «Абонементы». */
-  async subscriptions(orgId: string, state: 'all' | 'active' | 'expiring' | 'expired' | 'pending') {
+  async subscriptions(orgId: string, state: 'all' | 'active' | 'expiring' | 'expired' | 'pending' | 'queued') {
     const now = new Date();
     const rows = await this.db
       .select({ s: subscriptions, u: { firstName: users.firstName, lastName: users.lastName, tg: users.tgUsername, photoUrl: users.photoUrl } })

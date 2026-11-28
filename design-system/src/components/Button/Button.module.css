@@ -9,7 +9,8 @@
 /* Размеры: padding — на сетке 4 с полушагом 2 */
 .sm{padding:6px 10px;border-radius:var(--r-btn-sm);font-size:var(--fs-sm);}
 .md{padding:10px 14px;border-radius:var(--r-btn);font-size:var(--fs-base);}
-.lg{padding:14px 24px;border-radius:var(--r-btn-lg);font-size:var(--fs-md);}
+/* lg — ровно 48 по высоте (25.11.2026: было 50 от padding 14 + строки): основная и вторичная кнопки Mini App вровень */
+.lg{min-height:48px;padding:0 24px;border-radius:var(--r-btn-lg);font-size:var(--fs-md);}
 .full{width:100%;}
 
 .primary{background:var(--vt-flame);color:var(--vt-on-accent);}
@@ -31,6 +32,11 @@
 .ghost{background:var(--vt-ctl);color:var(--vt-ctl-ink);}
 @media (hover:hover){.ghost:hover{background:var(--vt-ctl-hover);color:var(--vt-ctl-ink);box-shadow:var(--vt-ctl-lift);}}
 
+/* white — белая кнопка на синем герое и тёмной плитке (29.11.2026): заметнее ghost, не спорит с синим;
+   hover — полупрозрачный белый поверх поверхности */
+.white{background:var(--vt-paper);color:var(--vt-ink);}
+@media (hover:hover){.white:hover{background:var(--vt-on-hero-2);color:var(--vt-ink);}}
+
 /* danger / danger-ghost — нет в Brand System, взяты из макета кабинета (⚑ components/buttons.md).
    danger: заливка --vt-rose (подтверждение в алерте); hover — тот же приём, что у telegram.
    danger-ghost: тоновая заливка поверхности, как у ghost, текст --vt-rose. */
@@ -40,7 +46,23 @@
 .dangerGhost{background:var(--vt-ctl);color:var(--vt-rose);}
 @media (hover:hover){.dangerGhost:hover{background:var(--vt-ctl-hover);color:var(--vt-rose);box-shadow:var(--vt-ctl-lift);}}
 
+/* link — текст-ссылка цвета акцента: без подложки и полей; кегль и интерлиньяж — от окружающего текста
+   (size задаёт только иконку), чтобы ссылка вставала в строку подписи без скачка; шеврон ближе к тексту.
+   Действие внутри плитки или строки, где кнопка с подложкой была бы тяжёлой («Карта ›», «С абонементом дешевле»). */
+.link{min-height:0;padding:0;gap:2px;font-size:inherit;line-height:inherit;border-radius:var(--r-xs);background:transparent;color:var(--vt-flame);font-weight:600;text-align:left;white-space:inherit;}
+@media (hover:hover){.link:hover{color:var(--vt-flame-deep);}}
+.link:active{transform:none;opacity:.7;}
+
 .btn:disabled,.btn[aria-disabled="true"]{opacity:.4;cursor:not-allowed;box-shadow:none;transform:none;}
+
+/* Точка «есть новое» — как у IconButton (6px, --vt-flame), в правом верхнем углу внутри поля кнопки */
+.badged{position:relative;}
+.badge{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:var(--r-pill);background:var(--vt-flame);}
+.lg .badge{top:8px;right:8px;}
+/* на синей кнопке точка не видна — белая */
+.primary .badge,.telegram .badge,.danger .badge,.accent .badge{background:var(--vt-on-accent);}
+/* подпись точки — только для скринридера */
+.badgeText{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
 
 /* Иллюстрация: выглядит как кнопка, но не реагирует */
 .decorative{cursor:default;pointer-events:none;}

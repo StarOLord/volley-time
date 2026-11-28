@@ -40,6 +40,8 @@ export const MeOrg = z.object({
   name: z.string(),
   role: z.enum(['owner', 'organizer', 'player', 'guest']),
   logoUrl: z.string().nullable(),
+  /** Город группы — для ссылок на карту и подписей. */
+  city: z.string(),
   players: z.number().int(),
   blocked: z.boolean(),
 });

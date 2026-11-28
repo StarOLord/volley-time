@@ -4,6 +4,8 @@ import { Dialog } from './Dialog';
 import { Button } from '../Button/Button';
 import { Field } from '../Field/Field';
 import { RadioCard } from '../RadioCard/RadioCard';
+import { Avatar } from '../Avatar/Avatar';
+import { Chip } from '../Chip/Chip';
 
 const meta: Meta<typeof Dialog> = {
   title: 'Компоненты/Dialog',
@@ -36,7 +38,7 @@ function Demo(args: React.ComponentProps<typeof Dialog>) {
 /** Опасное действие: красная кнопка, фокус при открытии — на «Отмене». */
 export const Danger: Story = { render: args => <Demo {...args} /> };
 
-/** Обычное подтверждение: тёмная кнопка (ink), фокус — на подтверждении. */
+/** Обычное подтверждение: синяя кнопка (primary), фокус — на подтверждении. Кнопки md, во всю ширину поровну. */
 export const Confirm: Story = {
   args: { danger: false, title: 'Опубликовать в чате группы?', description: 'Участники получат уведомление в Telegram.', confirmLabel: 'Опубликовать' },
   render: args => <Demo {...args} />,
@@ -91,4 +93,66 @@ function ChoiceDemo(args: React.ComponentProps<typeof Dialog>) {
 export const Wide: Story = {
   args: { danger: false, size: 'md', title: 'Купить credits', description: 'Чем больше пакет, тем дешевле каждый credit.', confirmLabel: 'Купить' },
   render: args => <ChoiceDemo {...args} />,
+};
+
+/** Окно-инструмент: свои кнопки (`actions`) вместо «Отмена / подтверждение» и крестик (`closeButton`).
+ *  Кнопки делят ширину поровну; фокус при открытии — на первой доступной кнопке. */
+function ToolDemo(args: React.ComponentProps<typeof Dialog>) {
+  const [open, setOpen] = useState(true);
+  return (
+    <div style={{ minHeight: 360, padding: 24 }}>
+      <Button size="sm" onClick={() => setOpen(true)}>Открыть</Button>
+      <Dialog
+        {...args}
+        open={open}
+        onClose={() => setOpen(false)}
+        actions={
+          <>
+            <Button variant="ghost" size="md" icon="copy">Скопировать</Button>
+            <Button variant="telegram" size="md" icon="tg">Отправить в Telegram</Button>
+          </>
+        }
+      >
+        <Field label="Ссылка-приглашение" value="t.me/volleytime_bot?start=inv_8KQ2" readOnly icon="link" />
+      </Dialog>
+    </div>
+  );
+}
+
+export const Tool: Story = {
+  args: {
+    danger: false,
+    size: 'md',
+    closeButton: true,
+    title: 'Пригласить игрока',
+    description: 'Игрок откроет ссылку в Telegram и попадёт в группу через бота.',
+    confirmLabel: undefined,
+  },
+  render: args => <ToolDemo {...args} />,
+};
+
+/** Карточка объекта (size="lg", 640): `lead` — аватар слева от заголовка, в описании — бейдж и подпись.
+ *  Длинное содержимое прокручивается в панели, кнопки прилипают к низу. */
+export const ObjectCard: Story = {
+  args: { danger: false, size: 'lg', closeButton: true, confirmLabel: undefined, title: 'Мария Лукашевич' },
+  render: args => {
+    const [open, setOpen] = useState(true);
+    return (
+      <div style={{ minHeight: 480, padding: 24 }}>
+        <Button size="sm" onClick={() => setOpen(true)}>Открыть</Button>
+        <Dialog
+          {...args}
+          open={open}
+          onClose={() => setOpen(false)}
+          lead={<Avatar size="lg" tone="amber">МЛ</Avatar>}
+          description={<><Chip>Игрок</Chip> @masha_luk · в группе с 20 октября</>}
+          actions={<><Button variant="ghost" icon="ticket">Начислить абонемент</Button><Button variant="telegram" icon="tg">Написать</Button></>}
+        >
+          {Array.from({ length: 16 }, (_, i) => (
+            <p key={i} style={{ margin: '0 0 8px' }}>Строка содержимого {i + 1}</p>
+          ))}
+        </Dialog>
+      </div>
+    );
+  },
 };

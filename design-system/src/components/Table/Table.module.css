@@ -22,11 +22,47 @@
   border-bottom:1px solid var(--vt-bone-2);
 }
 
+/* Текст строк по умолчанию — --fs-base (14): кабинет читают с экрана ноутбука, 12–13 мелко (26.11.2026).
+   Второстепенное в ячейке (подпись под именем) страница ставит --fs-sm. */
+.body{font-size:var(--fs-base);line-height:1.4;}
+
 .body > .row:not(:last-child){border-bottom:1px solid var(--vt-bone-2);}
 
 .cell{min-width:0;}
 .right{text-align:right;justify-self:end;}
 .center{text-align:center;justify-self:center;}
+/* Сортируемый заголовок: кнопка с видом капшена; стрелка — у активной колонки, у прочих проявляется при наведении */
+.sortBtn{
+  display:inline-flex;align-items:center;gap:4px;
+  margin:-4px -6px;padding:4px 6px;border:0;border-radius:var(--r-xs);
+  background:transparent;color:inherit;
+  font:inherit;letter-spacing:inherit;text-transform:inherit;
+  cursor:pointer;
+  transition:color .15s ease;
+}
+.sortIcon{opacity:0;transition:opacity .15s ease;}
+@media (hover:hover){
+  .sortBtn:hover{color:var(--vt-ink);}
+  .sortBtn:hover .sortIcon{opacity:.5;}
+}
+.sortBtn:focus-visible .sortIcon{opacity:.5;}
+.sortActive{color:var(--vt-ink);}
+.sortActive .sortIcon,.sortActive:hover .sortIcon{opacity:1;}
+
+/* Ячейка-кнопка (колонка с onClick): во всю ширину ячейки, серая подложка при наведении «наружу» на 8 × 6 */
+.cellBtn{
+  display:flex;align-items:center;width:calc(100% + 16px);
+  margin:-6px -8px;padding:6px 8px;border:0;border-radius:var(--r-field);
+  background:transparent;color:inherit;font:inherit;text-align:left;
+  cursor:pointer;transition:background .15s ease;
+}
+@media (hover:hover){.cellBtn:hover{background:var(--vt-bone-2);}}
+.cellBtn:focus-visible{outline:2px solid var(--vt-focus);outline-offset:-2px;border-radius:var(--r-field);}
+
+/* Ячейка-болванка (loading): во всю ширину колонки, болванка прижата по выравниванию колонки */
+.skCell{display:flex;}
+.skEnd{justify-content:flex-end;}
+.skMid{justify-content:center;}
 
 /* Кликабельная строка: подсветка тоном, фокус — внутренняя рамка. */
 .clickable{cursor:pointer;transition:background .15s ease;}
@@ -48,5 +84,48 @@
 }
 
 @media (prefers-reduced-motion:reduce){
-  .clickable{transition:none;}
+  .clickable,.sortBtn,.sortIcon,.cellBtn{transition:none;}
+}
+
+/* ---------- Над таблицей, без подложки: фильтры слева, поиск справа (28.11.2026) ---------- */
+.root{min-width:0;}
+.bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.barLead{flex:1 1 auto;min-width:0;display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+.barActions{flex:0 0 auto;display:flex;align-items:center;gap:8px;margin-left:auto;}
+.search{flex:0 1 260px;min-width:180px;margin-left:auto;}
+.barActions + .search{margin-left:0;}
+
+/* ---------- Растянуть на свободную высоту (pageSize="fill"), только десктоп ---------- */
+@media (min-width:1024px){
+  .fillRoot{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}
+  .fill{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;}
+  .fill > .scroll{flex:1 1 0;min-height:0;overflow-y:hidden;}
+}
+
+/* ---------- Подвал: итог и страницы ---------- */
+.foot{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-top:auto;
+  padding:10px 16px;
+  border-top:1px solid var(--vt-bone-2);
+}
+.count{font-size:var(--fs-sm);color:var(--vt-mute-2);font-feature-settings:"tnum","lnum";}
+.pages{display:flex;align-items:center;gap:4px;}
+.pageBtn{
+  min-width:32px;height:32px;padding:0 6px;border:0;border-radius:var(--r-btn-sm);
+  background:transparent;color:var(--vt-ink-3);
+  font-family:var(--f-num);font-size:var(--fs-sm);font-weight:600;font-feature-settings:"tnum","lnum";
+  cursor:pointer;transition:background .15s ease, color .15s ease;
+}
+@media (hover:hover){.pageBtn:hover{background:var(--vt-ctl);color:var(--vt-ink);}}
+.pageBtn:focus-visible{border-radius:var(--r-btn-sm);}
+/* Текущая страница — блёкло-синяя плашка, как активный пункт меню кабинета */
+.pageOn,.pageOn:hover{background:var(--vt-blue-soft-tile);color:var(--vt-flame-deep);}
+.gap{min-width:20px;text-align:center;font-size:var(--fs-sm);color:var(--vt-mute);}
+
+@media (prefers-reduced-motion:reduce){
+  .pageBtn{transition:none;}
 }

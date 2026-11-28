@@ -49,10 +49,10 @@ export function demoClub(now = new Date()): ClubPageDto {
       erip: { link: null, account: '34462-1-3', path: 'Сервис E-POS\nE-POS оплата товаров и услуг' },
     },
     events: [
-      { id: 'd1', title: 'Открытая игра', startsAt: at(now, 1, '20:00'), durationMin: 120, venue: 'Школа №24, большой зал', priceKop: 1500, capacity: 16, taken: 12, waitlist: 2, closed: false },
-      { id: 'd2', title: 'Микст', startsAt: at(now, 3, '10:00'), durationMin: 120, venue: 'СК «Олимпийский»', priceKop: 1500, capacity: 14, taken: 14, waitlist: 3, closed: false },
-      { id: 'd3', title: 'Игра в большом зале', startsAt: at(now, 6, '11:00'), durationMin: 180, venue: 'СК «Олимпийский»', priceKop: 1800, capacity: 18, taken: 9, waitlist: 0, closed: false },
-      { id: 'd4', title: 'Разбор техники приёма', startsAt: at(now, 8, '19:30'), durationMin: 120, venue: 'Школа №24, большой зал', priceKop: 1500, capacity: 12, taken: 7, waitlist: 0, closed: false },
+      { id: 'd1', title: 'Открытая игра', startsAt: at(now, 1, '20:00'), durationMin: 120, venue: 'Школа №24, большой зал', coach: 'Андрей Ковалёв', note: null, priceKop: 1500, capacity: 16, taken: 12, waitlist: 2, closed: false },
+      { id: 'd2', title: 'Микст', startsAt: at(now, 3, '10:00'), durationMin: 120, venue: 'СК «Олимпийский»', coach: null, note: 'Играем миксом: в каждой команде минимум две девушки', priceKop: 1500, capacity: 14, taken: 14, waitlist: 3, closed: false },
+      { id: 'd3', title: 'Игра в большом зале', startsAt: at(now, 6, '11:00'), durationMin: 180, venue: 'СК «Олимпийский»', coach: null, note: null, priceKop: 1800, capacity: 18, taken: 9, waitlist: 0, closed: false },
+      { id: 'd4', title: 'Разбор техники приёма', startsAt: at(now, 8, '19:30'), durationMin: 120, venue: 'Школа №24, большой зал', coach: 'Андрей Ковалёв', note: null, priceKop: 1500, capacity: 12, taken: 7, waitlist: 0, closed: false },
     ],
     plans: [
       { id: 'p1', name: '8 игр · месяц', kind: 'sessions', priceKop: 11000, perSessionKop: 1375, validDays: 30, popular: true },

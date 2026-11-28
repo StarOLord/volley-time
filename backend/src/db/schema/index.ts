@@ -49,11 +49,19 @@ export const users = pgTable(
 export interface NotificationSettings {
   /** Категория → слать ли в бот. Нет ключа — слать. */
   telegram?: Partial<Record<string, boolean>>;
-  /** Напоминания о записи в бот: за 24 ч и за 2 ч до начала. Нет ключа — слать. */
-  reminders?: Partial<Record<ReminderKind, boolean>>;
+  /** Напоминание о записи в бот: on — слать ли (нет — слать), lead — за сколько до начала (нет — за 2 ч, 25.11.2026).
+   *  '2h' — старый ключ «вкл/выкл» до появления выбора времени: false = выключено. (За 24 ч не отправляются — 04.11.2026.) */
+  reminders?: { on?: boolean; lead?: ReminderLead; '2h'?: boolean };
 }
 
-export type ReminderKind = '24h' | '2h';
+/** За сколько до начала напоминать: игрок выбирает в Mini App (по умолчанию — за 2 ч). */
+export type ReminderLead = '2h' | '1h';
+
+/** Настройка напоминания игрока с умолчаниями: включено, за 2 ч. */
+export function reminderOf(s: NotificationSettings | null | undefined): { on: boolean; lead: ReminderLead } {
+  const r = s?.reminders;
+  return { on: r?.on ?? r?.['2h'] !== false, lead: r?.lead === '1h' ? '1h' : '2h' };
+}
 
 export const sessions = pgTable(
   'sessions',
@@ -86,17 +94,45 @@ export interface OrgSettings {
    *  Игрок платит сам и отмечает «оплатил», организатор подтверждает — как перевод. */
   erip: { link: string | null; account: string; path: string };
   notifyOrganizers: { telegram: boolean };
+  /** Уведомления в бот, которые группа включает и выключает (вкладка «Уведомления»). Выключенное остаётся в ленте.
+   *  Остальные типы не настраиваются: одни уходят всегда (освободилось место, заявка, оплата на подтверждение),
+   *  «игрок записался», «игрок отменил запись» и напоминание за 24 ч не отправляются вовсе (решение продукта 04.11.2026). */
+  notify: OrgNotifySettings;
+}
+
+export interface OrgNotifySettings {
+  /** Игрокам: опубликована новая тренировка или серия. */
+  newEvent: boolean;
+  /** Игрокам: напоминание за 2 ч до начала с «Подтверждаю / Не смогу». */
+  reminder2h: boolean;
+  /** Организаторам: игрок вступил в группу (по приглашению или при свободном входе). */
+  memberJoined: boolean;
+  /** Организаторам: итог тренировки после события. */
+  eventSummary: boolean;
+  /** Организаторам: еженедельный отчёт по понедельникам. */
+  weeklyReport: boolean;
+  /** Игрокам: в абонементе осталась одна тренировка, а следующего нет — через 2 ч после списания предпоследней (27.11.2026). */
+  subLastSession: boolean;
+  /** Игрокам: тренировка не оплачена — через сутки после её начала, один раз (27.11.2026). */
+  debtReminder: boolean;
 }
 
 export const DEFAULT_ORG_SETTINGS: OrgSettings = {
   subscriptionsEnabled: true,
   maxSeatsPerPlayer: 2,
   cancelCutoffMin: 240,
-  paymentMethods: { cash: true, transfer: true, erip: false, card: false },
+  // Новая группа не принимает оплату, пока организатор сам не включит способы (решение 04.11.2026)
+  paymentMethods: { cash: false, transfer: false, erip: false, card: false },
   transferDetails: '',
   erip: { link: null, account: '', path: '' },
   notifyOrganizers: { telegram: true },
+  notify: { newEvent: true, reminder2h: true, memberJoined: true, eventSummary: true, weeklyReport: true, subLastSession: true, debtReminder: true },
 };
+
+/** Настройки группы с умолчаниями; вложенный `notify` дополняется по ключам (новые ключи у старых групп). */
+export function orgSettingsOf(s: Partial<OrgSettings> | null | undefined): OrgSettings {
+  return { ...DEFAULT_ORG_SETTINGS, ...s, notify: { ...DEFAULT_ORG_SETTINGS.notify, ...s?.notify } };
+}
 
 export const organizations = pgTable(
   'organizations',
@@ -206,6 +242,23 @@ export const venues = pgTable(
     createdAt: createdAt(),
   },
   t => [index('venues_org_idx').on(t.orgId)],
+);
+
+/** Тренеры группы — справочник, как залы (25.11.2026): имя, по желанию — участник группы (фото из Telegram).
+    Удаление — архивом: прошедшие события остаются со своим тренером. */
+export const coaches = pgTable(
+  'coaches',
+  {
+    id: id(),
+    orgId: uuid()
+      .notNull()
+      .references(() => organizations.id, { onDelete: 'cascade' }),
+    name: text().notNull(),
+    userId: uuid().references(() => users.id, { onDelete: 'set null' }),
+    archivedAt: ts(),
+    createdAt: createdAt(),
+  },
+  t => [index('coaches_org_idx').on(t.orgId)],
 );
 
 /* ---------- Доступ к сервису (credits / бесплатный период) ---------- */
@@ -358,6 +411,9 @@ export interface SeriesTemplate {
   /** Запись открывается за N минут до начала; null — сразу после публикации. */
   openBeforeMin: number | null;
   publish: boolean;
+  /** Тренер и заметка для игроков (25.11.2026); в старых шаблонах полей нет — значит null. */
+  coachId?: string | null;
+  note?: string | null;
 }
 
 export const eventSeries = pgTable(
@@ -390,6 +446,10 @@ export const events = pgTable(
       .references(() => organizations.id, { onDelete: 'cascade' }),
     seriesId: uuid().references(() => eventSeries.id, { onDelete: 'set null' }),
     venueId: uuid().references(() => venues.id),
+    /** Тренер из справочника группы; null — «Без тренера». */
+    coachId: uuid().references(() => coaches.id, { onDelete: 'set null' }),
+    /** Заметка организатора для игроков (до 300 символов): что взять, как пройти, формат. */
+    note: text(),
     title: text().notNull(),
     startsAt: ts().notNull(),
     durationMin: integer().notNull(),
@@ -411,6 +471,8 @@ export const events = pgTable(
     cancelReason: text(),
     reminder24hAt: ts(),
     reminder2hAt: ts(),
+    /** Проход «за 1 ч» — для игроков, выбравших напоминание за час (25.11.2026). */
+    reminder1hAt: ts(),
     createdBy: uuid().references(() => users.id),
     createdAt: createdAt(),
     updatedAt: createdAt(),
@@ -450,6 +512,8 @@ export const bookings = pgTable(
     createdAt: createdAt(),
     cancelledAt: ts(),
     cancelledBy: uuid().references(() => users.id),
+    /** Напоминание о долге (неоплаченная начавшаяся тренировка) — отправлено, один раз (27.11.2026). */
+    debtRemindedAt: ts(),
   },
   t => [
     uniqueIndex('bookings_one_active_uq').on(t.eventId, t.userId).where(sql`${t.status} = 'active'`),
@@ -527,12 +591,16 @@ export const subscriptions = pgTable(
     sessionsLeft: integer(),
     validDays: integer(),
     priceKop: integer().notNull(),
-    /** pending — ждёт подтверждения оплаты; active; expired — срок вышел; cancelled — возврат. */
-    status: text({ enum: ['pending', 'active', 'expired', 'cancelled'] }).notNull().default('pending'),
+    /** pending — ждёт подтверждения оплаты; queued — оплачен, начнёт действовать, когда закончится текущий
+        (решение 26.11.2026); active; expired — срок вышел; cancelled — возврат. */
+    status: text({ enum: ['pending', 'queued', 'active', 'expired', 'cancelled'] }).notNull().default('pending'),
     startsAt: ts(),
     expiresAt: ts(),
     /** Когда отправлено «абонемент скоро закончится». */
     expiringNotifiedAt: ts(),
+    /** Когда напомнить «осталась одна тренировка»: списание предпоследней + 2 ч (27.11.2026). Проход планировщика
+        отправляет и обнуляет; сессию вернули — напоминание отменяется. */
+    sessionsRemindAt: ts(),
     createdBy: uuid().references(() => users.id),
     createdAt: createdAt(),
     updatedAt: createdAt(),
@@ -561,7 +629,9 @@ export const subscriptionMovements = pgTable(
   t => [index('subscription_movements_sub_idx').on(t.subscriptionId, t.createdAt)],
 );
 
-export const PAYMENT_METHODS = ['cash', 'transfer', 'erip', 'card'] as const;
+/** balance — предоплата (26.11.2026): списание с оплаченной, но отменённой игроком записи. Денег не двигает — они уже
+    в кассе с исходного платежа, поэтому прихода в кассе у такого платежа нет. */
+export const PAYMENT_METHODS = ['cash', 'transfer', 'erip', 'card', 'balance'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 
 export const payments = pgTable(
@@ -609,6 +679,21 @@ export const payments = pgTable(
     check('payments_amount_ck', sql`${t.amountKop} > 0`),
   ],
 );
+
+/** Чек, присланный боту (25.11.2026): игрок в приложении банка жмёт «Поделиться» → Telegram → бот. Хранится последний
+    чек игрока; экран «Оплата через ЕРИП» подхватывает его сам, бот предлагает записи, за которые он. Файл — там же,
+    где чеки из Mini App (receipts/<userId>/…). Чек ушёл в платёж — usedAt и платёж: экран оплаты по ним понимает,
+   что бот уже отправил чек за эту запись (26.11.2026: чек из бота засчитывается без «Отправить чек»). */
+export const botReceipts = pgTable('bot_receipts', {
+  userId: uuid()
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  receiptKey: text().notNull(),
+  receiptType: text().notNull(),
+  createdAt: createdAt(),
+  usedAt: ts(),
+  paymentId: uuid().references(() => payments.id, { onDelete: 'set null' }),
+});
 
 export const LEDGER_CATEGORIES = ['training_fee', 'subscription', 'rent', 'balls', 'referee', 'refund', 'other'] as const;
 export type LedgerCategory = (typeof LEDGER_CATEGORIES)[number];
@@ -887,4 +972,34 @@ export const supportMessages = pgTable(
     createdAt: createdAt(),
   },
   t => [index('support_messages_thread_idx').on(t.threadId, t.createdAt)],
+);
+
+/* ---------- «Что нового» ---------- */
+
+/** Пункт списка изменений: new — новое, improved — улучшили, fixed — исправили. */
+export interface ReleaseNote {
+  kind: 'new' | 'improved' | 'fixed';
+  /** Заголовок пункта — одной фразой, человеческим языком. */
+  title: string;
+  /** Пояснение под заголовком (необязательно). */
+  text?: string;
+  /** Подпункты (необязательно). */
+  points?: string[];
+}
+
+/** Выкатка в прод со списком изменений для организаторов («Что нового» в кабинете).
+    Пишет CI после деплоя (scripts/changelog → node dist/changelog.cli.js publish); sha — выкаченный коммит. */
+export const releases = pgTable(
+  'releases',
+  {
+    id: id(),
+    sha: text().notNull(),
+    /** Номер версии для людей: «0.2.0» (тег v0.2.0). Нет — выкатка без номера. */
+    version: text(),
+    /** Прошлая выкатка: изменения — коммиты prevSha..sha. */
+    prevSha: text(),
+    notes: jsonb().$type<ReleaseNote[]>().notNull(),
+    publishedAt: ts().notNull().defaultNow(),
+  },
+  t => [uniqueIndex('releases_sha_uq').on(t.sha), index('releases_published_idx').on(t.publishedAt)],
 );

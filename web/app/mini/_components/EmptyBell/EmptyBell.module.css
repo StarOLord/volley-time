@@ -1,0 +1,73 @@
+/* Пустые «Уведомления» — «Тихо на площадке»: белая панель, корт с колокольчиком, заголовок и пояснение.
+   Поля как у EmptyCourt: сцена — 12 от края панели, текст — 20. */
+.panel{display:flex;flex-direction:column;padding:12px;}
+.body{position:relative;display:grid;padding:0 8px 8px;overflow:hidden;transition:height .6s cubic-bezier(.33,1,.68,1);}
+
+/* Сцена: нажатие будит колокольчик */
+.scene{position:relative;width:100%;border-radius:var(--r-field);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.scene:focus-visible{outline:2px solid var(--vt-focus);outline-offset:2px;}
+.sceneSvg{display:block;width:100%;height:auto;}
+.floor{fill:var(--vt-blue-soft-tile);}
+.lines{fill:none;stroke:var(--vt-paper);stroke-width:3;stroke-linejoin:round;}
+
+/* Колокольчик — по центру корта, качается от верхней точки */
+.bell{position:absolute;left:50%;top:22%;width:28%;transform-origin:50% 8%;}
+.bellSvg{display:block;width:100%;height:auto;overflow:visible;}
+.bellBody{fill:var(--vt-amber);stroke:var(--vt-amber-ink);stroke-width:2.5;stroke-linejoin:round;}
+.clapper{fill:var(--vt-amber-ink);}
+.eye{fill:var(--vt-ink);}
+.eyeClosed{fill:none;stroke:var(--vt-ink);stroke-width:2.5;stroke-linecap:round;}
+
+/* Дремлет: лёгкий наклон и дыхание */
+.doze{animation:doze 3s ease-in-out infinite;}
+@keyframes doze{0%,100%{transform:translateX(-50%) rotate(-14deg);}50%{transform:translateX(-50%) rotate(-10deg) translateY(2px);}}
+/* Звенит: подпрыгивает и качается, затухая; в покое — ровно */
+.ring{animation:ring .9s ease-in-out;transform:translateX(-50%);}
+@keyframes ring{
+  0%{transform:translateX(-50%) rotate(-14deg);}
+  15%{transform:translateX(-50%) rotate(18deg) translateY(-6px);}
+  30%{transform:translateX(-50%) rotate(-16deg) translateY(-6px);}
+  45%{transform:translateX(-50%) rotate(12deg) translateY(-4px);}
+  60%{transform:translateX(-50%) rotate(-8deg);}
+  80%{transform:translateX(-50%) rotate(4deg);}
+  100%{transform:translateX(-50%) rotate(0);}
+}
+
+/* «z z z» над спящим */
+.zzz{position:absolute;left:60%;top:10%;display:flex;gap:2px;pointer-events:none;}
+.zzz span{font-size:var(--fs-lg);font-weight:700;color:var(--vt-flame);opacity:0;animation:z 2.4s ease-out infinite;}
+.zzz span:nth-child(2){font-size:var(--fs-md);animation-delay:.6s;}
+.zzz span:nth-child(3){font-size:var(--fs-sm);animation-delay:1.2s;}
+@keyframes z{0%{opacity:0;transform:translateY(8px);}30%{opacity:1;}100%{opacity:0;transform:translate(10px,-20px);}}
+
+/* Звон — две расходящиеся дуги-волны вокруг колокольчика */
+.waves{position:absolute;left:50%;top:40%;width:44%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none;}
+.waves span{position:absolute;inset:0;border:2px solid var(--vt-amber);border-radius:var(--r-pill);opacity:0;animation:wave .9s ease-out forwards;}
+.waves span:nth-child(2){animation-delay:.16s;}
+@keyframes wave{0%{opacity:.8;transform:scale(.6);}100%{opacity:0;transform:scale(1.25);}}
+
+.title{margin:16px 0 0;font-size:var(--fs-lg);font-weight:700;line-height:1.25;color:var(--vt-ink);}
+.text{margin:4px 0 0;font-size:var(--fs-base);line-height:1.5;color:var(--vt-mute-2);}
+
+/* Смена текста после первого звона — перекрёстный переход: оба слоя в одной ячейке сетки.
+   Старый уходит вверх и растворяется (0.45 с), новый поднимается следом (0.7 с, с задержкой),
+   пояснение — чуть позже заголовка. Мягкая кривая без рывка в конце. */
+.layer{grid-area:1/1;}
+/* Проснулся — старый текст уходит из потока: высота блока — по новому тексту */
+.isAwake .asleep{position:absolute;top:0;left:8px;right:8px;pointer-events:none;}
+.layer .title,.layer .text{transition:opacity .45s ease, transform .45s ease, filter .45s ease;}
+.awake .title,.awake .text{opacity:0;transform:translateY(6px);filter:blur(2px);}
+.isAwake .asleep .title,.isAwake .asleep .text{opacity:0;transform:translateY(-4px);filter:blur(2px);}
+.isAwake .asleep .text{transition-delay:.05s;}
+.isAwake .awake .title,.isAwake .awake .text{
+  opacity:1;transform:none;filter:none;
+  transition:opacity .7s cubic-bezier(.33,1,.68,1), transform .7s cubic-bezier(.33,1,.68,1), filter .7s cubic-bezier(.33,1,.68,1);
+}
+.isAwake .awake .title{transition-delay:.25s;}
+.isAwake .awake .text{transition-delay:.38s;}
+
+@media (prefers-reduced-motion:reduce){
+  .doze,.ring,.zzz span,.waves span{animation:none;}
+  .layer .title,.layer .text{transition:none !important;}
+  .waves{display:none;}
+}

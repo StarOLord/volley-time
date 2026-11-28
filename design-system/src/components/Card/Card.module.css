@@ -1,19 +1,21 @@
-.card{border:0;}
+.card{border:0;--r-nest:var(--r-chip);border-radius:var(--card-r);}
+/* inset: поле 8, вложенные строки (Toggle, RadioCard) — радиус концентричен подложке */
+.inset{padding:8px;--r-nest:calc(var(--card-r) - 8px);}
 /* Карточка-кнопка и карточка-ссылка (as="button" / as="a"): плитка целиком нажимается */
 button.card,a.card{font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:transform .12s,box-shadow .15s;}
 button.card:active,a.card:active{transform:translateY(1px);}
-button.card:focus-visible,a.card:focus-visible{border-radius:var(--r-card);}
+button.card:focus-visible,a.card:focus-visible{border-radius:var(--card-r);}
 
-.r_btn{border-radius:var(--r-btn);}
-.r_tile{border-radius:var(--r-tile);}
-.r_card{border-radius:var(--r-card);}
-.r_block{border-radius:var(--r-block);}
-.r_stage{border-radius:var(--r-stage);}
-.r_banner{border-radius:var(--r-banner);}
-.r_band{border-radius:var(--r-band);}
+.r_btn{--card-r:var(--r-btn);}
+.r_tile{--card-r:var(--r-tile);}
+.r_card{--card-r:var(--r-card);}
+.r_block{--card-r:var(--r-block);}
+.r_stage{--card-r:var(--r-stage);}
+.r_banner{--card-r:var(--r-banner);}
+.r_band{--card-r:var(--r-band);}
 
 /* Серые и тональные поверхности → контролы белые (инверсия тона) */
-.tone,.warm,.cool{
+.tone,.warm,.cool,.amber{
   color:var(--vt-ink);
   --vt-ctl:var(--vt-ctl-tone);
   --vt-ctl-hover:var(--vt-ctl-tone-hover);
@@ -25,6 +27,10 @@ button.card:focus-visible,a.card:focus-visible{border-radius:var(--r-card);}
 .tone{background:var(--vt-bone);}
 .warm{background:var(--vt-orange-soft);}
 .cool{background:var(--vt-blue-soft-tile);}
+.amber{background:var(--vt-amber-tile);}
+/* hover: нажимаемая серая плитка на белом — под курсором затемняется */
+.hover{transition:background .15s ease, transform .12s;}
+@media (hover:hover){.tone.hover:hover{background:var(--vt-bone-2);}}
 
 /* Белая приподнятая карточка → контролы снова как на холсте */
 .raised{

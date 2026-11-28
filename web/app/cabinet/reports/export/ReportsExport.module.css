@@ -16,7 +16,7 @@
 
 .colsHead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}
 .colChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
-.meta{font-size:var(--fs-xs);color:var(--vt-mute-2);}
+.meta{font-size:var(--fs-sm);color:var(--vt-mute-2);}
 
 .result{display:flex;flex-direction:column;gap:14px;min-width:0;}
 .stats{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:14px;}
@@ -28,7 +28,7 @@
 .emptyText{text-align:center;font-size:var(--fs-sm);color:var(--vt-mute-2);}
 
 /* Ячейки предпросмотра: одна строка с многоточием; числа — цифровым шрифтом, минус — красным. */
-.cell{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-sm);}
+.cell{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .cellNum{font-family:var(--f-num);font-feature-settings:"tnum";}
 .cellStrong{font-weight:700;}
 .cellNeg{color:var(--vt-rose);}
@@ -45,4 +45,4 @@
 
 /* Список выгрузок: имя файла и параметры под ним */
 .file{display:flex;flex-direction:column;gap:2px;min-width:0;}
-.fileName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-sm);font-weight:600;}
+.fileName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;}

@@ -48,6 +48,8 @@ describe('вступление', () => {
     const p = await login(app, 'Полина', 'polina');
     expect((await p.post(`/clubs/${org.slug}/join`)).body).toMatchObject({ status: 'requested' });
     expect((await tabs(owner, org.id, 'request')).items.map((m: { tg: string }) => m.tg)).toEqual(['polina']);
+    // any — весь видимый состав: и участник, и заявка
+    expect((await tabs(owner, org.id, 'any')).items.map((m: { status: string }) => m.status).sort()).toEqual(['active', 'request']);
     expect((await p.get(`/orgs/${org.id}`)).status).toBe(404);
 
     // outbox → уведомления

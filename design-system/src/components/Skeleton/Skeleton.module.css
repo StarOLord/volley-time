@@ -1,0 +1,27 @@
+/* Болванка загрузки (components/skeleton.md).
+   Заливка — от цвета текста поверхности (currentColor), поэтому одна и та же болванка видна
+   на сером холсте, белой панели и синем герое. Блик — бегущая светлая полоса. */
+.sk{
+  position:relative;display:block;flex-shrink:0;overflow:hidden;
+  max-width:100%;
+  background:var(--vt-skeleton);
+}
+.sk::after{
+  content:'';position:absolute;inset:0;transform:translateX(-100%);
+  background:linear-gradient(90deg, transparent, var(--vt-skeleton-sheen), transparent);
+  animation:sheen 1.4s ease-in-out infinite;
+}
+@keyframes sheen{to{transform:translateX(100%);}}
+
+.line{border-radius:var(--r-xs);}
+.block{border-radius:var(--r-sm);}
+.circle{border-radius:var(--r-pill);}
+
+/* Область загрузки проявляется не сразу: быстрый ответ не мигает болванками */
+.group{animation:appear .2s ease-out .15s both;}
+@keyframes appear{from{opacity:0;}}
+
+/* Reduced motion: блик выключаем — статичные болванки сами говорят «грузится» */
+@media (prefers-reduced-motion: reduce){
+  .sk::after{animation:none !important;display:none;}
+}

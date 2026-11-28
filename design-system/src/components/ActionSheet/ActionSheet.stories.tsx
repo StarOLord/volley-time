@@ -2,6 +2,9 @@ import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { ActionSheet, type ActionSheetEntry } from './ActionSheet';
 import { Button } from '../Button/Button';
+import { Avatar } from '../Avatar/Avatar';
+import { Card } from '../Card/Card';
+import { ToneIcon } from '../ToneIcon/ToneIcon';
 
 const EVENT_ACTIONS: ActionSheetEntry[] = [
   { icon: 'globe', label: 'Открыть событие' },
@@ -61,6 +64,61 @@ export const Checked: Story = {
       { label: 'По заполненности' },
       { label: 'По названию' },
     ],
+  },
+  render: args => <Demo {...args} />,
+};
+
+/** Выбор группы в Mini App: логотип слева (lead), вторая строка (description), текущая — светло-синей плашкой;
+ *  под списком — серая строка-переход (variant="link"), закрывающая кнопка — «Закрыть». */
+export const GroupPick: Story = {
+  args: {
+    title: 'Мои группы',
+    sub: undefined,
+    cancelLabel: 'Закрыть',
+    items: [
+      { lead: <Avatar size="lg" tone="grass">ТГ</Avatar>, label: 'Тестовая Группа 1', description: 'Владелец · 25 игр впереди', checked: true },
+      { lead: <Avatar size="lg" tone="orange">СГ</Avatar>, label: 'СпайкКлуб Гомель', description: 'Игрок · 12 игр впереди' },
+      { lead: <Avatar size="lg" tone="flame">ВМ</Avatar>, label: 'Волна · Минск', description: 'Игрок · 4 игры впереди' },
+      { variant: 'link', icon: 'sliders', label: 'Управление группой' },
+    ],
+  },
+  render: args => <Demo {...args} />,
+};
+
+/** «Мои группы» организатора: две плитки подряд встают в ряд — каждая столбиком (иконка сверху, текст под ней). */
+export const GroupPickTiles: Story = {
+  args: {
+    title: 'Мои группы',
+    sub: undefined,
+    cancelLabel: 'Закрыть',
+    items: [
+      { lead: <Avatar size="lg" tone="grass">VM</Avatar>, label: 'VolleyTime Минск', description: 'Владелец · 16 игроков', checked: true },
+      { lead: <Avatar size="lg" tone="flame">СП</Avatar>, label: 'СпайкКлуб', description: 'Владелец · 2 игрока' },
+      { variant: 'tile', icon: 'plus', label: 'Создать группу', description: 'Ещё один клуб или площадка' },
+      { variant: 'tile', icon: 'user', label: 'Режим игрока', description: 'Записи, оплата, абонементы' },
+    ],
+  },
+  render: args => <Demo {...args} />,
+};
+
+/** Свой блок (content) над строками — «Меню группы» организатора: шапка группы и плитки 3 в ряд
+ *  из Card и ToneIcon; под ними — строка-переход (variant="link"). Блок получает close и сам закрывает шторку. */
+export const WithContent: Story = {
+  args: {
+    title: undefined,
+    sub: undefined,
+    'aria-label': 'Меню группы',
+    cancelLabel: 'Закрыть',
+    items: [{ variant: 'link', icon: 'user', label: 'Перейти в режим игрока' }],
+    content: close => (
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
+        {(['calendar', 'ticket', 'chart', 'card', 'settings', 'users'] as const).map(icon => (
+          <Card key={icon} as="button" type="button" radius="tile" onClick={close} style={{ aspectRatio: '1', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <ToneIcon icon={icon} size="sm" />
+          </Card>
+        ))}
+      </div>
+    ),
   },
   render: args => <Demo {...args} />,
 };

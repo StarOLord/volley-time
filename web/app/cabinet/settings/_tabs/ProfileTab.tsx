@@ -11,6 +11,7 @@ import { SettingsCard } from '../_components/SettingsCard/SettingsCard';
 import { timezoneLabel } from '../../organizations/organizations.data';
 import { useCurrentOrgId } from '../../org.store';
 import styles from './Tabs.module.css';
+import { TextSkeleton } from '../../../_components/LoadingBlocks/LoadingBlocks';
 
 interface ProfileForm {
   name: string;
@@ -110,6 +111,14 @@ export function ProfileTab() {
     return (
       <SettingsCard title="Профиль организации">
         <EmptyState size="sm" icon="close" tone="rose" title="Не удалось загрузить профиль" description={errorText(query.error)} />
+      </SettingsCard>
+    );
+  }
+
+  if (!query.data) {
+    return (
+      <SettingsCard title="Профиль организации">
+        <TextSkeleton title={false} lines={5} label="Загружаем профиль" />
       </SettingsCard>
     );
   }

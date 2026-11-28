@@ -30,6 +30,17 @@ export const Settings: Story = {
   ),
 };
 
+/** Значение настройки справа, как в iOS / Telegram: название слева, текущее значение — серым у шеврона. */
+export const SettingsValue: Story = {
+  render: () => (
+    <List>
+      <ListRow lead={<Icon name="bell" size={16} />} title="Напоминания" value="За 2 часа" chevron onClick={() => {}} />
+      <ListRow lead={<Icon name="globe" size={16} />} title="Язык" value="Русский" chevron onClick={() => {}} />
+      <ListRow lead={<Icon name="bell" size={16} />} title="Напоминания" value="Выключены" chevron onClick={() => {}} />
+    </List>
+  ),
+};
+
 /** Состав события: аватар, чип рядом с именем, статус справа; плотность sm. */
 export const Roster: Story = {
   render: () => (

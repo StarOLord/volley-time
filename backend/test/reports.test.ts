@@ -4,7 +4,7 @@ import ExcelJS from 'exceljs';
 import { eq } from 'drizzle-orm';
 import iconv from 'iconv-lite';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { events } from '../src/db/schema';
+import { events, notificationDeliveries, notifications } from '../src/db/schema';
 import { EventsService } from '../src/modules/events/events.service';
 import { OutboxProcessor } from '../src/modules/outbox/outbox.processor';
 import { ExportsService } from '../src/modules/reports/exports.service';
@@ -134,6 +134,37 @@ describe('регулярные отчёты', () => {
     const osnova = summary.find(n => n.title.startsWith('Итог «Основа»'))!;
     expect(osnova.title).toBe('Итог «Основа»: 3/4 мест, не оплачено 1');
     expect(osnova.action).toMatchObject({ kind: 'event.open', eventId: e1.id });
+  });
+
+  it('«вступил в группу» выключен группой — в ленте есть, в бот не ставится', async () => {
+    const owner = await login(app, 'Иван');
+    const org = (await owner.post('/orgs', { name: `Вступления ${Math.random().toString(36).slice(2, 7)}`, city: 'Минск' })).body;
+    await owner.patch(`/orgs/${org.id}/settings`, { notify: { memberJoined: false } });
+    const p = await login(app, 'Пётр');
+    await p.post(`/clubs/${org.slug}/join`);
+    await tick();
+    expect((await feed(owner)).filter(n => n.template === 'member.joined')).toHaveLength(1);
+    const queued = await dbOf(app)
+      .select({ id: notificationDeliveries.id })
+      .from(notificationDeliveries)
+      .innerJoin(notifications, eq(notifications.id, notificationDeliveries.notificationId))
+      .where(eq(notifications.template, 'member.joined'));
+    expect(queued).toHaveLength(0);
+  });
+
+  it('итог тренировки выключен группой — в ленте есть, в бот не ставится', async () => {
+    const { owner, org } = await setup();
+    expect((await owner.get(`/orgs/${org.id}/settings`)).body.notify).toEqual({ newEvent: true, reminder2h: true, memberJoined: true, eventSummary: true, weeklyReport: true, subLastSession: true, debtReminder: true });
+    await owner.patch(`/orgs/${org.id}/settings`, { notify: { eventSummary: false } });
+    await worker.get(EventsService).finishPast(new Date(Date.now() + 6 * 3600_000));
+    await tick();
+    expect((await feed(owner)).filter(n => n.template === 'event.summary')).toHaveLength(2);
+    const queued = await dbOf(app)
+      .select({ id: notificationDeliveries.id })
+      .from(notificationDeliveries)
+      .innerJoin(notifications, eq(notifications.id, notificationDeliveries.notificationId))
+      .where(eq(notifications.template, 'event.summary'));
+    expect(queued).toHaveLength(0);
   });
 
   it('еженедельный: в понедельник после 9:00 — за прошлую неделю, один раз', async () => {

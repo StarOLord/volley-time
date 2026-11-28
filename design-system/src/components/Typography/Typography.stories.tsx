@@ -53,6 +53,7 @@ export const Numerals: Story = {
       <Numeral size="4xl">96%</Numeral>
       <Numeral size="2xl">15,00 Br</Numeral>
       <Numeral size="md">+82 Br</Numeral>
+      <Numeral size="2xl" weight={600}>240</Numeral>
     </div>
   ),
 };

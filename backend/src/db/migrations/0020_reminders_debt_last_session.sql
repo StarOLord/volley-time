@@ -1,0 +1,3 @@
+ALTER TABLE "organizations" ALTER COLUMN "settings" SET DEFAULT '{"subscriptionsEnabled":true,"maxSeatsPerPlayer":2,"cancelCutoffMin":240,"paymentMethods":{"cash":false,"transfer":false,"erip":false,"card":false},"transferDetails":"","erip":{"link":null,"account":"","path":""},"notifyOrganizers":{"telegram":true},"notify":{"newEvent":true,"reminder2h":true,"memberJoined":true,"eventSummary":true,"weeklyReport":true,"subLastSession":true,"debtReminder":true}}'::jsonb;--> statement-breakpoint
+ALTER TABLE "bookings" ADD COLUMN "debt_reminded_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "subscriptions" ADD COLUMN "sessions_remind_at" timestamp with time zone;

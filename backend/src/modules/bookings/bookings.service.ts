@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, desc, eq, gte, inArray, lt, lte, max, sql } from 'drizzle-orm';
 import { DB, type Db, type Tx } from '../../db/db';
-import { bookings, events, HELD_BOOKING_STATUSES, organizations, venues, waitlistEntries } from '../../db/schema';
+import { bookings, coaches, events, HELD_BOOKING_STATUSES, organizations, venues, waitlistEntries } from '../../db/schema';
 import { audit } from '../../shared/audit';
 import { Errors } from '../../shared/errors';
 import { emit } from '../../shared/outbox';
@@ -328,11 +328,12 @@ export class BookingsService {
   async mine(userId: string, scope: 'upcoming' | 'past', now = new Date()) {
     const upcoming = scope === 'upcoming';
     const rows = await this.db
-      .select({ b: bookings, e: events, org: { id: organizations.id, slug: organizations.slug, name: organizations.name, timezone: organizations.timezone }, venue: { name: venues.name, address: venues.address } })
+      .select({ b: bookings, e: events, org: { id: organizations.id, slug: organizations.slug, name: organizations.name, timezone: organizations.timezone }, venue: { name: venues.name, address: venues.address }, coach: coaches.name })
       .from(bookings)
       .innerJoin(events, eq(events.id, bookings.eventId))
       .innerJoin(organizations, eq(organizations.id, events.orgId))
       .leftJoin(venues, eq(venues.id, events.venueId))
+      .leftJoin(coaches, eq(coaches.id, events.coachId))
       .where(
         and(
           eq(bookings.userId, userId),
@@ -355,7 +356,7 @@ export class BookingsService {
     return {
       bookings: rows.map(r => ({
         ...bookingView(r.b),
-        event: { ...eventBrief(r.e), venue: r.venue?.name ? r.venue : null, cancelUntil: cancelUntil(r.e).toISOString() },
+        event: { ...eventBrief(r.e), venue: r.venue?.name ? r.venue : null, coach: r.coach ?? null, note: r.e.note, cancelUntil: cancelUntil(r.e).toISOString() },
         org: r.org,
       })),
       waitlist: await Promise.all(waitlist.map(async r => ({ ...entryView(r.w, await this.ahead(this.db, r.w)), event: eventBrief(r.e), org: r.org }))),

@@ -5,11 +5,24 @@
    Вынесена порталом в body и стоит fixed по координатам триггера (useAnchoredPosition):
    контейнеры с overflow (таблица) её не обрезают; z-index — над шторкой меню и диалогом. */
 .menu{
+  /* Пастельные монограммы аватаров (tokens.css → «Аватары»); меню — порталом в body, вне оболочки,
+     поэтому пастель задана и здесь (на лендинге меню нет): яркая заливка в продукте «била по глазам» */
+  --vt-avi-flame:color-mix(in oklab, var(--vt-flame) 24%, var(--vt-paper));
+  --vt-avi-flame-ink:var(--vt-flame-deep);
+  --vt-avi-amber:color-mix(in oklab, var(--vt-amber) 36%, var(--vt-paper));
+  --vt-avi-amber-ink:var(--vt-amber-ink);
+  --vt-avi-grass:color-mix(in oklab, var(--vt-grass) 26%, var(--vt-paper));
+  --vt-avi-grass-ink:var(--vt-grass-ink);
+  --vt-avi-orange:color-mix(in oklab, var(--vt-orange) 28%, var(--vt-paper));
+  --vt-avi-orange-ink:var(--vt-orange-ink);
+  --vt-avi-ink:color-mix(in oklab, var(--vt-ink) 12%, var(--vt-paper));
+  --vt-avi-ink-ink:var(--vt-ink-3);
   position:fixed;z-index:100;
   width:210px;
   padding:6px;
   background:var(--vt-paper);color:var(--vt-ink);
-  border:1px solid var(--vt-stroke);border-radius:var(--r-chip);
+  /* Радиус концентричен пункту: --r-field (12) + padding 6 = --r-tile (18) (26.11.2026: было --r-chip 10 — «острые» углы) */
+  border:1px solid var(--vt-stroke);border-radius:var(--r-tile);
   box-shadow:var(--vt-pop-shadow);
   text-align:left;
   animation:popIn .12s ease-out;
@@ -18,7 +31,7 @@
 
 .item{
   display:flex;align-items:center;gap:10px;width:100%;
-  padding:8px 10px;border:0;border-radius:var(--r-sm);
+  padding:8px 10px;border:0;border-radius:var(--r-field);
   background:transparent;color:var(--vt-ink);
   font:inherit;font-size:var(--fs-sm);font-weight:500;line-height:1.4;text-align:left;
   cursor:pointer;

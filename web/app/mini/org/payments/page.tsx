@@ -13,6 +13,7 @@ import { MiniPage } from '../../_components/MiniPage/MiniPage';
 import { Section } from '../../_components/Section/Section';
 import { MINI_ROUTES } from '../../routes';
 import styles from './Payments.module.css';
+import { CardsSkeleton } from '../../../_components/LoadingBlocks/LoadingBlocks';
 
 /** Оплаты на подтверждение (GET /orgs/:id/payments?status=pending): получил деньги — подтвердить
  *  (POST /payments/:id/confirm → касса), не получил — отклонить. Ниже — «Вернуть» (оплаченные места
@@ -74,7 +75,9 @@ export default function OrgPaymentsPage() {
         <Card variant="paper" className={styles.empty}>
           <EmptyState icon="wallet" tone="rose" title="Не удалось загрузить платежи" description={errorText(pendingQ.error)} actions={<Button size="sm" onClick={() => void pendingQ.refetch()}>Повторить</Button>} />
         </Card>
-      ) : !pendingQ.data ? null : items.length === 0 ? (
+      ) : !pendingQ.data ? (
+        <CardsSkeleton count={2} label="Загружаем платежи" />
+      ) : items.length === 0 ? (
         <Card variant="paper" className={styles.empty}>
           <EmptyState icon="check" tone="grass" title="Всё подтверждено" description="Новые оплаты наличными и переводом появятся здесь." />
         </Card>

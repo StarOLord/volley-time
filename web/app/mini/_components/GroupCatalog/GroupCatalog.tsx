@@ -11,6 +11,7 @@ import { plural } from '../../mini.data';
 import { setGroup } from '../../mini.store';
 import { Section } from '../Section/Section';
 import styles from './GroupCatalog.module.css';
+import { ListSkeleton } from '../../../_components/LoadingBlocks/LoadingBlocks';
 
 const CITY_KEY = 'vt-mini-city';
 
@@ -104,7 +105,9 @@ export function GroupCatalog() {
             actions={<Button size="sm" onClick={() => void clubs.refetch()}>Повторить</Button>}
           />
         </Card>
-      ) : !clubs.data ? null : !clubs.data.length ? (
+      ) : !clubs.data ? (
+        <ListSkeleton rows={4} label="Загружаем группы" />
+      ) : !clubs.data.length ? (
         <Card variant="paper" className={styles.empty}>
           <EmptyState size="sm" icon="users" title={`В городе ${city} групп пока нет`} description="Выберите другой город или попросите у организатора ссылку-приглашение." />
         </Card>

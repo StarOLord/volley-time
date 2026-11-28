@@ -2,6 +2,7 @@
 
 import { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { brKop } from '../../../_lib/api/format';
 import { Avatar, Button, Card, Chip, EmptyState, Field, IconButton, List, ListRow, Segmented, Stat, useActionSheet, useConfirm, useToast, type ActionSheetEntry } from '@volley/design-system';
 import { errorText } from '../../../_lib/api/client';
 import { ROLE_LABEL, type Member } from '../../../cabinet/members/members.data';
@@ -9,6 +10,7 @@ import { useInviteLink, useMemberAction, useMembers, type MemberAction } from '.
 import { useCabinetOrgs, useCurrentOrgId } from '../../../cabinet/org.store';
 import { MiniPage } from '../../_components/MiniPage/MiniPage';
 import styles from './Members.module.css';
+import { ListSkeleton } from '../../../_components/LoadingBlocks/LoadingBlocks';
 
 type Seg = 'active' | 'request' | 'all';
 const isSeg = (v: unknown): v is Seg => v === 'active' || v === 'request' || v === 'all';
@@ -110,7 +112,9 @@ function OrgMembers() {
             }
           />
         </Card>
-      ) : !list.data ? null : nobody ? (
+      ) : !list.data ? (
+        <ListSkeleton rows={6} label="Загружаем игроков" />
+      ) : nobody ? (
         <Card variant="paper" className={styles.empty}>
           <EmptyState
             icon="users"
@@ -185,6 +189,8 @@ function OrgMembers() {
                       title={m.name}
                       titleAside={m.status === 'request' ? <Chip tone="amber">Заявка</Chip> : m.status === 'blocked' ? <Chip tone="rose">В блоке</Chip> : undefined}
                       sub={sub(m)}
+                      // Оплачено вперёд — оплаченная и отменённая игроком запись (26.11.2026)
+                      meta={m.creditKop ? <Chip tone="grass">Оплачено вперёд · {brKop(m.creditKop)}</Chip> : undefined}
                       onClick={() => memberMenu(m)}
                     />
                   ))}

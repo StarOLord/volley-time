@@ -28,6 +28,7 @@
 }
 .sm .title{font-size:var(--fs-sm);}
 .sub{font-size:var(--fs-xs);line-height:1.35;color:var(--vt-mute-2);}
+.value{flex-shrink:0;max-width:50%;font-size:var(--fs-base);font-weight:400;color:var(--vt-mute-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .meta{display:flex;align-items:center;gap:8px;flex-shrink:0;font-weight:600;}
 .chevron{color:var(--vt-icon-idle);}
 

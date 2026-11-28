@@ -207,7 +207,7 @@ deploy/scripts/compose.sh prod config -q && deploy/scripts/compose.sh staging co
 Settings → Secrets and variables → Actions:
 
 - **Secrets:** `DEPLOY_HOST` (IP или хост сервера), `DEPLOY_USER` (`deploy`), `DEPLOY_SSH_KEY`
-  (приватный ключ `volley-deploy` целиком).
+  (приватный ключ `volley-deploy` целиком); `ANTHROPIC_API_KEY` — для «Что нового» (необязателен, см. ниже).
 - **Variables:** `TG_BOT_ID_PROD`, `TG_BOT_USERNAME_PROD`, `TG_BOT_ID_STAGING`, `TG_BOT_USERNAME_STAGING`;
   `DEPLOY_PATH` — если не `/opt/volley`.
 - Settings → Environments: создать `staging` и `prod`; на `prod` можно включить Required reviewers —
@@ -215,6 +215,20 @@ Settings → Secrets and variables → Actions:
 - Образы публикуются `GITHUB_TOKEN`, он же логинит сервер в GHCR на время деплоя. Для `pull` руками
   нужен свой PAT (classic, `read:packages`): `echo <PAT> | docker login ghcr.io -u <login> --password-stdin`,
   либо сделать пакеты публичными (Packages → пакет → Package settings → Change visibility).
+
+**«Что нового»** (кнопка в шапке кабинета). После деплоя в prod шаг «Что нового» в `deploy.yml` берёт у сервера
+sha прошлой выкатки (`compose.sh prod exec -T api node dist/changelog.cli.js last-sha`), собирает коммиты от неё
+до выкатываемого, и `scripts/changelog/generate.mjs` просит Claude (`claude-opus-5-5`) пересказать их для
+организатора: новое / улучшили / исправили, без технических деталей. Результат уходит в БД
+(`… changelog.cli.js publish` с JSON на stdin) и сразу виден в кабинете. Без секрета `ANTHROPIC_API_KEY`, при
+откате, повторном деплое того же коммита или только внутренних правках шаг ничего не публикует; его сбой
+деплой не ломает. Коммит, который не должен попасть в список, — с `[skip changelog]` в сообщении.
+Проверить руками (локально, нужен ключ): `node scripts/changelog/generate.mjs --from <sha> --to HEAD --out /tmp/n.json`.
+**Пока шаг выключен** (26.11.2026): работает только при переменной Actions `CHANGELOG_AUTO=true` (и секрете
+`ANTHROPIC_API_KEY`). Без неё список выкатки публикуется руками — JSON `{ sha, version, prevSha, notes }`
+(`notes` — `[{ kind: new|improved|fixed, title, text?, points? }]`) на stdin:
+`ssh deploy@<сервер> '/opt/volley/deploy/scripts/compose.sh prod exec -T api node dist/changelog.cli.js publish' < notes.json`.
+`version` — номер для людей («0.2.0»), в панели — рядом с датой; деплой тегом `v0.2.0` подставляет его сам.
 
 Первая сборка образов: Actions → Deploy → Run workflow (`environment: staging`) — соберёт образы и
 попробует задеплоить staging; до того как стек на сервере запущен, деплой упадёт на `up` — это нормально,

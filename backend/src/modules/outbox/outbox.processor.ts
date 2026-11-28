@@ -2,11 +2,12 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { and, asc, desc, eq, gte, inArray, isNull, lt, sql } from 'drizzle-orm';
 import { CONFIG, type AppConfig } from '../../config/config';
 import { DB, type Db, type Tx } from '../../db/db';
-import { bookings, creditPurchases, supportMessages, DEFAULT_ORG_SETTINGS, HELD_BOOKING_STATUSES, events, exportJobs, ledgerEntries, memberships, organizations, outbox, payments, subscriptions, users, venues } from '../../db/schema';
+import { bookings, creditPurchases, eventSeries, supportMessages, orgSettingsOf, reminderOf, HELD_BOOKING_STATUSES, events, exportJobs, ledgerEntries, memberships, organizations, outbox, payments, subscriptions, users, venues, type NotificationSettings } from '../../db/schema';
 import { formatMoney } from '../../shared/money';
 import { formatLocal } from '../../shared/time';
 import type { DomainEvents, DomainEventType } from '../../shared/outbox';
 import { NotificationsService, type NewNotification } from '../notifications/notifications.service';
+import { paidForBooking } from '../money/money.ops';
 
 /** Причины жалоб на группу — для уведомления админам. */
 const REPORT_REASON_LABEL: Record<string, string> = { fake: 'фейк', scam: 'мошенничество', offensive: 'оскорбительное', other: 'другое' };
@@ -63,7 +64,7 @@ export class OutboxProcessor {
       return [{ userId: p.userId, orgId: p.orgId, audience: 'player', category: 'members', template: 'member.declined', params: { org: org.name }, telegram: true }];
     },
     MemberJoined: async (tx, p) => {
-      const { org, user, organizerIds, telegram } = await this.context(tx, p.orgId, p.userId);
+      const { org, user, organizerIds, telegram, notify } = await this.context(tx, p.orgId, p.userId);
       return organizerIds
         .filter(id => id !== p.userId)
         .map(id => ({
@@ -73,35 +74,20 @@ export class OutboxProcessor {
           category: 'members' as const,
           template: 'member.joined',
           params: { org: org.name, player: fullName(user), via: p.via },
-          telegram,
+          telegram: telegram && notify.memberJoined,
         }));
     },
-    BookingCreated: async (tx, p) => {
-      const c = await this.eventContext(tx, p.eventId);
-      const [player] = await tx.select().from(users).where(eq(users.id, p.userId));
-      return c.organizerIds
-        .filter(id => id !== p.userId)
-        .map(id => ({
-          userId: id,
-          orgId: c.org.id,
-          audience: 'organizer' as const,
-          category: 'bookings' as const,
-          template: 'booking.created',
-          params: { player: fullName(player), event: c.ev.title, when: c.when, seats: p.seats, source: p.source },
-          telegram: c.telegram,
-        }));
-    },
+    // «Игрок записался» организатору не отправляется вовсе — ни в бот, ни в ленту: в большой группе это поток
+    // сообщений (решение продукта 04.11.2026). Запись видна в составе события.
+    BookingCreated: async () => [],
+    // «Игрок отменил запись» организатору не отправляется — как и «записался» (решение продукта 04.11.2026).
+    // Игроку, чью запись отменил организатор, — сообщение остаётся.
     BookingCancelled: async (tx, p) => {
+      if (p.by === p.userId) return [];
       const c = await this.eventContext(tx, p.eventId);
       const [player] = await tx.select().from(users).where(eq(users.id, p.userId));
       const params = { player: fullName(player), event: c.ev.title, when: c.when };
-      const out: NewNotification[] = c.organizerIds
-        .filter(id => id !== p.by && id !== p.userId)
-        .map(id => ({ userId: id, orgId: c.org.id, audience: 'organizer' as const, category: 'bookings' as const, template: 'booking.cancelled', params, telegram: c.telegram }));
-      if (p.by !== p.userId) {
-        out.push({ userId: p.userId, orgId: c.org.id, audience: 'player', category: 'bookings', template: 'booking.cancelled_by_organizer', params, telegram: true });
-      }
-      return out;
+      return [{ userId: p.userId, orgId: c.org.id, audience: 'player', category: 'bookings', template: 'booking.cancelled_by_organizer', params, telegram: true }];
     },
     WaitlistOffered: async (tx, p) => {
       const c = await this.eventContext(tx, p.eventId);
@@ -147,10 +133,38 @@ export class OutboxProcessor {
         telegram: true,
       }));
     },
+    EventPublished: async (tx, p) => {
+      const c = await this.eventContext(tx, p.eventId);
+      if (c.ev.status !== 'open' && c.ev.status !== 'closed') return [];
+      const players = await tx
+        .select({ userId: memberships.userId })
+        .from(memberships)
+        .where(and(eq(memberships.orgId, c.org.id), eq(memberships.status, 'active'), eq(memberships.role, 'player')));
+      const [series] = p.seriesId ? await tx.select().from(eventSeries).where(eq(eventSeries.id, p.seriesId)) : [];
+      const params = series
+        ? { org: c.org.name, event: c.ev.title, when: c.when, venue: c.venue, days: weekdaysLabel(series.rule.weekdays), time: series.rule.time }
+        : { org: c.org.name, event: c.ev.title, when: c.when, venue: c.venue };
+      return players.map(m => ({
+        userId: m.userId,
+        orgId: c.org.id,
+        audience: 'player' as const,
+        category: 'events' as const,
+        template: series ? 'series.published' : 'event.published',
+        params,
+        action: { kind: 'open.club', slug: c.org.slug, eventId: series ? undefined : c.ev.id },
+        // Группа может выключить (вкладка «Уведомления» → «Новая тренировка»); лента — всегда
+        telegram: c.notify.newEvent,
+      }));
+    },
     EventReminder: async (tx, p) => {
       const c = await this.eventContext(tx, p.eventId);
       if (c.ev.status !== 'open' && c.ev.status !== 'closed') return [];
-      return c.booked.map(b => ({
+      // Кому этот проход: «за 1 ч» — выбравшим час; «за 2 ч» — остальным (и выключившим: им — только лента)
+      const ids = [...new Set(c.booked.map(b => b.userId))];
+      const prefs = ids.length ? await tx.select({ id: users.id, s: users.notificationSettings }).from(users).where(inArray(users.id, ids)) : [];
+      const lead = new Map(prefs.map(u => [u.id, reminderOf(u.s as NotificationSettings).lead]));
+      const mine = (userId: string) => (p.kind === '1h' ? lead.get(userId) === '1h' : lead.get(userId) !== '1h');
+      return c.booked.filter(b => mine(b.userId)).map(b => ({
         userId: b.userId,
         orgId: c.org.id,
         audience: 'player' as const,
@@ -158,7 +172,8 @@ export class OutboxProcessor {
         template: 'event.reminder',
         params: { kind: p.kind, event: c.ev.title, when: c.when, venue: c.venue, seats: b.seats },
         action: { kind: 'booking.reminder', bookingId: b.id },
-        telegram: true,
+        // Группа может выключить напоминание в бот (вкладка «Уведомления»); игрок — у себя в Mini App
+        telegram: c.notify.reminder2h,
       }));
     },
     PaymentPending: async (tx, p) => {
@@ -193,6 +208,44 @@ export class OutboxProcessor {
           category: 'subscriptions',
           template: 'subscription.expiring',
           params: { reason: p.reason, name: c.sub.name, org: c.org.name, until, left: c.sub.sessionsLeft },
+          action: { kind: 'open.club', slug: c.org.slug },
+          // «Осталась одна тренировка» группа может выключить (вкладка «Уведомления»); по сроку — всегда
+          telegram: p.reason === 'sessions' ? c.notify.subLastSession : true,
+        },
+      ];
+    },
+    DebtReminder: async (tx, p) => {
+      const [b] = await tx.select({ booking: bookings, ev: events }).from(bookings).innerJoin(events, eq(events.id, bookings.eventId)).where(eq(bookings.id, p.bookingId));
+      if (!b) return [];
+      const due = b.booking.amountKop - (await paidForBooking(tx, b.booking.id));
+      if (due <= 0 || b.booking.payStatus !== 'pending') return [];
+      const c = await this.orgContext(tx, b.ev.orgId);
+      return [
+        {
+          userId: b.booking.userId,
+          orgId: c.org.id,
+          audience: 'player' as const,
+          category: 'payments' as const,
+          template: 'booking.debt',
+          params: { event: b.ev.title, when: formatLocal(b.ev.startsAt, c.org.timezone), org: c.org.name, amount: formatMoney(due, c.org.currency) },
+          action: { kind: 'open.club', slug: c.org.slug, eventId: b.ev.id },
+          // Группа может выключить напоминание о долге (вкладка «Уведомления»); в ленте остаётся
+          telegram: c.notify.debtReminder,
+        },
+      ];
+    },
+    SubscriptionActivated: async (tx, p) => {
+      const c = await this.subscriptionContext(tx, p.subscriptionId);
+      if (c.sub.status !== 'active') return [];
+      const until = c.sub.expiresAt ? new Intl.DateTimeFormat('ru-RU', { timeZone: c.org.timezone, day: 'numeric', month: 'long' }).format(c.sub.expiresAt) : '';
+      return [
+        {
+          userId: c.sub.userId,
+          orgId: c.org.id,
+          audience: 'player',
+          category: 'subscriptions',
+          template: 'subscription.activated',
+          params: { name: c.sub.name, org: c.org.name, until, left: c.sub.sessionsLeft },
           action: { kind: 'open.club', slug: c.org.slug },
           telegram: true,
         },
@@ -327,7 +380,7 @@ export class OutboxProcessor {
         template: 'event.summary',
         params: { event: c.ev.title, when: c.when, taken: r.taken, capacity: c.ev.capacity, paid: r.paid, unpaid: r.unpaid, debt: formatMoney(r.debt, c.org.currency) },
         action: { kind: 'event.open', eventId: c.ev.id },
-        telegram: c.telegram,
+        telegram: c.telegram && c.notify.eventSummary,
       }));
     },
     WeeklyReport: async (tx, p) => {
@@ -369,7 +422,7 @@ export class OutboxProcessor {
           expense: formatMoney(cash.expense, c.org.currency),
           net: formatMoney(net, c.org.currency),
         },
-        c.telegram,
+        c.telegram && c.notify.weeklyReport,
       ).map(n => ({ ...n, category: 'reports' as const }));
     },
   };
@@ -397,7 +450,7 @@ export class OutboxProcessor {
         audience: 'player',
         category: 'payments',
         template: typeof template === 'function' ? template(c) : template,
-        params: { amount: c.amount, what: c.what, purpose: c.payment.purpose, reason: c.payment.rejectReason, method: c.payment.method },
+        params: { amount: c.amount, what: c.what, purpose: c.payment.purpose, reason: c.payment.rejectReason, method: c.payment.method, queued: c.subStatus === 'queued' ? 1 : 0 },
         telegram: telegram(c),
       },
     ];
@@ -405,7 +458,7 @@ export class OutboxProcessor {
 
   private async paymentContext(tx: Tx, paymentId: string) {
     const [row] = await tx
-      .select({ payment: payments, player: { firstName: users.firstName, lastName: users.lastName }, ev: { title: events.title, startsAt: events.startsAt }, sub: subscriptions.name })
+      .select({ payment: payments, player: { firstName: users.firstName, lastName: users.lastName }, ev: { title: events.title, startsAt: events.startsAt }, sub: subscriptions.name, subStatus: subscriptions.status })
       .from(payments)
       .innerJoin(users, eq(users.id, payments.userId))
       .leftJoin(bookings, eq(bookings.id, payments.bookingId))
@@ -415,7 +468,7 @@ export class OutboxProcessor {
     if (!row) throw new Error(`payment ${paymentId} not found`);
     const base = await this.orgContext(tx, row.payment.orgId);
     const what = row.ev?.title ? `${row.ev.title}, ${formatLocal(row.ev.startsAt!, base.org.timezone)}` : row.sub ? `абонемент «${row.sub}»` : 'оплата';
-    return { ...base, payment: row.payment, player: fullName(row.player), what, amount: formatMoney(row.payment.amountKop, base.org.currency) };
+    return { ...base, payment: row.payment, player: fullName(row.player), what, subStatus: row.subStatus, amount: formatMoney(row.payment.amountKop, base.org.currency) };
   }
 
   private async subscriptionContext(tx: Tx, subscriptionId: string) {
@@ -483,9 +536,16 @@ export class OutboxProcessor {
       .select({ userId: memberships.userId })
       .from(memberships)
       .where(and(eq(memberships.orgId, orgId), eq(memberships.status, 'active'), sql`${memberships.role} in ('owner', 'organizer')`));
-    const settings = { ...DEFAULT_ORG_SETTINGS, ...org.settings };
-    return { org, organizerIds: staff.map(s => s.userId), telegram: settings.notifyOrganizers.telegram };
+    const settings = orgSettingsOf(org.settings);
+    return { org, organizerIds: staff.map(s => s.userId), telegram: settings.notifyOrganizers.telegram, notify: settings.notify };
   }
 }
 
 const fullName = (u: { firstName: string; lastName: string | null }) => [u.firstName, u.lastName].filter(Boolean).join(' ');
+
+const WEEKDAY_SHORT = ['', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
+/** ISO-дни недели → «по пн и ср» / «по пн, ср и пт». */
+const weekdaysLabel = (days: number[]) => {
+  const w = days.map(d => WEEKDAY_SHORT[d]);
+  return `по ${w.length > 1 ? `${w.slice(0, -1).join(', ')} и ${w[w.length - 1]}` : w[0]}`;
+};

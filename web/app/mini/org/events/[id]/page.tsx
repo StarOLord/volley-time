@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { ReceiptDialog, type ReceiptPayment } from '../../../../_components/ReceiptDialog/ReceiptDialog';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Avatar, Button, Caption, Card, Chip, EmptyState, Icon, IconButton, List, ListRow, Segmented, Stat, useActionSheet, useConfirm, useToast, type ActionSheetEntry } from '@volley/design-system';
 import type { PayState, RosterRow } from '../../../../cabinet/cabinet.data';
 import { useCurrentOrgId } from '../../../../cabinet/org.store';
@@ -15,8 +15,10 @@ import { Hint } from '../../../_components/Hint/Hint';
 import { MiniPage } from '../../../_components/MiniPage/MiniPage';
 import { Section } from '../../../_components/Section/Section';
 import { dateLabel, seatsWord } from '../../../mini.data';
-import { MINI_ROUTES } from '../../../routes';
+import { MINI_ROUTES, orgEventBack } from '../../../routes';
 import styles from './OrgEvent.module.css';
+import { EventSkeleton } from '../../../_components/EventSkeleton/EventSkeleton';
+import { CoachNoteDialog } from '../../../../cabinet/events/_components/CoachNoteDialog/CoachNoteDialog';
 
 type Tab = 'roster' | 'payments';
 
@@ -26,6 +28,8 @@ const PAY: Record<string, PayState> = { paid: 'paid', subscription: 'subs', pend
  *  игроком (POST /payments/:id/confirm) или принять деньги самому (POST /bookings/:id/payments { received }). */
 export default function OrgEventPage() {
   const { id } = useParams<{ id: string }>();
+  // «Назад» — во «Все события» или «Уведомления», если открыли оттуда; иначе на «Обзор»
+  const back = orgEventBack(useSearchParams().get('from'));
   const router = useRouter();
   const toast = useToast();
   const confirm = useConfirm();
@@ -41,15 +45,18 @@ export default function OrgEventPage() {
   const creditsRequired = useCreditsRequired('mini');
   const [tab, setTab] = useState<Tab>('roster');
   const [receipt, setReceipt] = useState<(ReceiptPayment & { row: RosterRow }) | null>(null);
+  const [coachNote, setCoachNote] = useState(false);
 
   if (q.error || !q.data) {
     return (
-      <MiniPage title="Событие" back={MINI_ROUTES.org}>
+      <MiniPage title="Событие" back={back}>
         {q.error ? (
           <Card variant="paper" className={styles.card}>
             <EmptyState icon="calendar" title="Событие не найдено" description={isApiError(q.error, 404) ? 'В этой организации его нет — возможно, вы переключили организацию.' : errorText(q.error)} />
           </Card>
-        ) : null}
+        ) : (
+          <EventSkeleton />
+        )}
       </MiniPage>
     );
   }
@@ -58,7 +65,7 @@ export default function OrgEventPage() {
   const price = e.dto.priceKop;
   const roster: RosterRow[] = (rosterQ.data?.bookings ?? [])
     .filter(b => b.status !== 'cancelled')
-    .map(b => ({ id: b.userId, name: b.name, init: initialsOf(b.name), tone: toneOf(b.userId), level: 'B', seats: b.seats, pay: PAY[b.payStatus] ?? 'pending', bookingId: b.bookingId, attendance: attendanceOf(b.status) }));
+    .map(b => ({ id: b.userId, name: b.name, init: initialsOf(b.name), tone: toneOf(b.userId), seats: b.seats, pay: PAY[b.payStatus] ?? 'pending', bookingId: b.bookingId, attendance: attendanceOf(b.status) }));
   const waitlist = (rosterQ.data?.waitlist ?? []).map(w => ({ id: w.userId, name: w.name, init: initialsOf(w.name) }));
   const pending = roster.filter(p => p.pay === 'pending');
   const paid = roster.filter(p => p.pay !== 'pending');
@@ -104,7 +111,7 @@ export default function OrgEventPage() {
   const cancelEvent = async () => {
     const ok = await confirm({
       title: 'Отменить событие?',
-      description: 'Все записи будут отменены, игроки получат уведомление, сессии абонементов вернутся. Оплату картой вернём автоматически, наличные, переводы и ЕРИП — в «Платежах», раздел «Вернуть».',
+      description: 'Все записи будут отменены, игроки получат уведомление, сессии абонементов вернутся. Оплату картой вернём автоматически, а наличные, переводы и ЕРИП останутся у вас — игрокам они засчитаются как оплата следующей тренировки.',
       confirmLabel: 'Отменить событие',
       cancelLabel: 'Не отменять',
       danger: true,
@@ -119,6 +126,7 @@ export default function OrgEventPage() {
       : e.dto.status === 'closed'
         ? { icon: 'check', label: 'Открыть запись', onSelect: () => action.mutate({ id: e.id, action: 'reopen' }, { onSuccess: () => toast('Запись открыта'), onError: fail }) }
         : { icon: 'close', label: 'Закрыть запись', onSelect: () => action.mutate({ id: e.id, action: 'close' }, { onSuccess: () => toast('Запись закрыта'), onError: fail }) },
+    { icon: 'user', label: 'Тренер и заметка', onSelect: () => setCoachNote(true) },
     'divider',
     { icon: 'close', label: 'Отменить событие', tone: 'danger', onSelect: cancelEvent },
   ];
@@ -128,7 +136,7 @@ export default function OrgEventPage() {
     <MiniPage
       title={e.m}
       sub={`${dateLabel(e)} · ${e.t} · ${e.venue}`}
-      back={MINI_ROUTES.org}
+      back={back}
       actions={locked ? undefined : <IconButton icon="more" label="Действия с событием" onClick={more} />}
     >
       <Segmented
@@ -144,6 +152,11 @@ export default function OrgEventPage() {
 
       {tab === 'roster' ? (
         <>
+          {/* Тренер и заметка (25.11.2026) — что видят игроки; правка — «⋯» → «Тренер и заметка» */}
+          <List variant="paper" className={styles.coachNote}>
+            <ListRow size="sm" lead={<Icon name="user" size={16} />} title={e.dto.coach?.name ?? 'Без тренера'} sub="Тренер" />
+            {e.dto.note ? <ListRow size="sm" lead={<Icon name="chat" size={16} />} title={e.dto.note} sub="Заметка для игроков" /> : null}
+          </List>
           <div className={styles.stats}>
             <Stat variant="paper" label="мест занято" value={e.joinedCount} />
             <Stat variant="paper" label="пришли" value={roster.length ? `${came}/${roster.length}` : '0'} tone={came ? 'grass' : 'default'} />
@@ -262,6 +275,7 @@ export default function OrgEventPage() {
         </>
       ) : null}
       <ReceiptDialog payment={receipt} onClose={() => setReceipt(null)} onConfirm={() => receipt && confirmPay(receipt.row)} />
+      <CoachNoteDialog open={coachNote} onClose={() => setCoachNote(false)} eventId={e.id} coachId={e.dto.coach?.id ?? null} note={e.dto.note} />
     </MiniPage>
   );
 }

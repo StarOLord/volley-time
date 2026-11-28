@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Button, Card, Chip, Dialog, EmptyState, Field, Menu, Segmented, Table, TextArea, useConfirm, useToast, type TableColumn } from '@volley/design-system';
+import { Button, Card, Chip, Dialog, EmptyState, Menu, Segmented, Table, TextArea, useConfirm, useToast, type TableColumn } from '@volley/design-system';
 import { errorText } from '../../_lib/api/client';
 import { useAdminAction, useAdminUsers, type AdminUser } from '../../_lib/api/admin';
 import { AdminPage } from '../_components/AdminPage/AdminPage';
@@ -114,19 +114,7 @@ export default function AdminUsersPage() {
   ];
 
   return (
-    <AdminPage title="Пользователи" sub="Все, кто входил через Telegram">
-      <div className={styles.toolbar}>
-        <Segmented
-          aria-label="Пользователи"
-          options={[
-            { value: 'all', label: 'Все' },
-            { value: 'blocked', label: 'Заблокированы' },
-          ]}
-          value={filter}
-          onChange={v => setFilter(v as Filter)}
-        />
-        <Field size="sm" icon="search" aria-label="Поиск пользователя" placeholder="Имя или ник" value={q} onChange={e => setQ(e.target.value)} className={styles.search} />
-      </div>
+    <AdminPage fill title="Пользователи" sub="Все, кто входил через Telegram">
       {list.error && !list.data ? (
         <Card variant="paper" className={styles.emptyCard}>
           <EmptyState
@@ -149,8 +137,22 @@ export default function AdminUsersPage() {
           rows={rows}
           rowKey={u => u.id}
           dimRow={u => !!u.blockedAt}
-          empty={list.isLoading ? 'Загружаем…' : 'Никого не нашлось'}
+          loading={list.isLoading}
+          empty={'Никого не нашлось'}
           minWidth={640}
+          toolbar={
+            <Segmented
+              aria-label="Пользователи"
+              options={[
+                { value: 'all', label: 'Все' },
+                { value: 'blocked', label: 'Заблокированы' },
+              ]}
+              value={filter}
+              onChange={v => setFilter(v as Filter)}
+            />
+          }
+          search={{ value: q, onChange: setQ, label: 'Поиск пользователя' }}
+          pageSize="fill"
         />
       )}
 

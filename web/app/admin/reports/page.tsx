@@ -130,10 +130,7 @@ export default function AdminReportsPage() {
   ];
 
   return (
-    <AdminPage title="Жалобы" sub="Группы из каталога: проверьте страницу и примите решение">
-      <div className={styles.toolbar}>
-        <Segmented aria-label="Статус жалоб" options={STATUS} value={status} onChange={v => setStatus(v as ReportStatus)} />
-      </div>
+    <AdminPage fill title="Жалобы" sub="Группы из каталога: проверьте страницу и примите решение">
       {list.error && !list.data ? (
         <Card variant="paper" className={styles.emptyCard}>
           <EmptyState
@@ -156,8 +153,12 @@ export default function AdminReportsPage() {
           rows={rows}
           rowKey={r => r.id}
           dimRow={r => r.status === 'dismissed'}
-          empty={list.isLoading ? 'Загружаем…' : status === 'open' ? 'Открытых жалоб нет' : 'Жалоб нет'}
+          loading={list.isLoading}
+          empty={status === 'open' ? 'Открытых жалоб нет' : 'Жалоб нет'}
           minWidth={960}
+          toolbar={<Segmented aria-label="Статус жалоб" options={STATUS} value={status} onChange={v => setStatus(v as ReportStatus)} />}
+          search={{ text: r => `${r.org.name} ${r.org.slug} ${r.comment ?? ''}` }}
+          pageSize="fill"
         />
       )}
 

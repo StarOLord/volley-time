@@ -1,4 +1,4 @@
 .cell{display:flex;align-items:center;gap:10px;min-width:0;}
 .text{min-width:0;}
 .name{font-size:var(--fs-base);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.sub{font-size:var(--fs-2xs);color:var(--vt-mute-2);}
+.sub{font-size:var(--fs-sm);color:var(--vt-mute-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}

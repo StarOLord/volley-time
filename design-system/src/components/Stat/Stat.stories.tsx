@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Stat } from './Stat';
+import { Button } from '../Button/Button';
 
 const meta: Meta<typeof Stat> = {
   title: 'Данные/Stat',
@@ -76,4 +77,27 @@ export const OnDark: Story = {
 /** На приподнятой карточке. */
 export const Raised: Story = {
   render: () => <Stat variant="raised" size="lg" label="Доход с абонементов" value="+540 Br" tone="grass" delta="43% поступлений" style={{ width: 280 }} />,
+};
+
+/** Загрузка: подпись на месте, значение и строка изменения — болванками; на синем герое болванка светлая. */
+export const Loading: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 14 }}>
+      <Stat variant="hero" size="xl" orb label="Касса" loading style={{ minHeight: 200 }} />
+      <Stat variant="warm" size="lg" label="Ближайших событий" loading />
+      <Stat variant="paper" size="lg" label="Активные абонементы" loading />
+      <Stat label="Долги" loading />
+    </div>
+  ),
+};
+
+/** `action` — кнопка справа по центру плитки («Баланс кассы» → «Добавить запись»); на герое — `Button variant="white"`. */
+export const WithAction: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 14, width: 520 }}>
+      <Stat variant="hero" size="lg" label="Баланс кассы" value="+248,50 Br" delta="за неделю +82,50 Br" action={<Button variant="white" icon="plus">Добавить запись</Button>} />
+      <Stat variant="hero" size="lg" label="Баланс кассы" loading action={<Button variant="white" icon="plus">Добавить запись</Button>} />
+      <Stat variant="paper" label="Активные абонементы" value="18" action={<Button variant="ghost" size="sm">Все</Button>} />
+    </div>
+  ),
 };

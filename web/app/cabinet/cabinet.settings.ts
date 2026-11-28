@@ -80,7 +80,9 @@ export function useSaveOrgSettings(orgId: string | undefined) {
 }
 
 /** Настройки группы с подпиской: [значения, setter]. Пока не загрузились — значения по умолчанию. */
-export function useGroupSettings(): [GroupSettings, SetGroupSetting] {
+/** Третий элемент — настройки загружены: до этого вместо значений — DEFAULTS, и выключенный по умолчанию модуль
+ *  (абонементы) нельзя показывать «выключенным» — экран рисует болванки. */
+export function useGroupSettings(): [GroupSettings, SetGroupSetting, boolean] {
   const orgId = useCurrentOrgId();
   const q = useOrgSettings(orgId);
   const settings = q.data ? fromDto(q.data) : DEFAULTS;
@@ -88,5 +90,5 @@ export function useGroupSettings(): [GroupSettings, SetGroupSetting] {
   const set: SetGroupSetting = (key, value) => {
     if (orgId) save.mutate(patchOf(settings, key, value));
   };
-  return [settings, set];
+  return [settings, set, !!q.data];
 }

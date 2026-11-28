@@ -32,6 +32,8 @@ describe('catalog (сиды демо)', () => {
     expect(r.body.cities[0]).toEqual({ city: 'Минск', count: 4 });
     const vt = r.body.items.find((c: { slug: string }) => c.slug === 'vt-minsk');
     expect(vt.players).toBe(15);
+    // uuid организации — по нему считается цвет монограммы, как в кабинете и Mini App
+    expect(vt.id).toMatch(/^[0-9a-f-]{36}$/);
     // Ближайшая игра из сидов — одним запросом, с ценой и заполненностью
     expect(vt.nextEvent).toMatchObject({ priceKop: expect.any(Number), capacity: expect.any(Number) });
     expect(new Date(vt.nextEvent.startsAt).getTime()).toBeGreaterThan(Date.now());

@@ -6,10 +6,12 @@ import { errorText } from '../../_lib/api/client';
 import { unreadOf, useFeed, useMarkRead } from '../../_lib/api/feed';
 import { useAcceptWaitlist, useConfirmBooking } from '../../_lib/api/player';
 import { MiniPage } from '../_components/MiniPage/MiniPage';
+import { EmptyBell } from '../_components/EmptyBell/EmptyBell';
 import { NotifFeed } from '../_components/NotifFeed/NotifFeed';
 import { FEED_DAYS, feedItem, playerActions } from '../_lib/feed';
 import { MINI_ROUTES } from '../routes';
 import styles from './Notifications.module.css';
+import { ListSkeleton } from '../../_components/LoadingBlocks/LoadingBlocks';
 
 /** Уведомления игрока (GET /me/notifications?audience=player): напоминания, оплаты, место из листа ожидания.
  *  «Хочу войти» — POST /waitlist/:id/accept, «Подтверждаю» — POST /bookings/:id/confirm. */
@@ -42,10 +44,10 @@ export default function PlayerNotificationsPage() {
         <Card variant="paper" className={styles.empty}>
           <EmptyState icon="bell" tone="rose" title="Не удалось загрузить уведомления" description={errorText(feed.error)} actions={<Button size="sm" onClick={() => void feed.refetch()}>Повторить</Button>} />
         </Card>
-      ) : !feed.data ? null : list.length === 0 ? (
-        <Card variant="paper" className={styles.empty}>
-          <EmptyState icon="bell" tone="bone" title="Уведомлений пока нет" description="Здесь появятся напоминания о тренировках, подтверждения оплат и свободные места из листа ожидания." />
-        </Card>
+      ) : !feed.data ? (
+        <ListSkeleton rows={5} label="Загружаем уведомления" />
+      ) : list.length === 0 ? (
+        <EmptyBell />
       ) : (
         <NotifFeed
           items={list}

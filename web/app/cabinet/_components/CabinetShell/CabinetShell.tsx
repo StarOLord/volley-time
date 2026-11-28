@@ -4,36 +4,34 @@ import { Fragment, useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  Button,
+  Avatar,
   Caption,
   Card,
-  Chip,
   Icon,
   Logo,
   Menu,
   Numeral,
   OverlayProvider,
   SideNav,
+  Skeleton,
   WebShell,
   type SideNavSection,
 } from '@volley/design-system';
 import { OrgAvatar } from '../../../_components/OrgAvatar/OrgAvatar';
 import { isApiError } from '../../../_lib/api/client';
-import { unreadOf, useFeed } from '../../../_lib/api/feed';
 import type { MeOrg } from '../../../_lib/api/me';
-import { useOrgData } from '../../org.data';
 import { useBilling, useBillingEnabled } from '../../../_lib/api/billing';
 import { setCurrentOrg, useCabinetOrgs, useCurrentOrgId, useOrgRef } from '../../org.store';
 import { CABINET_ROUTES } from '../../routes';
+import { CabinetPage } from '../CabinetPage/CabinetPage';
 import styles from './CabinetShell.module.css';
+import { ListSkeleton } from '../../../_components/LoadingBlocks/LoadingBlocks';
 
-/** Разделы сайдбара. «Абонементы» видны всегда: выключенный модуль открывается размытым превью с кнопкой «Включить». */
+/** Разделы сайдбара — один список без подписей секций, «Настройки» последним. «Абонементы» видны всегда:
+ *  выключенный модуль открывается размытым превью с кнопкой «Включить». Уведомления — кнопка в шапке
+ *  (CabinetPage), биллинг — плашка Credits внизу сайдбара (27.11.2026). */
 function useSections(): SideNavSection[] {
   const pathname = usePathname() ?? '';
-  // Непрочитанные уведомления текущей организации (лента организатора) — счётчик у пункта «Уведомления»
-  const unread = unreadOf(useFeed('organizer', useCurrentOrgId()).data?.items).length;
-  // Биллинг выключен (запуск бесплатно) — раздела «Credits & биллинг» нет
-  const billingEnabled = useBillingEnabled();
   const isActive = (href: string) =>
     href === CABINET_ROUTES.dashboard ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
   const item = (key: keyof typeof CABINET_ROUTES, label: string, icon: SideNavSection['items'][number]['icon']) => ({
@@ -45,21 +43,15 @@ function useSections(): SideNavSection[] {
   });
   return [
     {
-      title: 'Организация',
       items: [
         item('dashboard', 'Обзор', 'home'),
         item('events', 'События', 'calendar'),
         item('members', 'Игроки', 'users'),
+        item('coaches', 'Тренеры', 'user'),
+        item('venues', 'Площадки', 'pin'),
         item('plans', 'Абонементы', 'ticket'),
         item('ledger', 'Касса', 'wallet'),
         item('reports', 'Отчёты', 'chart'),
-      ],
-    },
-    {
-      title: 'Платформа',
-      items: [
-        { ...item('notifications', 'Уведомления', 'bell'), badge: unread ? <Chip size="sm" tone="solid">{unread}</Chip> : undefined },
-        ...(billingEnabled ? [item('billing', 'Credits & биллинг', 'card')] : []),
         item('settings', 'Настройки', 'settings'),
       ],
     },
@@ -77,7 +69,6 @@ const avatarOf = (o: MeOrg) => ({ id: o.id, name: o.name, logo: o.logoUrl ?? und
 function OrgSwitch() {
   const router = useRouter();
   const { orgs, current } = useCabinetOrgs();
-  const { org } = useOrgData();
   return (
     <Menu
       align="left"
@@ -100,9 +91,9 @@ function OrgSwitch() {
       ]}
       trigger={
         <Card as="button" {...{ type: "button" }} variant="tone" radius="btn" className={styles.orgSwitch}>
-          <OrgAvatar org={current ? avatarOf(current) : org} label={false} />
+          {current ? <OrgAvatar org={avatarOf(current)} label={false} /> : <Avatar size="sm" tone="neutral" aria-hidden />}
           <span className={styles.orgText}>
-            <span className={styles.orgName}>{current?.name ?? org.name}</span>
+            <span className={styles.orgName}>{current?.name ?? 'Загружаем…'}</span>
             <span className={styles.orgSub}>{current ? orgSub(current) : '…'}</span>
           </span>
           <Icon name="chevronD" size={14} className={styles.orgChevron} />
@@ -112,12 +103,50 @@ function OrgSwitch() {
   );
 }
 
-function Sidebar() {
-  const sections = useSections();
-  const billingEnabled = useBillingEnabled();
+/** Плашка Credits внизу сайдбара — ссылка на «Credits & биллинг» целиком: щеврон справа, под курсором темнеет.
+ *  Бесплатный период — безлимит: «∞ · ещё N дн.». Баланс и доступ — GET /orgs/:id/billing. */
+function CreditsTile() {
+  const pathname = usePathname() ?? '';
   const billing = useBilling(useCurrentOrgId()).data;
   const access = billing?.access;
   const unlimited = !!access?.unlimited;
+  const title = unlimited ? 'Бесплатный период' : 'Credits';
+  const value = !billing ? '—' : unlimited ? '∞' : String(billing.balance);
+  const sub = !billing
+    ? '…'
+    : unlimited && access
+      ? `ещё ${access.daysLeft} дн.`
+      : access?.kind === 'requested'
+        ? 'запрос отправлен'
+        : billing.balance > 0
+          ? 'осталось'
+          : 'закончились';
+  return (
+    <Card
+      as={Link}
+      {...{ href: CABINET_ROUTES.billing }}
+      variant="tone"
+      radius="tile"
+      hover
+      className={styles.credits}
+      aria-current={pathname === CABINET_ROUTES.billing ? 'page' : undefined}
+      aria-label={`${title}: ${unlimited ? 'без ограничений' : value}, ${sub}. Открыть «Credits и биллинг»`}
+    >
+      <span className={styles.creditsBody}>
+        <Caption as="span" tone="mute">{title}</Caption>
+        <span className={styles.creditsRow}>
+          <Numeral size="lg">{value}</Numeral>
+          <Caption as="span" tone="mute">{sub}</Caption>
+        </span>
+      </span>
+      <Icon name="chevronR" size={16} className={styles.creditsChevron} />
+    </Card>
+  );
+}
+
+function Sidebar() {
+  const sections = useSections();
+  const billingEnabled = useBillingEnabled();
   return (
     <>
       <div className={styles.brand}>
@@ -125,25 +154,8 @@ function Sidebar() {
       </div>
       <OrgSwitch />
       <SideNav sections={sections} linkAs={Link} aria-label="Разделы кабинета" />
-      {/* Серая плитка: баланс не должен спорить с навигацией. Баланс и доступ — GET /orgs/:id/billing.
-          Биллинг выключен (запуск бесплатно) — плитки нет. */}
-      {billingEnabled ? (
-        <Card variant="tone" radius="tile" className={styles.credits}>
-          <Caption tone="mute">Credits</Caption>
-          <div className={styles.creditsRow}>
-            <Numeral size="lg" aria-label={unlimited ? 'Без ограничений' : undefined}>
-              {!billing ? '—' : unlimited ? '∞' : billing.balance}
-            </Numeral>
-            <Caption tone="mute">{unlimited && access ? `ещё ${access.daysLeft} дн.` : 'осталось'}</Caption>
-          </div>
-          {/* Бесплатный период: покупать нечего. Не запрошен / ждёт — ведём к запросу. */}
-          {unlimited || !billing ? null : (
-            <Button variant="accent" size="sm" fullWidth href={CABINET_ROUTES.billing} className={styles.creditsBtn}>
-              {access?.kind === 'none' && access.canRequestTrial ? 'Бесплатный период' : access?.kind === 'requested' ? 'Запрос отправлен' : 'Пополнить'}
-            </Button>
-          )}
-        </Card>
-      ) : null}
+      {/* Серая плитка: баланс не должен спорить с навигацией. Биллинг выключен (запуск бесплатно) — плитки нет. */}
+      {billingEnabled ? <CreditsTile /> : null}
     </>
   );
 }
@@ -185,7 +197,14 @@ export function CabinetShell({ children }: { children: ReactNode }) {
   return (
     <OverlayProvider>
       <WebShell sidebar={<Sidebar />} sidebarLabel="Навигация кабинета" compactBrand={<Logo href={CABINET_ROUTES.dashboard} />}>
-        {org ? <Fragment key={org.id}>{children}</Fragment> : null}
+        {org ? (
+          <Fragment key={org.id}>{children}</Fragment>
+        ) : (
+          // Пока грузится /me и выбирается организация — болванка страницы, а не пустая колонка
+          <CabinetPage title={<Skeleton size="xl" width={220} />}>
+            <ListSkeleton rows={6} label="Загружаем кабинет" />
+          </CabinetPage>
+        )}
       </WebShell>
     </OverlayProvider>
   );

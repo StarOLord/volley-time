@@ -1,21 +1,18 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { and, eq, gt, gte, inArray, isNull, lt, lte } from 'drizzle-orm';
+import { and, eq, gt, gte, inArray, isNotNull, isNull, lt, lte, ne, notExists, sql } from 'drizzle-orm';
 import { DB, type Db } from '../../db/db';
-import { events, organizations, reportRuns } from '../../db/schema';
+import { bookings, events, organizations, payments, reportRuns, subscriptions } from '../../db/schema';
 import { emit } from '../../shared/outbox';
 import { addDays, isoWeekday, localDate, MIN, zonedToUtc } from '../../shared/time';
 import { BillingService } from '../billing/billing.service';
 import { BookingsService } from '../bookings/bookings.service';
 import { EventsService } from '../events/events.service';
-import { expireSubscriptions } from '../money/money.ops';
+import { DEBT_REMIND_MS, DEBT_REMIND_WINDOW_MS, expireSubscriptions, paidForBooking } from '../money/money.ops';
 import { PlansService } from '../money/plans.service';
 import { OnlineService } from '../online/online.service';
 
 /** Сверка онлайн-платежей с провайдером — не чаще раза в 10 минут. */
 const RECONCILE_EVERY_MS = 10 * 60_000;
-
-/** Не слать «за 24 ч», если до начала уже меньше этого — придёт «за 2 ч». */
-const REMINDER_24H_MIN_LEFT = 3 * 60;
 
 /* Периодические задачи воркера (BACKEND_PLAN §3): напоминания, окна листа ожидания,
    завершение прошедших событий, серии. Идемпотентны — безопасно запускать часто и в нескольких воркерах. */
@@ -36,11 +33,14 @@ export class SchedulerService {
 
   async tick(now = new Date()) {
     const expired = await this.bookings.expireOffers(now);
-    const reminders = (await this.reminders('24h', now)) + (await this.reminders('2h', now));
+    const reminders = await this.reminders(now);
     const finished = await this.events.finishPast(now);
     const materialized = await this.events.extendSeries(now);
     // Абонементы: «скоро закончится» за 3 дня, истечение по сроку
     const subsExpiring = await this.plans.expiringByDate(now);
+    // Напоминания игрокам (27.11.2026): осталась одна тренировка в абонементе; долг за начавшуюся тренировку
+    const lastSession = await this.lastSessionReminders(now);
+    const debts = await this.debtReminders(now);
     const subsExpired = await this.db.transaction(tx => expireSubscriptions(tx, now));
     // Бесплатный период закончился → обычная модель + бонус (до дописывания серий, чтобы они уже платили)
     const trialsEnded = await this.billing.endTrials(now);
@@ -50,7 +50,7 @@ export class SchedulerService {
       reconciled = await this.online.reconcile(now);
     }
     const weekly = await this.weeklyReports(now);
-    const r = { expired, reminders, finished, materialized, subsExpiring, subsExpired, trialsEnded, reconciled, weekly };
+    const r = { expired, reminders, finished, materialized, subsExpiring, lastSession, debts, subsExpired, trialsEnded, reconciled, weekly };
     if (Object.values(r).some(Boolean)) this.log.log(JSON.stringify(r));
     return r;
   }
@@ -82,22 +82,82 @@ export class SchedulerService {
     return sent;
   }
 
-  /** Отметить события, которым пора напоминание, и опубликовать EventReminder — в одной транзакции:
-      повторный запуск не задвоит (reminderXAt уже стоит). */
-  async reminders(kind: '24h' | '2h', now = new Date()): Promise<number> {
-    const col = kind === '24h' ? events.reminder24hAt : events.reminder2hAt;
-    const ahead = kind === '24h' ? 24 * 60 : 2 * 60;
-    const minLeft = kind === '24h' ? REMINDER_24H_MIN_LEFT : 0;
+  /** «Осталась одна тренировка»: списание предпоследней сессии ставит sessionsRemindAt = +2 ч. Пришло время —
+      отметить (один раз) и, если сессия всё ещё одна, абонемент действует и следующего (в очереди) нет, — опубликовать
+      SubscriptionExpiring { reason: 'sessions' }. В бот — если группа не выключила (notify.subLastSession). */
+  async lastSessionReminders(now = new Date()): Promise<number> {
+    return this.db.transaction(async tx => {
+      const due = await tx
+        .update(subscriptions)
+        .set({ sessionsRemindAt: null, expiringNotifiedAt: sql`case when ${subscriptions.sessionsLeft} = 1 then ${now.toISOString()}::timestamptz else ${subscriptions.expiringNotifiedAt} end` })
+        .where(and(isNotNull(subscriptions.sessionsRemindAt), lte(subscriptions.sessionsRemindAt, now)))
+        .returning({ id: subscriptions.id, orgId: subscriptions.orgId, userId: subscriptions.userId, status: subscriptions.status, left: subscriptions.sessionsLeft });
+      let sent = 0;
+      for (const s of due) {
+        if (s.status !== 'active' || s.left !== 1) continue;
+        const queued = await tx.$count(subscriptions, and(eq(subscriptions.orgId, s.orgId), eq(subscriptions.userId, s.userId), eq(subscriptions.status, 'queued')));
+        if (queued) continue;
+        await emit(tx, 'SubscriptionExpiring', { subscriptionId: s.id, reason: 'sessions' });
+        sent++;
+      }
+      return sent;
+    });
+  }
+
+  /** Долг: запись на тренировку, которая началась больше суток назад (но не раньше недели), не оплачена и игрок не
+      отметил оплату — напомнить один раз (debtRemindedAt). Отмечаем и при нулевом долге — проверка уже не нужна.
+      В бот — если группа не выключила (notify.debtReminder). */
+  async debtReminders(now = new Date()): Promise<number> {
+    return this.db.transaction(async tx => {
+      const candidates = await tx
+        .select({ id: bookings.id })
+        .from(bookings)
+        .innerJoin(events, eq(events.id, bookings.eventId))
+        .where(
+          and(
+            isNull(bookings.debtRemindedAt),
+            inArray(bookings.status, ['active', 'attended', 'no_show']),
+            eq(bookings.payStatus, 'pending'),
+            gt(bookings.amountKop, 0),
+            ne(events.status, 'cancelled'),
+            lte(events.startsAt, new Date(now.getTime() - DEBT_REMIND_MS)),
+            gt(events.startsAt, new Date(now.getTime() - DEBT_REMIND_WINDOW_MS)),
+            notExists(tx.select({ id: payments.id }).from(payments).where(and(eq(payments.bookingId, bookings.id), inArray(payments.status, ['pending', 'created'])))),
+          ),
+        )
+        .for('update', { of: bookings, skipLocked: true });
+      let sent = 0;
+      for (const { id } of candidates) {
+        await tx.update(bookings).set({ debtRemindedAt: now }).where(eq(bookings.id, id));
+        const [b] = await tx.select({ amountKop: bookings.amountKop }).from(bookings).where(eq(bookings.id, id));
+        if (!b || b.amountKop - (await paidForBooking(tx, id)) <= 0) continue;
+        await emit(tx, 'DebtReminder', { bookingId: id });
+        sent++;
+      }
+      return sent;
+    });
+  }
+
+  /** Напоминания: два прохода — за 2 ч и за 1 ч (кому какое — решает раздача по выбору игрока, 25.11.2026).
+      Отметить события, которым пора, и опубликовать EventReminder — в одной транзакции: повторный запуск не задвоит
+      (reminder2hAt / reminder1hAt уже стоят). Напоминание за 24 ч не отправляется (решение 04.11.2026). */
+  async reminders(now = new Date()): Promise<number> {
+    return (await this.reminderPass(now, '2h')) + (await this.reminderPass(now, '1h'));
+  }
+
+  private reminderPass(now: Date, kind: '2h' | '1h'): Promise<number> {
+    const col = kind === '2h' ? events.reminder2hAt : events.reminder1hAt;
+    const set = kind === '2h' ? { reminder2hAt: now } : { reminder1hAt: now };
     return this.db.transaction(async tx => {
       const due = await tx
         .update(events)
-        .set(kind === '24h' ? { reminder24hAt: now } : { reminder2hAt: now })
+        .set(set)
         .where(
           and(
             inArray(events.status, ['open', 'closed']),
             isNull(col),
-            lte(events.startsAt, new Date(now.getTime() + ahead * MIN)),
-            gt(events.startsAt, new Date(now.getTime() + minLeft * MIN)),
+            lte(events.startsAt, new Date(now.getTime() + (kind === '2h' ? 120 : 60) * MIN)),
+            gt(events.startsAt, now),
             gt(events.seatsTaken, 0),
           ),
         )

@@ -4,7 +4,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { api, unwrap } from '../_lib/api/client';
 import { useOrgVenues, venuesKey, type VenueDto } from '../_lib/api/events';
 import { useCurrentOrgId } from './org.store';
-import { PROFILE } from './settings/settings.data';
 
 /* ---------- Залы и площадки — /api/v1/orgs/:id/venues ----------
    Настройки и форма события читают один запрос: зал, добавленный из формы события, сразу виден
@@ -55,6 +54,6 @@ export function useRemoveVenue() {
 export const venueRate = (v: Venue) => (v.rate ? `${v.rate} Br/ч` : '');
 
 /** Яндекс Карты с поиском по адресу зала в городе организации — в новой вкладке. */
-export function venueMapUrl(v: Venue): string {
-  return `https://yandex.ru/maps/?text=${encodeURIComponent(`${PROFILE.city}, ${v.address}`)}`;
+export function venueMapUrl(v: Venue, city: string | undefined): string {
+  return `https://yandex.ru/maps/?text=${encodeURIComponent(city ? `${city}, ${v.address}` : v.address)}`;
 }

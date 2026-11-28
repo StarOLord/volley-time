@@ -29,6 +29,7 @@ import { MiniPage } from '../../_components/MiniPage/MiniPage';
 import { plural } from '../../mini.data';
 import { MINI_ROUTES, orgPlanRoute } from '../../routes';
 import styles from './Plans.module.css';
+import { ListSkeleton } from '../../../_components/LoadingBlocks/LoadingBlocks';
 
 type Seg = 'plans' | 'subs';
 
@@ -43,6 +44,7 @@ const SUB_STATE: Record<SubState, JSX.Element> = {
   expiring: <Chip tone="amber" dot>истекает</Chip>,
   expired: <Chip tone="rose">истёк</Chip>,
   pending: <Chip tone="amber">ждёт оплаты</Chip>,
+  queued: <Chip tone="flame">следующий</Chip>,
   cancelled: <Chip>аннулирован</Chip>,
 };
 
@@ -127,12 +129,14 @@ export default function OrgPlansPage() {
   const router = useRouter();
   const toast = useToast();
   const openSheet = useActionSheet();
-  const [{ subsOn }, setGroupSetting] = useGroupSettings();
+  const [{ subsOn: subsSetting }, setGroupSetting, settingsLoaded] = useGroupSettings();
+  // Пока настройки грузятся — раскладка включённого модуля с болванками, а не «Абонементы выключены»
+  const subsOn = subsSetting || !settingsLoaded;
   const [seg, setSeg] = useState<Seg>('plans');
   const [issueOpen, setIssueOpen] = useState(false);
   const orgId = useCurrentOrgId();
-  const plansQ = usePlans(subsOn ? orgId : undefined);
-  const subsQ = useSubscriptions(subsOn ? orgId : undefined, 'all');
+  const plansQ = usePlans(subsSetting ? orgId : undefined);
+  const subsQ = useSubscriptions(subsSetting ? orgId : undefined, 'all');
   const savePlan = useSavePlan(orgId);
   const patchPlan = usePatchPlan(orgId);
   const plans = (plansQ.data ?? []).map(planFromDto);
@@ -206,10 +210,10 @@ export default function OrgPlansPage() {
       actions={<IconButton icon="plus" label="Новый план" onClick={() => router.push(MINI_ROUTES.orgPlanNew)} />}
     >
       <div className={styles.stats}>
-        <Stat variant="paper" label="активных" value={kpi ? String(kpi.active) : '—'} delta={kpi ? `у ${kpi.players} ${plural(kpi.players, ['игрока', 'игроков', 'игроков'])}` : undefined} />
-        <Stat variant="paper" label="продано за месяц" value={kpi ? String(kpi.soldThisMonth) : '—'} delta={kpi?.pending ? `${kpi.pending} ждут оплаты` : undefined} tone="grass" />
-        <Stat variant="paper" label="доход за месяц" value={kpi ? `+${brShort(kpi.revenueThisMonthKop)}` : '—'} tone="grass" />
-        <Stat variant="paper" label="истекают на неделе" value={kpi ? String(kpi.expiringThisWeek) : '—'} tone="amber" />
+        <Stat variant="paper" label="активных" loading={!kpi} value={kpi ? String(kpi.active) : undefined} delta={kpi ? `у ${kpi.players} ${plural(kpi.players, ['игрока', 'игроков', 'игроков'])}` : undefined} />
+        <Stat variant="paper" label="продано за месяц" loading={!kpi} value={kpi ? String(kpi.soldThisMonth) : undefined} delta={kpi?.pending ? `${kpi.pending} ждут оплаты` : undefined} tone="grass" />
+        <Stat variant="paper" label="доход за месяц" loading={!kpi} value={kpi ? `+${brShort(kpi.revenueThisMonthKop)}` : undefined} tone="grass" />
+        <Stat variant="paper" label="истекают на неделе" loading={!kpi} value={kpi ? String(kpi.expiringThisWeek) : undefined} tone="amber" />
       </div>
 
       <Button variant="ghost" icon="ticket" fullWidth onClick={() => setIssueOpen(true)} className={styles.issue}>
@@ -233,7 +237,9 @@ export default function OrgPlansPage() {
           <Card variant="paper" className={styles.empty}>
             <EmptyState size="sm" icon="ticket" tone="rose" title="Не удалось загрузить планы" description={errorText(plansQ.error)} />
           </Card>
-        ) : !plansQ.data ? null : plans.length ? (
+        ) : !plansQ.data ? (
+          <ListSkeleton rows={3} value label="Загружаем планы" />
+        ) : plans.length ? (
           <List className={styles.list}>
             {plans.map(p => (
               <ListRow
@@ -261,7 +267,9 @@ export default function OrgPlansPage() {
             />
           </Card>
         )
-      ) : !subsQ.data ? null : subs.length ? (
+      ) : !subsQ.data ? (
+        <ListSkeleton rows={4} label="Загружаем абонементы" />
+      ) : subs.length ? (
         <List className={styles.list}>
           {subs.map(s => (
             <ListRow

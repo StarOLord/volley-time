@@ -1,0 +1,2 @@
+ALTER TABLE "organizations" ALTER COLUMN "settings" SET DEFAULT '{"subscriptionsEnabled":true,"maxSeatsPerPlayer":2,"cancelCutoffMin":240,"paymentMethods":{"cash":false,"transfer":false,"erip":false,"card":false},"transferDetails":"","erip":{"link":null,"account":"","path":""},"notifyOrganizers":{"telegram":true},"notify":{"newEvent":true,"reminder2h":true,"memberJoined":true,"eventSummary":true,"weeklyReport":true}}'::jsonb;--> statement-breakpoint
+ALTER TABLE "events" ADD COLUMN "reminder1h_at" timestamp with time zone;

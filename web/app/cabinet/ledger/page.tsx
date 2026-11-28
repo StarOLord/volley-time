@@ -136,17 +136,28 @@ export default function LedgerPage() {
     },
   ];
 
+  /* Фильтры журнала — слева над таблицей, поиск — справа (28.11.2026) */
+  const filters = (
+    <div className={styles.filters}>
+      <Select size="sm" icon="calendar" aria-label="Период" options={PERIODS} value={period} onChange={setPeriod} />
+      <div role="radiogroup" aria-label="Вид журнала" className={styles.views}>
+        {VIEWS.map(v => (
+          <ChipButton key={v.value} role="radio" size="md" selected={view === v.value} onClick={() => setView(v.value)}>
+            {v.label}
+          </ChipButton>
+        ))}
+      </div>
+      {!grouped && <Select size="sm" aria-label="Сортировка" options={SORTS} value={sort} onChange={v => setSort(v as LedgerSort)} />}
+    </div>
+  );
+
   const nothing = data && data.balanceKop === 0 && data.items.length === 0 && data.groups.length === 0 && period === PERIODS[0].value && view === 'all';
 
   return (
     <CabinetPage
       title="Касса"
+      fill
       sub={`${periodLabel} · полный журнал движений`}
-      actions={
-        <Button variant="primary" size="sm" icon="plus" href={CABINET_ROUTES.ledgerNew} onClick={newEntry}>
-          Добавить запись
-        </Button>
-      }
     >
       <div className={styles.stats}>
         <Stat
@@ -154,15 +165,22 @@ export default function LedgerPage() {
           variant="hero"
           size="lg"
           label="Баланс кассы"
-          value={data ? money(data.balanceKop) : '—'}
+          loading={!data}
+          value={data ? money(data.balanceKop) : undefined}
           delta={summary ? `за неделю ${money(summary.week.netKop)}` : undefined}
+          action={
+            <Button variant="white" icon="plus" href={CABINET_ROUTES.ledgerNew} onClick={newEntry}>
+              Добавить запись
+            </Button>
+          }
         />
-        <Stat variant="paper" label={`Поступило · ${periodLabel}`} value={data ? money(data.totals.incomeKop) : '—'} tone="grass" />
-        <Stat variant="paper" label="Списано" value={data ? money(-data.totals.expenseKop) : '—'} tone="rose" />
+        <Stat variant="paper" label={`Поступило · ${periodLabel}`} loading={!data} value={data ? money(data.totals.incomeKop) : undefined} tone="grass" />
+        <Stat variant="paper" label="Списано" loading={!data} value={data ? money(-data.totals.expenseKop) : undefined} tone="rose" />
         <Stat
           variant="paper"
           label="Долги"
-          value={summary ? brKop(summary.debtsKop) : '—'}
+          loading={!summary}
+          value={summary ? brKop(summary.debtsKop) : undefined}
           delta={summary?.debtors ? `${summary.debtors} ${plural(summary.debtors, ['игрок', 'игрока', 'игроков'])}` : undefined}
           tone="amber"
         />
@@ -201,22 +219,6 @@ export default function LedgerPage() {
         </Card>
       ) : (
         <>
-          <div className={styles.filters}>
-            <Select size="sm" icon="calendar" aria-label="Период" options={PERIODS} value={period} onChange={setPeriod} />
-            <div role="radiogroup" aria-label="Вид журнала" className={styles.views}>
-              {VIEWS.map(v => (
-                <ChipButton key={v.value} role="radio" size="md" selected={view === v.value} onClick={() => setView(v.value)}>
-                  {v.label}
-                </ChipButton>
-              ))}
-            </div>
-            {!grouped && (
-              <div className={styles.sort}>
-                <Select size="sm" aria-label="Сортировка" options={SORTS} value={sort} onChange={v => setSort(v as LedgerSort)} />
-              </div>
-            )}
-          </div>
-
           {grouped ? (
             <Table
               variant="paper"
@@ -224,7 +226,12 @@ export default function LedgerPage() {
               columns={groupColumns}
               rows={data?.groups ?? []}
               rowKey={g => g.key}
-              empty={data ? `Нет записей за ${periodLabel}` : 'Загружаем…'}
+              loading={!data}
+              empty={`Нет записей за ${periodLabel}`}
+              toolbar={filters}
+              search={{ text: g => g.label }}
+              pageSize="fill"
+              countLabel={n => `${n} ${plural(n, ['строка', 'строки', 'строк'])}`}
             />
           ) : (
             <Table
@@ -234,7 +241,12 @@ export default function LedgerPage() {
               rows={data?.items ?? []}
               rowKey={e => e.id}
               dimRow={e => e.reversed}
-              empty={data ? `Нет записей за ${periodLabel}` : 'Загружаем…'}
+              loading={!data}
+              empty={`Нет записей за ${periodLabel}`}
+              toolbar={filters}
+              search={{ text: e => entryText(e) }}
+              pageSize="fill"
+              countLabel={n => `${n} ${plural(n, ['запись', 'записи', 'записей'])}`}
             />
           )}
         </>

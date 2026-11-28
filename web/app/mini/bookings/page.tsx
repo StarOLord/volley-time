@@ -11,6 +11,7 @@ import { Section } from '../_components/Section/Section';
 import { dowLabel, seatsWord } from '../mini.data';
 import { MINI_ROUTES, eventRoute } from '../routes';
 import styles from './Bookings.module.css';
+import { ListSkeleton } from '../../_components/LoadingBlocks/LoadingBlocks';
 
 const PAY_CHIP: Record<MyBooking['payStatus'], JSX.Element> = {
   subscription: <Chip tone="state">абонемент</Chip>,
@@ -77,7 +78,9 @@ export default function BookingsPage() {
           <EmptyState size="sm" icon="calendar" tone="rose" title="Не удалось загрузить записи" description={errorText(error)} actions={<Button size="sm" onClick={() => void upQ.refetch()}>Повторить</Button>} />
         </Card>
       ) : seg === 'up' ? (
-        !upQ.data ? null : up.length + wait.length === 0 ? (
+        !upQ.data ? (
+          <ListSkeleton lead="badge" rows={3} label="Загружаем записи" />
+        ) : up.length + wait.length === 0 ? (
           <Card variant="paper" className={styles.empty}>
             <EmptyState size="sm" icon="calendar" title="Записей нет" description="Запишитесь на тренировку на главной — она появится здесь." />
           </Card>
@@ -94,7 +97,7 @@ export default function BookingsPage() {
                       title={b.event.title}
                       sub={`${w.time} · ${b.event.venue?.name ?? b.org.name}`}
                       chevron
-                      onClick={() => router.push(eventRoute(b.eventId))}
+                      onClick={() => router.push(eventRoute(b.eventId, 'bookings'))}
                     />
                     <div className={styles.chips}>
                       {PAY_CHIP[b.payStatus]}
@@ -103,7 +106,7 @@ export default function BookingsPage() {
                     </div>
                     <div className={styles.actions}>
                       {b.payStatus === 'pending' ? (
-                        <Button size="sm" onClick={() => router.push(eventRoute(b.eventId))} className={styles.action}>
+                        <Button size="sm" onClick={() => router.push(eventRoute(b.eventId, 'bookings'))} className={styles.action}>
                           Оплатить {brKop(b.amountKop)}
                         </Button>
                       ) : null}
@@ -129,10 +132,10 @@ export default function BookingsPage() {
                         lead={<DateBadge dow={w.dow} day={w.day} label={w.label} />}
                         title={x.event.title}
                         sub={x.status === 'offered' ? 'Освободилось место — подтвердите' : `Вы ${x.ahead + 1}-й в очереди · уведомим`}
-                        onClick={() => router.push(eventRoute(x.eventId))}
+                        onClick={() => router.push(eventRoute(x.eventId, 'bookings'))}
                         meta={
                           x.status === 'offered' ? (
-                            <Button size="sm" onClick={() => router.push(eventRoute(x.eventId))}>
+                            <Button size="sm" onClick={() => router.push(eventRoute(x.eventId, 'bookings'))}>
                               Хочу войти
                             </Button>
                           ) : (
@@ -153,7 +156,9 @@ export default function BookingsPage() {
             ) : null}
           </>
         )
-      ) : !pastQ.data ? null : past.length === 0 ? (
+      ) : !pastQ.data ? (
+        <ListSkeleton lead="badge" rows={3} label="Загружаем прошедшие" />
+      ) : past.length === 0 ? (
         <Card variant="paper" className={styles.empty}>
           <EmptyState size="sm" icon="clock" title="Прошедших тренировок нет" />
         </Card>

@@ -1,0 +1,6 @@
+/* Ячейки таблицы игроков: основной текст — --fs-base (14, задаёт Table), второстепенный — --fs-sm (13). */
+.num,.debt,.credit{font-family:var(--f-num);font-weight:600;}
+.debt{color:var(--vt-rose);}
+.credit{color:var(--vt-grass);}
+.none{color:var(--vt-mute-2);}
+.muted{font-size:var(--fs-sm);color:var(--vt-mute-2);}

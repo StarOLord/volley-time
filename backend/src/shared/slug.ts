@@ -4,6 +4,17 @@
 export const SLUG_LIMITS = { min: 3, max: 32 };
 export const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
 
+/** Адреса сайта, которые не может занять группа: статичные разделы web/app (у Next они в приоритете
+ *  над /<slug> — группа с таким slug открыла бы чужую страницу) и служебные пути.
+ *  Новый раздел в web/app → добавить сюда и миграцией переименовать группы, которые его уже заняли.
+ *  Таблица reserved_slugs — дополнение к списку (заполняется миграцией 0015), не замена. */
+export const RESERVED_SLUGS: readonly string[] = [
+  // разделы web/app
+  'admin', 'cabinet', 'clubs', 'demo', 'login', 'mini', 'pay', 'players', 'privacy', 'terms',
+  // служебные и на будущее
+  'api', 'app', 'help', 'support', 'static', 'files', 'health', 'telegram', 'sitemap', 'robots',
+];
+
 const TRANSLIT: Record<string, string> = {
   а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l',
   м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh',

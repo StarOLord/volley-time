@@ -44,7 +44,7 @@ async function main() {
     server.post('/telegram/webhook', webhookCallback(bot, 'fastify', { secretToken: config.TELEGRAM_WEBHOOK_SECRET }));
     if (support) server.post('/telegram/support-webhook', webhookCallback(support, 'fastify', { secretToken: config.TELEGRAM_WEBHOOK_SECRET }));
     await server.listen({ port: config.BOT_PORT, host: '0.0.0.0' });
-    await bot.api.setWebhook(config.TELEGRAM_WEBHOOK_URL, { secret_token: config.TELEGRAM_WEBHOOK_SECRET, allowed_updates: ['message', 'callback_query'] });
+    await bot.api.setWebhook(config.TELEGRAM_WEBHOOK_URL, { secret_token: config.TELEGRAM_WEBHOOK_SECRET, allowed_updates: ['message', 'callback_query', 'my_chat_member'] });
     log.log(`webhook → ${config.TELEGRAM_WEBHOOK_URL}`);
     if (support) {
       const url = new URL('/telegram/support-webhook', config.TELEGRAM_WEBHOOK_URL).toString();
@@ -53,7 +53,7 @@ async function main() {
     }
   } else {
     await bot.api.deleteWebhook();
-    void bot.start({ allowed_updates: ['message', 'callback_query'], onStart: me => log.log(`polling as @${me.username}`) });
+    void bot.start({ allowed_updates: ['message', 'callback_query', 'my_chat_member'], onStart: me => log.log(`polling as @${me.username}`) });
     if (support) {
       await support.api.deleteWebhook();
       void support.start({ allowed_updates: ['message'], onStart: me => log.log(`support polling as @${me.username}`) });

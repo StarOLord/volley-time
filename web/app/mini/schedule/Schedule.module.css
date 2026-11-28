@@ -1,0 +1,18 @@
+/* Экран «Расписание»: переключатель, лента дней, игры дня карточками; «Мои записи» — по дням. */
+.empty{padding:24px 20px;}
+.strip{margin-top:12px;}
+
+.dayHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:20px 4px 8px;}
+.dayCount{font-size:var(--fs-xs);color:var(--vt-mute-2);}
+.cards{display:flex;flex-direction:column;gap:12px;}
+.dayEmpty{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;}
+.dayEmptyTitle{font-size:var(--fs-sm);font-weight:600;color:var(--vt-ink-3);}
+/* «Ближайшая — …» — строка под заголовком (длинная дата переносится), кнопка перехода — отдельно ниже */
+.dayEmptyNext{font-size:var(--fs-sm);color:var(--vt-mute);}
+.dayEmptyGo{margin-top:8px;}
+
+.chips{display:flex;gap:8px;margin-top:12px;}
+.group{margin-top:20px;}
+.groupHead{display:block;margin:0 4px 8px;}
+/* «Мои записи» пусто — карточка сразу под чипами (без заголовка дня), отступ как у ленты под переключателем */
+.mineEmpty{margin-top:12px;}

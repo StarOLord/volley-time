@@ -8,13 +8,14 @@ import { useCabinetOrgs } from '../../cabinet/org.store';
 import { MiniPage } from '../_components/MiniPage/MiniPage';
 import { MINI_ROUTES } from '../routes';
 import styles from './OrgGate.module.css';
+import { ListSkeleton } from '../../_components/LoadingBlocks/LoadingBlocks';
 
 /** Раздел организатора открыт только тому, кто управляет группой (owner / organizer из GET /me).
  *  Своей группы нет — экран «Создать группу» вместо чужих демо-данных; вернуться к играм — «Я игрок». */
 export default function OrgLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { orgs, isLoading, error } = useCabinetOrgs();
-  if (isLoading) return <MiniPage />;
+  if (isLoading) return <MiniPage><ListSkeleton lead="badge" rows={4} label="Загружаем группу" /></MiniPage>;
   if (orgs.length) return <>{children}</>;
   return (
     <MiniPage title="Организатор">

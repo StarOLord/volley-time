@@ -1,89 +1,119 @@
 /* ============================================================
-   Обзор кабинета (WebDashboard) — только раскладка.
+   Обзор кабинета — только раскладка (решение 27.11.2026, pages/cabinet.md → «Обзор»).
    Поверхности, цвета чисел и чипов — пропсы компонентов DS.
+   Широкий экран: страница не прокручивается — «Дела» доходят до низа окна, прокрутка внутри блока.
    ============================================================ */
 
-/* ---------- KPI ----------
-   С абонементами: герой «Касса» на 2 строки + 2 плитки сверху + абонементы на 2 колонки снизу.
-   Без абонементов: обе плитки растягиваются на 2 колонки — по одной в строке. */
-.kpi{
-  display:grid;
-  grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);
-  grid-template-rows:auto auto;
-  gap:16px;
+.page{display:flex;flex-direction:column;gap:16px;}
+/* Шапка страницы (TopBar) — 72, поля содержимого — 24 + 24 */
+@media (min-width:1025px) and (min-height:640px){
+  .page{height:calc(100dvh - 120px);}
 }
-.hero{grid-row:span 2;}
-.wide{grid-column:span 2;}
 
-/* ---------- Основная сетка ---------- */
-.main{
-  display:grid;
-  grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
-  gap:16px;
-  margin-top:16px;
-}
-.side{display:flex;flex-direction:column;gap:16px;min-width:0;}
+.notice{flex-shrink:0;}
+
+/* ---------- Плитки ---------- */
+.kpi{flex-shrink:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;}
+
+/* ---------- Дела + неделя ---------- */
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:16px;align-items:start;}
 
 /* Карточка секции */
 .panel{padding:20px;min-width:0;}
-.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;}
 .h{font-size:var(--fs-md);font-weight:700;letter-spacing:-.01em;}
-.count{margin-left:6px;font-size:var(--fs-xs);font-weight:600;color:var(--vt-amber-ink);}
-.sum{font-family:var(--f-num);font-size:var(--fs-xs);font-weight:600;color:var(--vt-grass);}
+.grow{flex:1;min-width:0;}
 
-/* ---------- Ближайшие события ---------- */
-.events{list-style:none;margin:14px 0 0;padding:0;}
-.event{
-  display:flex;align-items:center;gap:14px;
-  padding:12px 0;
-}
-.event + .event{border-top:1px solid var(--vt-bone-2);}
-.eventBody{flex:1;min-width:0;}
-.eventTop{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
-.eventName{font-family:var(--f-body);font-size:var(--fs-md);font-weight:600;}
-.eventFill{font-family:var(--f-num);font-size:var(--fs-xs);color:var(--vt-mute-2);flex-shrink:0;}
-.eventMeta{margin-top:2px;font-size:var(--fs-xs);color:var(--vt-mute-2);}
-.meter{margin-top:8px;}
-.eventSide{
-  display:flex;flex-direction:column;align-items:flex-end;gap:6px;
-  min-width:132px;
-}
+/* ---------- Дела ---------- */
+/* По содержимому, но не ниже окна: дальше прокрутка внутри */
+.tasks{display:flex;flex-direction:column;max-height:100%;min-height:0;overflow:hidden;}
+.tasksHead{flex-shrink:0;padding:20px 20px 4px;}
+.lead{margin-top:4px;font-size:var(--fs-base);color:var(--vt-mute-2);}
+.tasksBody{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 20px;}
+.skList{margin-top:12px;}
 
-/* ---------- Платежи ---------- */
-.payments{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;}
-.payment{
+/* Группа — серая подложка, строки — белые карточки внутри, между группами 12 */
+.groups{display:flex;flex-direction:column;gap:12px;margin-top:12px;}
+.group{padding:12px;}
+.groupHead{display:flex;align-items:center;gap:10px;padding:2px 4px 10px;}
+.groupTitle{font-size:var(--fs-base);font-weight:700;}
+.groupAside{display:flex;align-items:center;gap:10px;margin-left:auto;}
+.groupSum{font-family:var(--f-num);font-size:var(--fs-sm);font-weight:700;color:var(--vt-ink-3);}
+.groupList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;}
+.row{
   display:flex;align-items:center;gap:10px;
-  padding:8px 10px;
-  border-radius:var(--r-sm);
-  background:var(--vt-bone);
+  padding:10px 12px;border-radius:var(--r-btn);background:var(--vt-paper);
+  /* белая строка на серой подложке: контролы внутри — серые, как на холсте (Card paper) */
+  --vt-ctl:var(--vt-bone);--vt-ctl-hover:var(--vt-bone-2);--vt-ctl-lift:none;--vt-ctl-chip:var(--vt-bone-2);--vt-ctl-track:var(--vt-bone-2);
 }
+.rowTitle{display:block;font-size:var(--fs-sm);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rowSub{display:block;font-size:var(--fs-xs);color:var(--vt-mute-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.amount{font-family:var(--f-num);font-weight:700;color:var(--vt-ink);}
+.rowActions{display:flex;flex-shrink:0;align-items:center;gap:6px;}
+/* Уход сделанного — анимация в useLeaveAnimation; здесь только блокировка */
+.leaving{pointer-events:none;overflow:hidden;}
+
+/* Дел нет: мяч в пунктирном круге, всё серое; чуть покачивается */
+.clear{display:flex;flex-direction:column;align-items:center;text-align:center;padding:28px 16px 12px;}
+.clearArt{position:relative;display:flex;align-items:center;justify-content:center;width:96px;height:96px;border-radius:var(--r-pill);background:var(--vt-bone);}
+.clearRing{position:absolute;inset:-10px;border:1px dashed var(--vt-stroke);border-radius:var(--r-pill);animation:clearSpin 24s linear infinite;}
+.clearBall{color:var(--vt-mute);animation:clearBob 3.2s ease-in-out infinite;}
+.clearBadge{position:absolute;right:-2px;bottom:-2px;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:var(--r-pill);background:var(--vt-paper);color:var(--vt-grass);box-shadow:0 0 0 2px var(--vt-paper),inset 0 0 0 1px var(--vt-bone-2);}
+.clearTitle{margin-top:24px;font-size:var(--fs-lg);font-weight:700;}
+.clearText{max-width:340px;margin-top:6px;font-size:var(--fs-sm);line-height:1.5;color:var(--vt-mute-2);}
+.clearTally{max-width:380px;margin-top:16px;padding-top:14px;border-top:1px solid var(--vt-bone-2);font-size:var(--fs-sm);line-height:1.5;color:var(--vt-ink-3);}
+@keyframes clearBob{0%,100%{transform:translateY(0) rotate(0);}50%{transform:translateY(-4px) rotate(-12deg);}}
+@keyframes clearSpin{to{transform:rotate(360deg);}}
+@media (prefers-reduced-motion:reduce){.clearBall,.clearRing{animation:none;}}
+
+/* ---------- Неделя ---------- */
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px;}
+.day{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 10px;border-radius:var(--r-btn);cursor:pointer;}
+@media (hover:hover){.day:hover{background:var(--vt-bone);}}
+.day:focus-visible{border-radius:var(--r-btn);}
+.daySel,.daySel:hover{background:var(--vt-blue-soft-tile);}
+.dayDow{font-size:var(--fs-xs);color:var(--vt-mute-2);}
+.dayNum{font-family:var(--f-num);font-size:var(--fs-lg);font-weight:600;}
+.dot{width:8px;height:8px;border-radius:var(--r-pill);flex-shrink:0;}
+.dotFlame{background:var(--vt-flame);}
+.dotGrass{background:var(--vt-grass);}
+.dotAmber{background:var(--vt-amber);}
+.dotRose{background:var(--vt-rose);}
+.dotNone{background:var(--vt-stroke);}
+.dayList{list-style:none;margin:10px -10px 0;padding:0;display:flex;flex-direction:column;gap:2px;}
+.dayRow{display:flex;align-items:center;gap:12px;padding:10px;border-radius:var(--r-btn);color:var(--vt-ink);text-decoration:none;transition:background .15s ease;}
+@media (hover:hover){.dayRow:hover{background:var(--vt-bone);}}
+.dayRow:focus-visible{border-radius:var(--r-btn);}
+.dayTime{flex-shrink:0;width:44px;font-family:var(--f-num);font-size:var(--fs-sm);font-weight:600;}
+.fill{flex-shrink:0;display:flex;align-items:center;gap:6px;font-family:var(--f-num);font-size:var(--fs-sm);font-weight:600;color:var(--vt-ink-3);}
+.dayEmpty{margin-top:16px;font-size:var(--fs-sm);color:var(--vt-mute-2);}
+
+/* ---------- Платежи (касса) ---------- */
+.count{margin-left:6px;font-size:var(--fs-xs);font-weight:600;color:var(--vt-amber-ink);}
+.payments{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;}
+.payment{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r-sm);background:var(--vt-bone);}
 .payBody{flex:1;min-width:0;}
 .payName{font-size:var(--fs-sm);font-weight:600;}
 .payMeta{font-size:var(--fs-2xs);color:var(--vt-mute-2);}
 .payDue{font-family:var(--f-num);font-size:var(--fs-sm);font-weight:700;flex-shrink:0;}
 .hint{margin-top:4px;font-size:var(--fs-xs);color:var(--vt-mute-2);}
 .empty{margin-top:14px;font-size:var(--fs-sm);color:var(--vt-mute-2);}
-
-/* ---------- Касса за 4 недели ---------- */
-.chart{margin-top:16px;}
+.emptyState{margin-top:14px;}
 
 /* ---------- Адаптив ---------- */
 @media (max-width:1180px){
-  .kpi{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;}
-  .hero{grid-row:auto;grid-column:span 2;}
-  .main{grid-template-columns:minmax(0,1fr);}
+  .kpi{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:1024px){
+  .main{grid-template-columns:minmax(0,1fr);grid-template-rows:none;}
+  .tasks{max-height:640px;}
 }
 @media (max-width:720px){
-  .kpi{grid-template-columns:minmax(0,1fr);}
-  .hero,.wide{grid-column:auto;}
-  .event{flex-wrap:wrap;}
-  .eventSide{
-    flex-direction:row;flex-wrap:wrap;align-items:center;
-    min-width:0;width:100%;
-    padding-left:56px;
-  }
+  .kpi{gap:10px;}
+  .groupHead{flex-wrap:wrap;}
+  .groupTitle{flex:1;min-width:0;}
+  /* Действия переносятся под имя, только если им не хватает места (оплата с чеком) */
+  .row{flex-wrap:wrap;}
+  .row .grow{min-width:110px;}
+  .rowActions{margin-left:auto;}
 }
-.emptyState{margin-top:14px;}
-
-/* Баннер доступа (бесплатный период, мало credits) — над KPI */
-.notice{margin-bottom:16px;}

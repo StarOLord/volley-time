@@ -12,7 +12,7 @@ export interface SideNavItem {
   /** Иконка из набора макета, 16px. */
   icon: IconName;
   href: string;
-  /** Текущий раздел: тёмная плашка и aria-current="page". */
+  /** Текущий раздел: блёкло-синяя плашка и aria-current="page". */
   active?: boolean;
   /** Справа от подписи: счётчик, чип. */
   badge?: ReactNode;

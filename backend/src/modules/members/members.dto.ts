@@ -1,7 +1,9 @@
 import { createZodDto } from '../../shared/dto';
 import { z } from 'zod';
 
-export const MEMBER_TABS = ['all', 'active', 'request', 'guest', 'blocked'] as const;
+/** any — весь видимый состав (участники, заявки, заблокированные) одним ответом: кабинет делит его сам
+ *  (заявки — карточкой над таблицей, заблокированные — внизу «Всех», 26.11.2026). */
+export const MEMBER_TABS = ['all', 'active', 'request', 'guest', 'blocked', 'any'] as const;
 export type MemberTab = (typeof MEMBER_TABS)[number];
 
 export class MembersQueryDto extends createZodDto(z.object({ tab: z.enum(MEMBER_TABS).default('all') })) {}
@@ -20,12 +22,35 @@ export const MemberSchema = z.object({
   joinedVia: z.string(),
   requestedAt: z.string().nullable(),
   joinedAt: z.string().nullable(),
+  /** Предоплата игрока: оплатил запись и отменил её сам — деньги у организатора, спишутся при следующей оплате. */
+  creditKop: z.number().int(),
 });
 
 export class MembersResponseDto extends createZodDto(
   z.object({
     items: z.array(MemberSchema),
     counts: z.object({ all: z.number(), active: z.number(), request: z.number(), guest: z.number(), blocked: z.number() }),
+  }),
+) {}
+
+/** Записи игрока на события группы — окно игрока в кабинете (26.11.2026): посещения, неявки, отмены. */
+export class MemberBookingsDto extends createZodDto(
+  z.object({
+    items: z.array(
+      z.object({
+        id: z.string().uuid(),
+        eventId: z.string().uuid(),
+        title: z.string(),
+        startsAt: z.string(),
+        seats: z.number().int(),
+        /** active — записан (игра впереди или не отмечен), attended — пришёл, no_show — не пришёл, cancelled — отменил. */
+        status: z.enum(['active', 'cancelled', 'no_show', 'attended']),
+        payStatus: z.enum(['pending', 'paid', 'subscription', 'refunded']),
+        amountKop: z.number().int(),
+        /** Событие отменено организатором. */
+        eventCancelled: z.boolean(),
+      }),
+    ),
   }),
 ) {}
 

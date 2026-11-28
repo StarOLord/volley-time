@@ -10,6 +10,7 @@ import { agoLabel, initialsOf, toneOf } from '../../_lib/api/format';
 import { ADMIN_ROUTES, ATTACHMENT_LABEL, dateTimeLabel, SUPPORT_STATUS } from '../admin.data';
 import styles from './Support.module.css';
 import admin from '../Admin.module.css';
+import { CardsSkeleton } from '../../_components/LoadingBlocks/LoadingBlocks';
 
 const tabs = (c: SupportCounts | undefined): { value: SupportFilter; label: string }[] => {
   const n = (v: number | undefined) => (v ? ` · ${v}` : '');
@@ -100,12 +101,14 @@ export default function AdminSupportPage() {
             <ThreadCard key={t.id} t={t} />
           ))}
         </div>
+      ) : list.isLoading ? (
+        <CardsSkeleton count={4} columns={2} label="Загружаем обращения" />
       ) : (
         <Card variant="paper" className={admin.emptyCard}>
           <EmptyState
             icon="chat"
-            title={list.isLoading ? 'Загружаем…' : query ? 'Никого не нашли' : status === 'open' ? 'Открытых обращений нет' : 'Обращений нет'}
-            description={list.isLoading || query ? undefined : 'Когда пользователь напишет боту, обращение появится здесь, а вам придёт уведомление в Telegram.'}
+            title={query ? 'Никого не нашли' : status === 'open' ? 'Открытых обращений нет' : 'Обращений нет'}
+            description={query ? undefined : 'Когда пользователь напишет боту, обращение появится здесь, а вам придёт уведомление в Telegram.'}
           />
         </Card>
       )}

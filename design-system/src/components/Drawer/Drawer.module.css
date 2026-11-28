@@ -1,0 +1,45 @@
+/* Боковая панель справа. Слой и подложка — как у Dialog; панель — подложка продуктового экрана (--r-panel). */
+.layer{position:fixed;inset:0;z-index:90;}
+
+.scrim{
+  position:absolute;inset:0;
+  background:var(--vt-scrim);
+  -webkit-backdrop-filter:blur(var(--vt-scrim-blur));
+  backdrop-filter:blur(var(--vt-scrim-blur));
+  animation:drawer-fade .14s ease-out;
+}
+
+/* Плавающая панель с полями 12 от краёв окна; ширина до 480 */
+.panel{
+  position:absolute;top:12px;right:12px;bottom:12px;
+  width:min(calc(100% - 24px), 480px);
+  display:flex;flex-direction:column;
+  background:var(--vt-paper);color:var(--vt-ink);
+  border:1px solid var(--vt-stroke);
+  border-radius:var(--r-panel);
+  box-shadow:var(--vt-modal-shadow);
+  overflow:hidden;
+  animation:drawer-in .2s ease-out;
+}
+.panel:focus{outline:none;}
+
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 20px 12px 24px;}
+.title{margin:0;font-family:var(--f-body);font-weight:700;font-size:var(--fs-xl);line-height:1.25;}
+.headActions{display:flex;flex-shrink:0;align-items:center;gap:8px;}
+.toolbar{padding:0 24px 12px;}
+.body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 24px 24px;}
+
+/* Телефон: панель во весь экран с полями 8 */
+@media (max-width:520px){
+  .panel{top:8px;right:8px;bottom:8px;width:calc(100% - 16px);}
+  .head{padding:16px 16px 10px 20px;}
+  .toolbar{padding:0 20px 10px;}
+  .body{padding:4px 20px 20px;}
+}
+
+@keyframes drawer-fade{from{opacity:0;}to{opacity:1;}}
+@keyframes drawer-in{from{opacity:0;transform:translateX(24px);}to{opacity:1;transform:none;}}
+
+@media (prefers-reduced-motion: reduce){
+  .scrim,.panel{animation:none;}
+}

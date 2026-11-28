@@ -2,15 +2,18 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { Card } from './Card';
 import { Button } from '../Button/Button';
 import { Chip } from '../Chip/Chip';
+import { Toggle } from '../Toggle/Toggle';
+import { RadioCard } from '../RadioCard/RadioCard';
 
 const meta: Meta<typeof Card> = {
   title: 'Компоненты/Card',
   component: Card,
   args: { variant: 'tone', radius: 'card', children: 'Тон', style: { padding: 16, minWidth: 160 } },
   argTypes: {
-    variant: { control: 'select', options: ['tone', 'raised', 'hero', 'warm', 'cool', 'night', 'paper'] },
+    variant: { control: 'select', options: ['tone', 'raised', 'hero', 'warm', 'cool', 'amber', 'night', 'paper'] },
     radius: { control: 'select', options: ['btn', 'tile', 'card', 'block', 'stage', 'banner', 'band'] },
     float: { control: 'boolean' },
+    inset: { control: 'boolean' },
   },
 };
 export default meta;
@@ -22,6 +25,21 @@ export const Raised: Story = { args: { variant: 'raised', children: 'Припо�
 export const Hero: Story = { args: { variant: 'hero', children: 'Акцент — один на экран' } };
 export const Float: Story = { args: { variant: 'raised', float: true, children: 'Парит над контентом' } };
 
+/** inset: поле 8, строки-контролы внутри — радиус концентричен подложке. */
+export const Inset: Story = {
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 12, width: 360, padding: 16, background: 'var(--vt-bone)' }}>
+      <Card variant="paper" inset>
+        <Toggle label="Напоминать о записи" description="Сообщение с кнопками «Подтверждаю» и «Не смогу»" checked onChange={() => undefined} />
+      </Card>
+      <Card variant="paper" inset style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <RadioCard label="За 2 часа" description="Успеете собраться" checked onChange={() => undefined} />
+        <RadioCard label="За час" description="Если площадка рядом" checked={false} onChange={() => undefined} />
+      </Card>
+    </div>
+  ),
+};
+
 export const Radii: Story = {
   render: () => (
     <div style={{ display: 'flex', gap: 12, alignItems: 'flex-end', flexWrap: 'wrap' }}>
@@ -32,11 +50,11 @@ export const Radii: Story = {
   ),
 };
 
-/** Тест «серое на сером»: те же контролы на шести поверхностях. */
+/** Тест «серое на сером»: те же контролы на семи поверхностях. */
 export const SurfaceAwareControls: Story = {
   render: () => (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 220px)', gap: 16 }}>
-      {(['tone', 'warm', 'cool', 'raised', 'hero', 'night'] as const).map(v => (
+      {(['tone', 'warm', 'cool', 'amber', 'raised', 'hero', 'night'] as const).map(v => (
         <Card key={v} variant={v} style={{ padding: 16, display: 'flex', flexDirection: 'column', gap: 12 }}>
           <b style={{ fontSize: 'var(--fs-sm)' }}>{v}</b>
           <div style={{ display: 'flex', gap: 8 }}>
@@ -49,6 +67,17 @@ export const SurfaceAwareControls: Story = {
           </div>
         </Card>
       ))}
+    </div>
+  ),
+};
+
+/** Серая плитка-ссылка на белом: под курсором темнеет (плашка Credits в сайдбаре кабинета). */
+export const Hover: Story = {
+  render: () => (
+    <div style={{ background: 'var(--vt-paper)', padding: 24 }}>
+      <Card as="a" {...{ href: '#' }} variant="tone" radius="tile" hover style={{ display: 'block', padding: '12px 14px', color: 'var(--vt-ink)' }}>
+        Credits · 32 осталось
+      </Card>
     </div>
   ),
 };

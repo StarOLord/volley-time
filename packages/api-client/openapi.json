@@ -527,7 +527,8 @@
                 "active",
                 "request",
                 "guest",
-                "blocked"
+                "blocked",
+                "any"
               ]
             }
           },
@@ -549,6 +550,46 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MembersResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "members"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/members/{userId}/bookings": {
+      "get": {
+        "operationId": "MembersController_bookings",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "id организации"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MemberBookingsDto"
                 }
               }
             }
@@ -1237,6 +1278,159 @@
         ]
       }
     },
+    "/api/v1/orgs/{id}/coaches": {
+      "get": {
+        "operationId": "CoachesController_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "id организации"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoachesDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "coaches"
+        ]
+      },
+      "post": {
+        "operationId": "CoachesController_create",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "id организации"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoachInputDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoachDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "coaches"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/coaches/{coachId}": {
+      "patch": {
+        "operationId": "CoachesController_update",
+        "parameters": [
+          {
+            "name": "coachId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "id организации"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CoachPatchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CoachDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "coaches"
+        ]
+      },
+      "delete": {
+        "operationId": "CoachesController_remove",
+        "parameters": [
+          {
+            "name": "coachId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "id организации"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "coaches"
+        ]
+      }
+    },
     "/api/v1/orgs/{id}/events": {
       "get": {
         "operationId": "EventsController_list",
@@ -1556,6 +1750,38 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/EventDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "events"
+        ]
+      }
+    },
+    "/api/v1/events/{id}/players": {
+      "get": {
+        "operationId": "EventsController_players",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "id события"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPlayersDto"
                 }
               }
             }
@@ -2015,6 +2241,38 @@
         ]
       }
     },
+    "/api/v1/bookings/{id}/payments/credit": {
+      "post": {
+        "operationId": "PaymentsController_payFromCredit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "id записи"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayFromCreditResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "payments"
+        ]
+      }
+    },
     "/api/v1/me/receipts": {
       "post": {
         "operationId": "PaymentsController_uploadReceipt",
@@ -2054,6 +2312,27 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ReceiptUploadedDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/api/v1/me/receipts/bot": {
+      "get": {
+        "operationId": "PaymentsController_botReceipt",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BotReceiptDto"
                 }
               }
             }
@@ -2453,7 +2732,8 @@
                 "active",
                 "expiring",
                 "expired",
-                "pending"
+                "pending",
+                "queued"
               ]
             }
           },
@@ -2514,7 +2794,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PurchaseResponseDto"
+                  "$ref": "#/components/schemas/IssueResponseDto"
                 }
               }
             }
@@ -4499,6 +4779,39 @@
         ]
       }
     },
+    "/api/v1/changelog": {
+      "get": {
+        "operationId": "ChangelogController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangelogDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "changelog"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "HealthController_health",
@@ -4720,6 +5033,9 @@
                     "null"
                   ]
                 },
+                "city": {
+                  "type": "string"
+                },
                 "players": {
                   "type": "integer",
                   "minimum": -9007199254740991,
@@ -4735,6 +5051,7 @@
                 "name",
                 "role",
                 "logoUrl",
+                "city",
                 "players",
                 "blocked"
               ]
@@ -5158,6 +5475,49 @@
             "required": [
               "telegram"
             ]
+          },
+          "notify": {
+            "type": "object",
+            "properties": {
+              "newEvent": {
+                "type": "boolean",
+                "description": "Игрокам: опубликована новая тренировка или серия"
+              },
+              "reminder2h": {
+                "type": "boolean",
+                "description": "Игрокам: напоминание за 2 ч до начала"
+              },
+              "memberJoined": {
+                "type": "boolean",
+                "description": "Организаторам: игрок вступил в группу"
+              },
+              "eventSummary": {
+                "type": "boolean",
+                "description": "Организаторам: итог тренировки"
+              },
+              "weeklyReport": {
+                "type": "boolean",
+                "description": "Организаторам: еженедельный отчёт"
+              },
+              "subLastSession": {
+                "type": "boolean",
+                "description": "Игрокам: в абонементе осталась одна тренировка, следующего нет (через 2 ч после списания предпоследней)"
+              },
+              "debtReminder": {
+                "type": "boolean",
+                "description": "Игрокам: тренировка не оплачена (через сутки после начала, один раз)"
+              }
+            },
+            "required": [
+              "newEvent",
+              "reminder2h",
+              "memberJoined",
+              "eventSummary",
+              "weeklyReport",
+              "subLastSession",
+              "debtReminder"
+            ],
+            "description": "Уведомления в бот, которые группа включает и выключает; выключенное остаётся в ленте"
           }
         },
         "required": [
@@ -5167,7 +5527,8 @@
           "paymentMethods",
           "transferDetails",
           "erip",
-          "notifyOrganizers"
+          "notifyOrganizers",
+          "notify"
         ]
       },
       "UpdateOrgSettingsDto": {
@@ -5256,6 +5617,39 @@
             "required": [
               "telegram"
             ]
+          },
+          "notify": {
+            "type": "object",
+            "properties": {
+              "newEvent": {
+                "type": "boolean",
+                "description": "Игрокам: опубликована новая тренировка или серия"
+              },
+              "reminder2h": {
+                "type": "boolean",
+                "description": "Игрокам: напоминание за 2 ч до начала"
+              },
+              "memberJoined": {
+                "type": "boolean",
+                "description": "Организаторам: игрок вступил в группу"
+              },
+              "eventSummary": {
+                "type": "boolean",
+                "description": "Организаторам: итог тренировки"
+              },
+              "weeklyReport": {
+                "type": "boolean",
+                "description": "Организаторам: еженедельный отчёт"
+              },
+              "subLastSession": {
+                "type": "boolean",
+                "description": "Игрокам: в абонементе осталась одна тренировка, следующего нет (через 2 ч после списания предпоследней)"
+              },
+              "debtReminder": {
+                "type": "boolean",
+                "description": "Игрокам: тренировка не оплачена (через сутки после начала, один раз)"
+              }
+            }
           }
         }
       },
@@ -5386,6 +5780,11 @@
                     "string",
                     "null"
                   ]
+                },
+                "creditKop": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
                 }
               },
               "required": [
@@ -5399,7 +5798,8 @@
                 "status",
                 "joinedVia",
                 "requestedAt",
-                "joinedAt"
+                "joinedAt",
+                "creditKop"
               ]
             }
           },
@@ -5434,6 +5834,80 @@
         "required": [
           "items",
           "counts"
+        ]
+      },
+      "MemberBookingsDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "eventId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "startsAt": {
+                  "type": "string"
+                },
+                "seats": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "active",
+                    "cancelled",
+                    "no_show",
+                    "attended"
+                  ]
+                },
+                "payStatus": {
+                  "type": "string",
+                  "enum": [
+                    "pending",
+                    "paid",
+                    "subscription",
+                    "refunded"
+                  ]
+                },
+                "amountKop": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "eventCancelled": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "eventId",
+                "title",
+                "startsAt",
+                "seats",
+                "status",
+                "payStatus",
+                "amountKop",
+                "eventCancelled"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "SetRoleDto": {
@@ -5616,6 +6090,11 @@
             "items": {
               "type": "object",
               "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
                 "slug": {
                   "type": "string"
                 },
@@ -5712,6 +6191,7 @@
                 }
               },
               "required": [
+                "id",
                 "slug",
                 "name",
                 "city",
@@ -5969,6 +6449,18 @@
                     "null"
                   ]
                 },
+                "coach": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "priceKop": {
                   "type": "integer",
                   "minimum": -9007199254740991,
@@ -5999,6 +6491,8 @@
                 "startsAt",
                 "durationMin",
                 "venue",
+                "coach",
+                "note",
                 "priceKop",
                 "capacity",
                 "taken",
@@ -6273,6 +6767,143 @@
           }
         }
       },
+      "CoachesDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "userId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "photoUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "userId",
+                "photoUrl"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CoachInputDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "userId": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "CoachDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "photoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "userId",
+          "photoUrl"
+        ]
+      },
+      "CoachPatchDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "userId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
       "EventsResponseDto": {
         "type": "object",
         "properties": {
@@ -6346,6 +6977,43 @@
                     {
                       "type": "null"
                     }
+                  ]
+                },
+                "coach": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "photoUrl": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "name",
+                        "photoUrl"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
                   ]
                 },
                 "capacity": {
@@ -6475,6 +7143,20 @@
                         },
                         "paymentPending": {
                           "type": "boolean"
+                        },
+                        "attendance": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "attended",
+                                "no_show"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
                         }
                       },
                       "required": [
@@ -6484,13 +7166,19 @@
                         "confirmed",
                         "amountKop",
                         "dueKop",
-                        "paymentPending"
+                        "paymentPending",
+                        "attendance"
                       ]
                     },
                     {
                       "type": "null"
                     }
                   ]
+                },
+                "myCreditKop": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
                 },
                 "myWaitlist": {
                   "anyOf": [
@@ -6546,6 +7234,8 @@
                 "durationMin",
                 "timezone",
                 "venue",
+                "coach",
+                "note",
                 "capacity",
                 "seatsTaken",
                 "seatsHeld",
@@ -6565,6 +7255,7 @@
                 "cancelReason",
                 "version",
                 "myBooking",
+                "myCreditKop",
                 "myWaitlist"
               ]
             }
@@ -6634,6 +7325,31 @@
                 "type": "string",
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coachId": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "default": null,
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
               },
               {
                 "type": "null"
@@ -6797,6 +7513,43 @@
                   }
                 ]
               },
+              "coach": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "photoUrl": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "photoUrl"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "capacity": {
                 "type": "integer",
                 "minimum": -9007199254740991,
@@ -6924,6 +7677,20 @@
                       },
                       "paymentPending": {
                         "type": "boolean"
+                      },
+                      "attendance": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "attended",
+                              "no_show"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
                     },
                     "required": [
@@ -6933,13 +7700,19 @@
                       "confirmed",
                       "amountKop",
                       "dueKop",
-                      "paymentPending"
+                      "paymentPending",
+                      "attendance"
                     ]
                   },
                   {
                     "type": "null"
                   }
                 ]
+              },
+              "myCreditKop": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
               },
               "myWaitlist": {
                 "anyOf": [
@@ -6995,6 +7768,8 @@
               "durationMin",
               "timezone",
               "venue",
+              "coach",
+              "note",
               "capacity",
               "seatsTaken",
               "seatsHeld",
@@ -7014,6 +7789,7 @@
               "cancelReason",
               "version",
               "myBooking",
+              "myCreditKop",
               "myWaitlist"
             ]
           },
@@ -7106,6 +7882,47 @@
                   "name",
                   "address"
                 ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coach": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "photoUrl": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "photoUrl"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
               },
               {
                 "type": "null"
@@ -7247,6 +8064,20 @@
                   },
                   "paymentPending": {
                     "type": "boolean"
+                  },
+                  "attendance": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "attended",
+                          "no_show"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -7256,13 +8087,19 @@
                   "confirmed",
                   "amountKop",
                   "dueKop",
-                  "paymentPending"
+                  "paymentPending",
+                  "attendance"
                 ]
               },
               {
                 "type": "null"
               }
             ]
+          },
+          "myCreditKop": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
           },
           "myWaitlist": {
             "anyOf": [
@@ -7318,6 +8155,8 @@
           "durationMin",
           "timezone",
           "venue",
+          "coach",
+          "note",
           "capacity",
           "seatsTaken",
           "seatsHeld",
@@ -7337,6 +8176,7 @@
           "cancelReason",
           "version",
           "myBooking",
+          "myCreditKop",
           "myWaitlist"
         ]
       },
@@ -7362,12 +8202,34 @@
             "maximum": 1440
           },
           "venueId": {
-            "default": null,
             "anyOf": [
               {
                 "type": "string",
                 "format": "uuid",
                 "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "coachId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 300
               },
               {
                 "type": "null"
@@ -7395,13 +8257,11 @@
             "maximum": 10080
           },
           "closeBeforeMin": {
-            "default": 120,
             "type": "integer",
             "minimum": 0,
             "maximum": 10080
           },
           "openBeforeMin": {
-            "default": null,
             "anyOf": [
               {
                 "type": "integer",
@@ -7431,6 +8291,51 @@
             ]
           }
         }
+      },
+      "EventPlayersDto": {
+        "type": "object",
+        "properties": {
+          "players": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "photoUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "seats": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "me": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "userId",
+                "name",
+                "photoUrl",
+                "seats",
+                "me"
+              ]
+            }
+          }
+        },
+        "required": [
+          "players"
+        ]
       },
       "RosterDto": {
         "type": "object",
@@ -7985,6 +8890,18 @@
                         }
                       ]
                     },
+                    "coach": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "note": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "cancelUntil": {
                       "type": "string"
                     }
@@ -7997,6 +8914,8 @@
                     "status",
                     "priceKop",
                     "venue",
+                    "coach",
+                    "note",
                     "cancelUntil"
                   ]
                 },
@@ -8266,7 +9185,8 @@
               "cash",
               "transfer",
               "erip",
-              "card"
+              "card",
+              "balance"
             ]
           },
           "amountKop": {
@@ -8361,6 +9281,160 @@
           "created"
         ]
       },
+      "PayFromCreditResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "orgId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "booking",
+              "subscription",
+              "credits"
+            ]
+          },
+          "bookingId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subscriptionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "cash",
+              "transfer",
+              "erip",
+              "card",
+              "balance"
+            ]
+          },
+          "amountKop": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "created",
+              "pending",
+              "succeeded",
+              "failed",
+              "refunded"
+            ]
+          },
+          "confirmedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rejectReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refundedAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refundDueAt": {
+            "description": "Деньги нужно вернуть игроку: событие отменено (только у подтверждённых)",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "online": {
+            "type": "boolean",
+            "description": "Платёж через провайдера (bePaid): возврат — автоматически"
+          },
+          "hasReceipt": {
+            "type": "boolean",
+            "description": "Игрок прикрепил чек — GET /payments/:id/receipt"
+          },
+          "dueKop": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Осталось оплатить после списания"
+          }
+        },
+        "required": [
+          "id",
+          "orgId",
+          "userId",
+          "purpose",
+          "bookingId",
+          "subscriptionId",
+          "method",
+          "amountKop",
+          "status",
+          "confirmedAt",
+          "rejectReason",
+          "refundedAt",
+          "refundDueAt",
+          "createdAt",
+          "online",
+          "hasReceipt",
+          "dueKop"
+        ]
+      },
       "ReceiptUploadedDto": {
         "type": "object",
         "properties": {
@@ -8370,6 +9444,65 @@
         },
         "required": [
           "receiptKey"
+        ]
+      },
+      "BotReceiptDto": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "receiptKey": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "receivedAt": {
+                    "type": "string"
+                  },
+                  "usedAt": {
+                    "description": "Чек уже ушёл в платёж (бот отправил сам или игрок выбрал запись)",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "bookingId": {
+                    "description": "Запись, за которую ушёл чек",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "subscriptionId": {
+                    "description": "Абонемент, за который ушёл чек",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "receiptKey",
+                  "type",
+                  "receivedAt",
+                  "usedAt",
+                  "bookingId",
+                  "subscriptionId"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Последний свежий чек, присланный боту (до 2 ч); null — нет"
+          }
+        },
+        "required": [
+          "receipt"
         ]
       },
       "PaymentsListDto": {
@@ -8433,7 +9566,8 @@
                     "cash",
                     "transfer",
                     "erip",
-                    "card"
+                    "card",
+                    "balance"
                   ]
                 },
                 "amountKop": {
@@ -8649,7 +9783,8 @@
               "cash",
               "transfer",
               "erip",
-              "card"
+              "card",
+              "balance"
             ]
           },
           "amountKop": {
@@ -9167,7 +10302,8 @@
                   "cash",
                   "transfer",
                   "erip",
-                  "card"
+                  "card",
+                  "balance"
                 ]
               },
               "amountKop": {
@@ -9327,6 +10463,7 @@
                   "type": "string",
                   "enum": [
                     "pending",
+                    "queued",
                     "active",
                     "expiring",
                     "expired",
@@ -9456,19 +10593,170 @@
             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
           },
           "method": {
+            "description": "Есть — оплата принята сразу (платёж и приход в кассу); нет — абонемент начислен без оплаты",
             "type": "string",
             "enum": [
               "cash",
               "transfer",
               "erip"
-            ],
-            "description": "Наличные, перевод и свой ЕРИП организации — подтверждает организатор; карта — через bePaid"
+            ]
           }
         },
         "required": [
           "userId",
-          "planId",
-          "method"
+          "planId"
+        ]
+      },
+      "IssueResponseDto": {
+        "type": "object",
+        "properties": {
+          "subscriptionId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+          },
+          "payment": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "userId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "enum": [
+                      "booking",
+                      "subscription",
+                      "credits"
+                    ]
+                  },
+                  "bookingId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "subscriptionId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "cash",
+                      "transfer",
+                      "erip",
+                      "card",
+                      "balance"
+                    ]
+                  },
+                  "amountKop": {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "created",
+                      "pending",
+                      "succeeded",
+                      "failed",
+                      "refunded"
+                    ]
+                  },
+                  "confirmedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "rejectReason": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "refundedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "refundDueAt": {
+                    "description": "Деньги нужно вернуть игроку: событие отменено (только у подтверждённых)",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "createdAt": {
+                    "type": "string"
+                  },
+                  "online": {
+                    "type": "boolean",
+                    "description": "Платёж через провайдера (bePaid): возврат — автоматически"
+                  },
+                  "hasReceipt": {
+                    "type": "boolean",
+                    "description": "Игрок прикрепил чек — GET /payments/:id/receipt"
+                  }
+                },
+                "required": [
+                  "id",
+                  "orgId",
+                  "userId",
+                  "purpose",
+                  "bookingId",
+                  "subscriptionId",
+                  "method",
+                  "amountKop",
+                  "status",
+                  "confirmedAt",
+                  "rejectReason",
+                  "refundedAt",
+                  "refundDueAt",
+                  "createdAt",
+                  "online",
+                  "hasReceipt"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "subscriptionId",
+          "payment"
         ]
       },
       "MySubsDto": {
@@ -9551,6 +10839,7 @@
                   "type": "string",
                   "enum": [
                     "pending",
+                    "queued",
                     "active",
                     "expiring",
                     "expired",
@@ -9708,7 +10997,8 @@
                         "cash",
                         "transfer",
                         "erip",
-                        "card"
+                        "card",
+                        "balance"
                       ]
                     },
                     {
@@ -11421,7 +12711,8 @@
               "cash",
               "transfer",
               "erip",
-              "card"
+              "card",
+              "balance"
             ]
           },
           "amountKop": {
@@ -11560,7 +12851,8 @@
               "cash",
               "transfer",
               "erip",
-              "card"
+              "card",
+              "balance"
             ]
           },
           "amountKop": {
@@ -13290,18 +14582,24 @@
           "reminders": {
             "type": "object",
             "properties": {
-              "24h": {
-                "type": "boolean"
+              "on": {
+                "type": "boolean",
+                "description": "Слать ли напоминание в бот"
               },
-              "2h": {
-                "type": "boolean"
+              "lead": {
+                "type": "string",
+                "enum": [
+                  "2h",
+                  "1h"
+                ],
+                "description": "За сколько до начала: 2 ч или 1 ч"
               }
             },
             "required": [
-              "24h",
-              "2h"
+              "on",
+              "lead"
             ],
-            "description": "Напоминания о записи в бот: за 24 ч и за 2 ч до начала"
+            "description": "Напоминание о записи в бот (по умолчанию — включено, за 2 ч)"
           },
           "botBlocked": {
             "type": "boolean"
@@ -13347,15 +14645,97 @@
           "reminders": {
             "type": "object",
             "properties": {
-              "24h": {
-                "type": "boolean"
+              "on": {
+                "type": "boolean",
+                "description": "Слать ли напоминание в бот"
               },
-              "2h": {
-                "type": "boolean"
+              "lead": {
+                "type": "string",
+                "enum": [
+                  "2h",
+                  "1h"
+                ],
+                "description": "За сколько до начала: 2 ч или 1 ч"
               }
             }
           }
         }
+      },
+      "ChangelogDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "publishedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                },
+                "version": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "notes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "new",
+                          "improved",
+                          "fixed"
+                        ]
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      "text": {
+                        "type": "string",
+                        "maxLength": 1000
+                      },
+                      "points": {
+                        "maxItems": 10,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 400
+                        }
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "title"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "publishedAt",
+                "version",
+                "notes"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
       }
     }
   }

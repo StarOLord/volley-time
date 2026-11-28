@@ -2,6 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import { loadConfig } from '../config/config';
 import { createDb, type Db } from './db';
 import { addDays, isoWeekday, localDate, MIN, zonedToUtc } from '../shared/time';
+import { RESERVED_SLUGS } from '../shared/slug';
 import {
   bookings,
   creditAccounts,
@@ -28,7 +29,6 @@ import {
    Идемпотентны — повторный запуск ничего не дублирует.
    SEED_OWNER_TG_ID — ваш Telegram id: станете владельцем VolleyTime Минск и СпайкКлуб и войдёте в кабинет. */
 
-const RESERVED = ['cabinet', 'login', 'mini', 'clubs', 'players', 'admin', 'help', 'api', 'app', 'static', 'demo', 'terms', 'privacy', 'support'];
 
 const DICTIONARIES = [
   ...['novice:Начальный', 'mid:Средний', 'pro:Продвинутый'].map((x, i) => ({ kind: 'level', x, i })),
@@ -162,7 +162,7 @@ async function addMember(db: Db, orgId: string, userId: string, role: Role, stat
 }
 
 export async function seed(db: Db) {
-  await db.insert(reservedSlugs).values(RESERVED.map(slug => ({ slug }))).onConflictDoNothing();
+  await db.insert(reservedSlugs).values(RESERVED_SLUGS.map(slug => ({ slug }))).onConflictDoNothing();
   await db.insert(sportDictionaries).values(DICTIONARIES).onConflictDoNothing();
 
   const orgIds: Record<string, string> = {};
@@ -181,7 +181,7 @@ export async function seed(db: Db) {
         listed: o.listed,
         joinMode: o.joinMode,
         logoKey: o.logoKey,
-        settings: { ...DEFAULT_ORG_SETTINGS, maxSeatsPerPlayer: 3, cancelCutoffMin: 360 },
+        settings: { ...DEFAULT_ORG_SETTINGS, maxSeatsPerPlayer: 3, cancelCutoffMin: 360, paymentMethods: { cash: true, transfer: true, erip: false, card: false } },
         createdAt,
       })
       .onConflictDoNothing();

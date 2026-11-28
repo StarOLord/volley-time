@@ -1,17 +1,19 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, isNotNull } from 'drizzle-orm';
 import { join } from 'node:path';
 import { Bot, type Context, InputFile, InlineKeyboard } from 'grammy';
+import type { Message } from 'grammy/types';
 import { CONFIG, type AppConfig } from '../../config/config';
 import { DB, type Db } from '../../db/db';
-import { memberships, notifications } from '../../db/schema';
+import { memberships, notifications, users } from '../../db/schema';
 import { AppError } from '../../shared/errors';
-import { verifyPayload } from '../../shared/tokens';
+import { formatMoney } from '../../shared/money';
+import { signPayload, verifyPayload } from '../../shared/tokens';
 import { roleAtLeast } from '../auth/auth.guard';
 import { AuthService } from '../auth/auth.service';
 import { BookingsService } from '../bookings/bookings.service';
 import { MembersService } from '../members/members.service';
-import { PaymentsService } from '../money/payments.service';
+import { PaymentsService, RECEIPT_TYPES, type ReceiptType } from '../money/payments.service';
 import { SupportService } from '../support/support.service';
 
 /* Бот — тонкий слой (BACKEND_PLAN §5.15): разбирает /start, deep-links и нажатия кнопок
@@ -33,11 +35,23 @@ export class BotService {
     private readonly support: SupportService,
   ) {
     this.bot = new Bot(config.TELEGRAM_BOT_TOKEN);
+    // Блокировка бота: Telegram присылает my_chat_member (kicked → заблокировал, member → разблокировал, нажал «Перезапустить»).
+    // Любое сообщение или нажатие в личке — тоже знак, что бот доступен: флаг снимаем (раньше он не снимался никогда).
+    this.bot.on('my_chat_member', async ctx => {
+      if (ctx.chat.type !== 'private') return;
+      await this.setBotBlocked(ctx.myChatMember.from.id, ctx.myChatMember.new_chat_member.status === 'kicked');
+    });
+    this.bot.use(async (ctx, next) => {
+      if (ctx.chat?.type === 'private' && ctx.from && (ctx.message || ctx.callbackQuery)) await this.setBotBlocked(ctx.from.id, false);
+      await next();
+    });
     this.bot.command('start', ctx => this.start(ctx));
     this.bot.command('help', ctx => this.help(ctx));
-    // Остальное в личке (не команды) — в поддержку; есть бот поддержки — кнопка в него
+    // Остальное в личке (не команды) — в поддержку; есть бот поддержки — кнопка в него.
+    // Фото и PDF — чек об оплате ЕРИП («Поделиться» в приложении банка → Telegram → бот)
     this.bot.chatType('private').on('message', async ctx => {
       if (ctx.msg.text?.startsWith('/')) return;
+      if (await this.receipt(ctx, ctx.msg)) return;
       if (this.support.separateBot) return this.support.redirect(ctx);
       await this.support.fromUser(ctx, await this.user(ctx));
     });
@@ -47,6 +61,12 @@ export class BotService {
 
   private appUrl(slug?: string) {
     return `https://t.me/${this.config.TELEGRAM_BOT_USERNAME}/app${slug ? `?startapp=${slug}` : ''}`;
+  }
+
+  /** users.botBlockedAt: ставит уведомитель на ответ 403, снимает бот — по my_chat_member и любому сообщению в личке. */
+  async setBotBlocked(tgId: number, blocked: boolean) {
+    if (blocked) await this.db.update(users).set({ botBlockedAt: new Date() }).where(eq(users.tgId, tgId));
+    else await this.db.update(users).set({ botBlockedAt: null }).where(and(eq(users.tgId, tgId), isNotNull(users.botBlockedAt)));
   }
 
   private async user(ctx: Context) {
@@ -141,6 +161,74 @@ export class BotService {
     }
   }
 
+  /** Чек об оплате ЕРИП, присланный боту: фото или PDF до 10 МБ. Засчитывается сразу (26.11.2026): одна запись с
+   *  долгом — чек уходит организатору без вопросов; несколько — кнопки «за какую»; ни одной — чек ждёт экран
+   *  «Оплата через ЕРИП», который отправит его сам. Не чек (видео, голос, файл другого типа) — false: в поддержку. */
+  private async receipt(ctx: Context, msg: Message): Promise<boolean> {
+    const photo = msg.photo?.at(-1);
+    const doc = msg.document;
+    const type = (photo ? 'image/jpeg' : doc?.mime_type && doc.mime_type in RECEIPT_TYPES ? doc.mime_type : null) as ReceiptType | null;
+    const file = photo ?? doc;
+    if (!type || !file) return false;
+    const user = await this.user(ctx);
+    if (user.blockedAt) return false;
+    // Основной бот — он же поддержка (отдельного нет): фото — чек, только если есть что оплатить через ЕРИП,
+    // иначе это скриншот к вопросу
+    const due = (await this.payments.eripDue(user.id)).slice(0, 5);
+    if (!this.support.separateBot && !due.length) return false;
+    if ((file.file_size ?? 0) > 10 * 1024 * 1024) {
+      await ctx.reply('Файл больше 10 МБ — пришлите скриншот чека.');
+      return true;
+    }
+    try {
+      const { file_path } = await ctx.api.getFile(file.file_id);
+      const res = await fetch(`https://api.telegram.org/file/bot${this.config.TELEGRAM_BOT_TOKEN}/${file_path}`);
+      if (!res.ok) throw new Error(`скачивание ${res.status}`);
+      await this.payments.saveBotReceipt(user.id, Buffer.from(await res.arrayBuffer()), type);
+    } catch (e) {
+      this.log.warn(`чек от ${ctx.from?.id}: ${String(e)}`);
+      await ctx.reply('Не удалось сохранить чек — пришлите его ещё раз.');
+      return true;
+    }
+
+    // Одна запись с долгом — чек засчитывается сразу, без «Отправить чек» (решение 26.11.2026)
+    if (due.length === 1) {
+      try {
+        const r = await this.payments.botReceipt(user.id);
+        const p = await this.payments.payBooking(due[0].bookingId, { id: user.id, organizer: false }, 'erip', false, r!.receiptKey);
+        await ctx.reply(['Чек принят ✓', '', `${due[0].label.replace(/ · [^·]+$/, '')} · ${formatMoney(p.amountKop)}`, 'Отправили организатору — он проверит и подтвердит оплату.'].join('\n'));
+        return true;
+      } catch (e) {
+        if (!(e instanceof AppError)) throw e;
+        this.log.warn(`чек от ${ctx.from?.id}: ${e.message}`);
+      }
+    }
+    if (due.length > 1) {
+      const kb = new InlineKeyboard();
+      due.forEach(d => kb.text(d.label, signPayload(`r|${d.bookingId}`, this.config.APP_SECRET)).row());
+      await ctx.reply(['Чек получен ✓', '', 'За какую тренировку этот чек? Нажмите — отправим организатору.'].join('\n'), { reply_markup: kb });
+      return true;
+    }
+    // Записей с долгом нет (абонемент, оплата уже отмечена): чек ждёт экран оплаты в приложении
+    await ctx.reply(['Чек получен ✓', '', 'Вернитесь на экран «Оплата через ЕРИП» в приложении — чек отправится организатору сам.'].join('\n'), {
+      reply_markup: new InlineKeyboard().url('Открыть приложение', this.appUrl()),
+    });
+    return true;
+  }
+
+  /** Кнопка «за эту тренировку» под чеком: последний чек из бота уходит в оплату записи. */
+  private async sendReceipt(ctx: Context, userId: string, bookingId: string) {
+    const r = await this.payments.botReceipt(userId);
+    if (!r || r.usedAt) {
+      await ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => undefined);
+      return void (await ctx.answerCallbackQuery({ text: r ? 'Этот чек уже отправлен организатору' : 'Чек устарел — пришлите его ещё раз', show_alert: true }));
+    }
+    const p = await this.payments.payBooking(bookingId, { id: userId, organizer: false }, 'erip', false, r.receiptKey);
+    await ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => undefined);
+    await ctx.reply(`Чек принят ✓ ${formatMoney(p.amountKop)} — отправили организатору, он проверит и подтвердит оплату.`);
+    await ctx.answerCallbackQuery();
+  }
+
   /** Действие выполнено: убрать кнопки, ответить, пометить уведомление прочитанным. */
   private async done(ctx: Context, notificationId: string, text: string) {
     await this.db.update(notifications).set({ readAt: new Date() }).where(eq(notifications.id, notificationId));
@@ -154,10 +242,19 @@ export class BotService {
     const data = verifyPayload(ctx.callbackQuery!.data!, this.config.APP_SECRET);
     if (!data) return void (await ctx.answerCallbackQuery({ text: 'Кнопка устарела' }));
     const [kind, notificationId, op] = data.split('|');
-    if (kind !== 'a') return void (await ctx.answerCallbackQuery());
+    if (kind !== 'a' && kind !== 'r') return void (await ctx.answerCallbackQuery());
 
     const user = await this.user(ctx);
     if (user.blockedAt) return void (await ctx.answerCallbackQuery({ text: 'Доступ ограничен' }));
+    if (kind === 'r') {
+      try {
+        return await this.sendReceipt(ctx, user.id, notificationId);
+      } catch (e) {
+        if (!(e instanceof AppError)) throw e;
+        await ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => undefined);
+        return void (await ctx.answerCallbackQuery({ text: e.message, show_alert: true }));
+      }
+    }
     const [n] = await this.db.select().from(notifications).where(eq(notifications.id, notificationId));
     // Кнопку нажал не адресат (пересланное сообщение)
     if (!n || n.userId !== user.id) return void (await ctx.answerCallbackQuery({ text: 'Это действие не для вас' }));

@@ -6,7 +6,7 @@
 
 ## Анатомия
 - **`List`** — поверхность `Card` (`paper` по умолчанию), `overflow: hidden`; между строками — разделитель `inset 0 1px 0 var(--vt-bone-2)`.
-- **`ListRow`**: `lead` (Avatar, ToneIcon, DateBadge, Icon, номер) → текст (`title` 600 `--fs-base`, одна строка; `titleAside` — чип рядом; `sub` `--fs-xs` `--vt-mute-2`) → `meta` справа (сумма, чип, кнопка) → шеврон `chevronR` 16 `--vt-icon-idle`. Зазор 12.
+- **`ListRow`**: `lead` (Avatar, ToneIcon, DateBadge, Icon, номер) → текст (`title` 600 `--fs-base`, одна строка; `titleAside` — чип рядом; `sub` `--fs-xs` `--vt-mute-2`) → `value` справа — значение настройки (`--fs-base` 400 `--vt-mute-2`, до половины ширины, многоточие) → `meta` справа (сумма, чип, кнопка) → шеврон `chevronR` 16 `--vt-icon-idle`. Зазор 12.
 
 ## Варианты
 
@@ -16,6 +16,7 @@
 | | `tone` | Серая группа внутри белой панели |
 | `ListRow tone` | `danger` | «Выйти из аккаунта», «Удалить» — заголовок и иконка `--vt-rose` |
 | `chevron` | — | Строка ведёт на другой экран |
+| `value` | текст | Строка настройки как в iOS / Telegram: название слева, текущее значение справа у шеврона («Язык — Русский») |
 
 ## Размеры
 
@@ -64,7 +65,7 @@
 
 ### Строка списка (`<button style={{display:'flex', gap, padding, borderBottom}}>`) → `ListRow`
 
-- **Пропсы:** `title`, `lead?`, `titleAside?`, `sub?`, `meta?`, `chevron?`, `tone?` (`danger`), `href?` + `linkAs?`, `onClick?`, `size?` (`sm` | `md`), `className?` — раскладка.
+- **Пропсы:** `title`, `lead?`, `titleAside?`, `sub?`, `meta?`, `value?`, `chevron?`, `tone?` (`danger`), `href?` + `linkAs?`, `onClick?`, `size?` (`sm` | `md`), `className?` — раскладка.
 - **Маппинг:**
 
   | Прототип | Код |
@@ -72,7 +73,8 @@
   | `<Icon name={ic}/> <div>{t}<div>{s}</div></div> <Icon chevron-r/>` | `<ListRow lead={<Icon name="bell" size={16} />} title={t} sub={s} chevron onClick={…} />` |
   | `<Avi …/> {p.name} {p.seats>1 && <span class="vt-chip--flame">+1</span>}` | `lead={<Avatar size="sm" …/>} title={p.name} titleAside={<Chip tone="flame">+1</Chip>}` |
   | `<span class="vt-mono">+{byn(a)}</span>` справа | `meta={<Numeral>+15 Br</Numeral>}` |
-  | `borderBottom: i < a.length - 1 ? … : 'none'` | не нужно — разделитель рисует `List` |
+  | Настройка «Язык … Русский ›» | `<ListRow lead={<Icon name="globe" size={16} />} title="Язык" value="Русский" chevron onClick={…} />` — не `sub` и не `meta` (`meta` — 600, для сумм и чипов) |
+| `borderBottom: i < a.length - 1 ? … : 'none'` | не нужно — разделитель рисует `List` |
   | `color: 'var(--vt-rose)'` у «Выйти» | `tone="danger"` |
 
 - **Не реализовано в коде / заглушки:** свайп-действия, выбор строк (чекбоксы), перетаскивание — в прототипе нет.

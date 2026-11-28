@@ -4,9 +4,11 @@
 .item{position:relative;display:flex;align-items:flex-start;gap:12px;padding:14px 16px;}
 .read .text{opacity:.72;}
 .text{flex:1;min-width:0;}
-.titleRow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding-right:12px;}
-.title{font-size:var(--fs-base);font-weight:600;line-height:1.3;}
+.titleRow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+.title{font-size:var(--fs-base);font-weight:600;line-height:1.3;white-space:pre-line;}
 .time{flex-shrink:0;font-size:var(--fs-2xs);color:var(--vt-mute-2);}
 .body{margin-top:4px;font-size:var(--fs-sm);line-height:1.4;color:var(--vt-mute-2);}
 .actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
-.unread{position:absolute;top:16px;right:14px;width:8px;height:8px;border-radius:var(--r-pill);background:var(--vt-flame);}
+.lead{position:relative;display:flex;flex-shrink:0;}
+/* Новое — точка на правом верхнем углу иконки, с белой обводкой цвета панели */
+.unread{position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:var(--r-pill);background:var(--vt-flame);box-shadow:0 0 0 2px var(--vt-paper);}

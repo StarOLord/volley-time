@@ -126,10 +126,7 @@ export default function AdminPurchasesPage() {
   ];
 
   return (
-    <AdminPage title="Счета" sub="Пакеты credits: оплата переводом по номеру счёта">
-      <div className={styles.toolbar}>
-        <Segmented aria-label="Статус счетов" options={STATUS} value={status} onChange={v => setStatus(v as PurchaseStatus)} />
-      </div>
+    <AdminPage fill title="Счета" sub="Пакеты credits: оплата переводом по номеру счёта">
       {list.error && !list.data ? (
         <Card variant="paper" className={styles.emptyCard}>
           <EmptyState
@@ -152,8 +149,12 @@ export default function AdminPurchasesPage() {
           rows={rows}
           rowKey={p => p.id}
           dimRow={p => p.status === 'cancelled'}
-          empty={list.isLoading ? 'Загружаем…' : status === 'pending' ? 'Неоплаченных счетов нет' : 'Счетов нет'}
+          loading={list.isLoading}
+          empty={status === 'pending' ? 'Неоплаченных счетов нет' : 'Счетов нет'}
           minWidth={900}
+          toolbar={<Segmented aria-label="Статус счетов" options={STATUS} value={status} onChange={v => setStatus(v as PurchaseStatus)} />}
+          search={{ text: p => `${p.invoiceNumber} ${p.org.name} ${p.org.slug}` }}
+          pageSize="fill"
         />
       )}
 

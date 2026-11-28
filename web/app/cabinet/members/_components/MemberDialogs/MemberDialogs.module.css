@@ -1,0 +1,16 @@
+/* Окна действий над игроком: блоки с шагом 12. */
+.stack{display:flex;flex-direction:column;gap:12px;}
+
+/* Последствия: иконка 16 + текст --fs-sm */
+.facts{display:flex;flex-direction:column;gap:10px;margin:0;padding:4px 0 0;list-style:none;}
+.fact{display:flex;gap:10px;align-items:flex-start;font-size:var(--fs-sm);line-height:1.45;color:var(--vt-ink-3);}
+.factIcon{flex-shrink:0;margin-top:2px;color:var(--vt-mute-2);}
+
+/* Итог начисления: пары «подпись — значение» */
+.total{
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0;
+  padding:12px 14px;border-radius:var(--r-field);background:var(--vt-bone);
+  font-size:var(--fs-sm);
+}
+.total dt{color:var(--vt-mute-2);}
+.total dd{margin:0;font-weight:600;text-align:right;}

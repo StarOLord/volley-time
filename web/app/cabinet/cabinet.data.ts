@@ -1,13 +1,8 @@
 /* ============================================================
-   Кабинет организатора — общие демо-данные и правила
-   (источник — art/Volley Time Кабинет организатора.html: atoms.jsx,
-   screens-web.jsx).
-   Типы экранов (VtEvent, Person, RosterRow…) — их заполняют адаптеры
-   API (web/app/_lib/api); демо-профили организаций и игроки — для
-   разделов, которые ещё на фикстурах (отчёты, биллинг).
+   Кабинет организатора — общие форматы, метки и типы экранов
+   (VtEvent, Person, RosterRow…); их заполняют адаптеры API (web/app/_lib/api).
    ============================================================ */
 import type { AvatarTone } from '@volley/design-system';
-import type { OrgId } from './org.store';
 
 /* ---------- Формат ---------- */
 
@@ -23,77 +18,16 @@ export const plural = (n: number, [one, few, many]: [string, string, string]) =>
   return many;
 };
 
-/* ---------- Организация и пользователь ---------- */
-
-export interface OrgProfile {
-  id: OrgId;
-  name: string;
-  role: string;
-  players: number;
-  bot: string;
-  invite: string;
-  miniApp: string;
-  slug: string;
-  /** Загруженный логотип; нет — цветная монограмма (OrgAvatar). */
-  logo?: string;
-}
-
-export const ORG: OrgProfile = {
-  id: 'vt-minsk',
-  name: 'VolleyTime Минск',
-  role: 'Owner',
-  players: 14,
-  bot: '@volleytime_bot',
-  invite: 't.me/volleytime_bot?start=org_7gK4nT',
-  miniApp: 't.me/volleytime_bot/app',
-  slug: 'vt-minsk',
-  logo: '/demo/org-vt-minsk.svg',
-};
-
-/** «СпайкКлуб» — только что созданная организация: ни игроков, ни событий. */
-export const ORG_SPIKE: OrgProfile = {
-  id: 'spike',
-  name: 'СпайкКлуб',
-  role: 'Owner',
-  players: 0,
-  bot: '@volleytime_bot',
-  invite: 't.me/volleytime_bot?start=org_spK9qa',
-  miniApp: 't.me/volleytime_bot/app',
-  slug: 'spaykklub',
-};
-
-export const ORG_PROFILES: Record<OrgId, OrgProfile> = { 'vt-minsk': ORG, spike: ORG_SPIKE };
-
-
 /* ---------- Игроки ---------- */
 
-export type Level = 'A' | 'B' | 'C';
-
 export interface Person {
-  /** id пользователя (из API); в демо-фикстурах нет — ключом служит имя. */
+  /** id пользователя (из API). */
   id?: string;
   name: string;
   init: string;
   tone: AvatarTone;
-  level: Level;
 }
 
-export const PEOPLE: Person[] = [
-  { name: 'Артём', init: 'АР', tone: 'flame', level: 'A' },
-  { name: 'Никита', init: 'НК', tone: 'ink', level: 'B' },
-  { name: 'Маша', init: 'МА', tone: 'amber', level: 'A' },
-  { name: 'Лера', init: 'ЛР', tone: 'grass', level: 'B' },
-  { name: 'Игорь', init: 'ИГ', tone: 'ink', level: 'B' },
-  { name: 'Соня', init: 'СН', tone: 'flame', level: 'A' },
-  { name: 'Денис', init: 'ДН', tone: 'amber', level: 'B' },
-  { name: 'Юля', init: 'ЮЛ', tone: 'grass', level: 'C' },
-  { name: 'Стас', init: 'СТ', tone: 'ink', level: 'B' },
-  { name: 'Катя', init: 'КТ', tone: 'flame', level: 'A' },
-  { name: 'Паша', init: 'ПШ', tone: 'amber', level: 'C' },
-  { name: 'Даша', init: 'ДШ', tone: 'grass', level: 'B' },
-  { name: 'Лёша', init: 'ЛА', tone: 'ink', level: 'A' },
-  { name: 'Оля', init: 'ОЛ', tone: 'flame', level: 'B' },
-];
 
 /* ---------- Состав события ---------- */
 
@@ -144,7 +78,7 @@ export const evDate = (e: Pick<VtEvent, 'dow' | 'dnum' | 'month'>) => `${e.dow} 
 /* ---------- Касса ---------- */
 
 export type LedgerCategory = 'rent' | 'balls' | 'training_fee' | 'subscription' | 'refund' | 'referee' | 'other';
-export type Method = 'cash' | 'transfer' | 'erip' | 'card' | 'online' | 'subscription';
+export type Method = 'cash' | 'transfer' | 'erip' | 'card' | 'online' | 'subscription' | 'balance';
 
 /** Метки для людей — enum остаётся внутренним. */
 export const CAT_LABEL: Record<LedgerCategory, string> = {
@@ -164,13 +98,5 @@ export const METHOD_LABEL: Record<Method, string> = {
   card: 'картой',
   online: 'картой онлайн',
   subscription: 'абонемент',
+  balance: 'предоплата',
 };
-
-/* ---------- Залы ---------- */
-
-export const LEVELS = [
-  { value: 'all', label: 'Любой' },
-  { value: 'ba', label: 'B / A' },
-  { value: 'a', label: 'A · продвинутый' },
-  { value: 'c', label: 'C · новички' },
-];

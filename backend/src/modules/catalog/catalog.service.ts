@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, gt, ilike, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
 import { CONFIG, type AppConfig } from '../../config/config';
 import { DB, type Db } from '../../db/db';
-import { DEFAULT_ORG_SETTINGS, events, memberships, organizations, plans, users, venues, waitlistEntries } from '../../db/schema';
+import { coaches, DEFAULT_ORG_SETTINGS, events, memberships, organizations, plans, users, venues, waitlistEntries } from '../../db/schema';
 import { Errors } from '../../shared/errors';
 import { StorageService } from '../storage/storage.service';
 import type { CatalogQueryDto, CatalogResponseDto, ClubPageDto } from './catalog.dto';
@@ -59,6 +59,7 @@ export class CatalogService {
 
     const rows = await this.db
       .select({
+        id: organizations.id,
         slug: organizations.slug,
         name: organizations.name,
         city: organizations.city,
@@ -87,6 +88,7 @@ export class CatalogService {
     const page = rows.slice(0, q.limit);
     return {
       items: page.map(r => ({
+        id: r.id,
         slug: r.slug,
         name: r.name,
         city: r.city,
@@ -129,10 +131,12 @@ export class CatalogService {
       .select({
         e: events,
         venue: venues.name,
+        coach: coaches.name,
         waitlist: sql<number>`(select count(*)::int from ${waitlistEntries} w where w.event_id = ${events.id} and w.status in ('waiting', 'offered'))`,
       })
       .from(events)
       .leftJoin(venues, eq(venues.id, events.venueId))
+      .leftJoin(coaches, eq(coaches.id, events.coachId))
       .where(and(eq(events.orgId, o.id), inArray(events.status, ['open', 'closed']), gt(events.startsAt, now)))
       .orderBy(asc(events.startsAt))
       .limit(10);
@@ -175,12 +179,14 @@ export class CatalogService {
         paymentMethods: Object.entries(s.paymentMethods).filter(([, on]) => on).map(([k]) => k),
         erip: s.paymentMethods.erip ? s.erip : null,
       },
-      events: evs.map(({ e, venue, waitlist }) => ({
+      events: evs.map(({ e, venue, coach, waitlist }) => ({
         id: e.id,
         title: e.title,
         startsAt: e.startsAt.toISOString(),
         durationMin: e.durationMin,
         venue,
+        coach,
+        note: e.note,
         priceKop: e.priceKop,
         capacity: e.capacity,
         taken: e.seatsTaken + e.seatsHeld,

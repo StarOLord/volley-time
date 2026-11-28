@@ -34,6 +34,7 @@ import { CABINET_ROUTES, planEditRoute } from '../routes';
 import { PlanCard } from './_components/PlanCard/PlanCard';
 import { PLANS, PLAN_STATS, planFromDto, subFromDto, type Plan, type Subscription } from './plans.data';
 import styles from './Plans.module.css';
+import { CardsSkeleton } from '../../_components/LoadingBlocks/LoadingBlocks';
 
 type Seg = 'plans' | 'active';
 
@@ -42,6 +43,7 @@ const SUB_STATE = {
   expiring: <Chip tone="amber" dot>истекает</Chip>,
   expired: <Chip tone="rose">истёк</Chip>,
   pending: <Chip tone="amber">ждёт оплаты</Chip>,
+  queued: <Chip tone="flame">следующий</Chip>,
   cancelled: <Chip>аннулирован</Chip>,
 };
 
@@ -125,12 +127,14 @@ export default function PlansPage() {
   const router = useRouter();
   const toast = useToast();
   const confirm = useConfirm();
-  const [{ subsOn }, setGroupSetting] = useGroupSettings();
+  const [{ subsOn: subsSetting }, setGroupSetting, settingsLoaded] = useGroupSettings();
+  // Пока настройки грузятся — раскладка включённого модуля с болванками, а не карточка «Абонементы выключены»
+  const subsOn = subsSetting || !settingsLoaded;
   const [seg, setSeg] = useState<Seg>('plans');
   const [issueOpen, setIssueOpen] = useState(false);
   const orgId = useCurrentOrgId();
-  const plansQ = usePlans(subsOn ? orgId : undefined);
-  const subsQ = useSubscriptions(subsOn ? orgId : undefined, 'all');
+  const plansQ = usePlans(subsSetting ? orgId : undefined);
+  const subsQ = useSubscriptions(subsSetting ? orgId : undefined, 'all');
   const savePlan = useSavePlan(orgId);
   const patchPlan = usePatchPlan(orgId);
   const plans = (plansQ.data ?? []).map(planFromDto);
@@ -219,13 +223,27 @@ export default function PlansPage() {
     <CabinetPage
       title="Абонементы"
       sub="Планы абонементов и активные подписки игроков"
+      fill={subsOn && seg === 'active'}
+      toolbar={
+        subsOn ? (
+          <Segmented
+            options={[
+              { value: 'plans', label: 'Планы' },
+              { value: 'active', label: 'Активные абонементы' },
+            ]}
+            value={seg}
+            onChange={setSeg}
+            aria-label="Раздел абонементов"
+          />
+        ) : null
+      }
       actions={
         subsOn ? (
           <>
-            <Button variant="ghost" size="sm" icon="ticket" onClick={() => setIssueOpen(true)}>
+            <Button variant="ghost" icon="ticket" onClick={() => setIssueOpen(true)}>
               Выдать абонемент
             </Button>
-            <Button size="sm" icon="plus" onClick={() => router.push(CABINET_ROUTES.planNew)}>
+            <Button icon="plus" onClick={() => router.push(CABINET_ROUTES.planNew)}>
               Новый план
             </Button>
           </>
@@ -236,24 +254,14 @@ export default function PlansPage() {
         <>
           <div className={styles.stats}>
             {planStats.map(s => (
-              <Stat variant="paper" key={s.label} label={s.label} value={s.value} delta={s.delta} tone={s.tone} />
+              <Stat variant="paper" key={s.label} label={s.label} loading={!kpi} value={s.value} delta={s.delta} tone={s.tone} />
             ))}
           </div>
-
-          <Segmented
-            options={[
-              { value: 'plans', label: 'Планы' },
-              { value: 'active', label: 'Активные абонементы' },
-            ]}
-            value={seg}
-            onChange={setSeg}
-            aria-label="Раздел абонементов"
-            className={styles.seg}
-          />
 
           {seg === 'plans' ? (
             <div className={styles.grid}>
               {plansQ.error && !plansQ.data ? <p className={styles.cellText}>{errorText(plansQ.error)}</p> : null}
+              {!plansQ.data && !plansQ.error ? <CardsSkeleton inline count={2} label="Загружаем планы" /> : null}
               {plans.map(p => (
                 <PlanCard key={p.id} plan={p} menu={planMenu(p)} />
               ))}
@@ -273,7 +281,11 @@ export default function PlansPage() {
               rows={SUBSCRIPTIONS}
               rowKey={m => m.id}
               dimRow={m => m.state === 'expired' || m.state === 'cancelled'}
-              empty={subsQ.data ? 'Абонементов пока нет — выдайте первый или дождитесь покупки в Mini App' : 'Загружаем…'}
+              loading={!subsQ.data}
+              empty="Абонементов пока нет — выдайте первый или дождитесь покупки в Mini App"
+              search={{ text: m => `${m.name} ${m.plan}` }}
+              pageSize="fill"
+              countLabel={n => `${n} ${plural(n, ['абонемент', 'абонемента', 'абонементов'])}`}
             />
           )}
         </>

@@ -1,0 +1,4 @@
+.body{margin-top:12px;}
+.empty{padding:24px 20px;}
+.num{font-family:var(--f-num);font-weight:700;font-size:var(--fs-sm);}
+.plus{color:var(--vt-grass);}

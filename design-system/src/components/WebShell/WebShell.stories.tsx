@@ -3,10 +3,10 @@ import { WebShell } from './WebShell';
 import { SideNav, type SideNavSection } from './SideNav';
 import { TopBar } from './TopBar';
 import { Logo } from '../Logo/Logo';
+import { Icon } from '../../icons';
 import { Card } from '../Card/Card';
 import { Button } from '../Button/Button';
 import { IconButton } from '../IconButton/IconButton';
-import { Avatar } from '../Avatar/Avatar';
 import { Chip } from '../Chip/Chip';
 import { Caption, Numeral } from '../Typography/Typography';
 
@@ -21,44 +21,42 @@ type Story = StoryObj<typeof WebShell>;
 
 const sections = (active: string): SideNavSection[] => [
   {
-    title: 'Организация',
     items: [
       { key: 'dashboard', label: 'Обзор', icon: 'home', href: '#dashboard' },
       { key: 'events', label: 'События', icon: 'calendar', href: '#events', badge: <Chip size="sm">12</Chip> },
       { key: 'members', label: 'Игроки', icon: 'users', href: '#members' },
       { key: 'plans', label: 'Абонементы', icon: 'ticket', href: '#plans' },
       { key: 'ledger', label: 'Касса', icon: 'wallet', href: '#ledger' },
-      { key: 'contributions', label: 'Сборы', icon: 'gift', href: '#contributions' },
       { key: 'reports', label: 'Отчёты', icon: 'chart', href: '#reports' },
-    ],
-  },
-  {
-    title: 'Платформа',
-    items: [
-      { key: 'billing', label: 'Credits & биллинг', icon: 'card', href: '#billing' },
       { key: 'settings', label: 'Настройки', icon: 'settings', href: '#settings' },
     ],
   },
 ].map(s => ({ ...s, items: s.items.map(i => ({ ...i, active: i.key === active })) })) as SideNavSection[];
 
+/** Сайдбар кабинета: один список, внизу — плашка Credits ссылкой на биллинг (серая, темнеет под курсором). */
 const Sidebar = ({ active = 'dashboard' }: { active?: string }) => (
   <>
     <div style={{ padding: '2px 10px 16px' }}>
       <Logo href="#" />
     </div>
     <SideNav sections={sections(active)} aria-label="Разделы кабинета" />
-    <div style={{ marginTop: 'auto', paddingTop: 16 }}>
-      <Card variant="hero" radius="tile" style={{ padding: '12px 14px' }}>
-        <Caption tone="onHero">Credits</Caption>
-        <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 2 }}>
+    <Card
+      as="a"
+      {...{ href: '#billing' }}
+      variant="tone"
+      radius="tile"
+      hover
+      style={{ marginTop: 'auto', padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 10, color: 'var(--vt-ink)' }}
+    >
+      <span style={{ flex: 1 }}>
+        <Caption as="span">Credits</Caption>
+        <span style={{ display: 'flex', alignItems: 'baseline', gap: 6, marginTop: 2 }}>
           <Numeral size="lg">32</Numeral>
-          <Caption tone="onHero">осталось</Caption>
-        </div>
-        <Button variant="accent" size="sm" fullWidth style={{ marginTop: 8 }}>
-          Пополнить
-        </Button>
-      </Card>
-    </div>
+          <Caption as="span">осталось</Caption>
+        </span>
+      </span>
+      <Icon name="chevronR" size={16} />
+    </Card>
   </>
 );
 
@@ -70,9 +68,7 @@ const Actions = () => (
     <Button size="sm" icon="plus">
       Новая тренировка
     </Button>
-    <Avatar size="sm" tone="ink">
-      ИП
-    </Avatar>
+    <IconButton icon="bell" label="Уведомления" badge badgePlacement="edge" />
   </>
 );
 

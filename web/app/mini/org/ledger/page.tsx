@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, Caption, Card, EmptyState, IconButton, List, ListRow, Numeral, ToneIcon, useActionSheet, useConfirm, useToast } from '@volley/design-system';
+import { Button, Caption, Card, EmptyState, IconButton, List, ListRow, Numeral, ToneIcon, useActionSheet, useConfirm, useToast, Skeleton } from '@volley/design-system';
 import { CAT_LABEL, type LedgerCategory } from '../../../cabinet/cabinet.data';
 import { useCurrentOrgId } from '../../../cabinet/org.store';
 import type { EntryKind } from '../../../cabinet/ledger/ledger.data';
@@ -14,6 +14,7 @@ import { EntryDialog } from '../_components/EntryDialog/EntryDialog';
 import { Section } from '../../_components/Section/Section';
 import { MINI_ROUTES } from '../../routes';
 import styles from './Ledger.module.css';
+import { ListSkeleton } from '../../../_components/LoadingBlocks/LoadingBlocks';
 
 const signed = (kop: number) => `${kop < 0 ? '−' : '+'}${brKop(Math.abs(kop))}`;
 const text = (e: LedgerItem) =>
@@ -65,17 +66,21 @@ export default function OrgLedgerPage() {
     >
       <Card variant="hero" className={styles.hero}>
         <Caption tone="onHero">Баланс кассы</Caption>
-        <Numeral as="div" size="4xl">
-          {data ? signed(data.balanceKop) : '—'}
-        </Numeral>
+        {data ? (
+          <Numeral as="div" size="4xl">
+            {signed(data.balanceKop)}
+          </Numeral>
+        ) : (
+          <Skeleton shape="block" width={140} height={34} className={styles.skValue} />
+        )}
         <div className={styles.flow}>
           <span>
             <Caption tone="onHero">поступило</Caption>
-            <span className={styles.flowIn}>{data ? signed(data.totals.incomeKop) : '—'}</span>
+            <span className={styles.flowIn}>{data ? signed(data.totals.incomeKop) : <Skeleton width={64} />}</span>
           </span>
           <span>
             <Caption tone="onHero">списано</Caption>
-            <span className={styles.flowOut}>{data ? signed(-data.totals.expenseKop) : '—'}</span>
+            <span className={styles.flowOut}>{data ? signed(-data.totals.expenseKop) : <Skeleton width={64} />}</span>
           </span>
         </div>
       </Card>
@@ -105,7 +110,9 @@ export default function OrgLedgerPage() {
         <Card variant="paper" className={styles.empty}>
           <EmptyState size="sm" icon="wallet" tone="rose" title="Не удалось загрузить кассу" description={errorText(ledgerQ.error)} />
         </Card>
-      ) : !data ? null : items.length === 0 ? (
+      ) : !data ? (
+        <ListSkeleton rows={5} value label="Загружаем журнал кассы" />
+      ) : items.length === 0 ? (
         <Card variant="paper" className={styles.empty}>
           <EmptyState size="sm" icon="wallet" tone="grass" title="Движений пока нет" description="Подтверждённые оплаты, абонементы и расходы появятся здесь." />
         </Card>

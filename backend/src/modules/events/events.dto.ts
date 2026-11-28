@@ -11,6 +11,16 @@ const EventFields = z.object({
   time,
   durationMin: z.number().int().min(15).max(24 * 60),
   venueId: z.string().uuid().nullable().default(null),
+  /** Тренер из справочника группы; null — «Без тренера». */
+  coachId: z.string().uuid().nullable().default(null),
+  /** Заметка для игроков: trim, пустая — null, до 300 символов. */
+  note: z
+    .string()
+    .trim()
+    .max(300)
+    .nullable()
+    .default(null)
+    .transform(v => (v ? v : null)),
   capacity: z.number().int().min(2).max(200),
   priceKop: z.number().int().min(0).max(100_000_00),
   /** Нет — из настроек организации. */
@@ -36,7 +46,23 @@ export class CreateEventDto extends createZodDto(
   }),
 ) {}
 
-export class UpdateEventDto extends createZodDto(EventFields.partial()) {}
+export class UpdateEventDto extends createZodDto(
+  EventFields.partial().extend({
+    // В правке «нет поля» ≠ null: default(null) из EventFields сбросил бы тренера и заметку
+    coachId: z.string().uuid().nullable().optional(),
+    note: z
+      .string()
+      .trim()
+      .max(300)
+      .nullable()
+      .optional()
+      .transform(v => (v === undefined ? undefined : v ? v : null)),
+    venueId: z.string().uuid().nullable().optional(),
+    // Окно записи тоже без default: иначе любая правка (вместимость, тренер) сбрасывала его на «за 2 ч» / «сразу»
+    closeBeforeMin: z.number().int().min(0).max(7 * 24 * 60).optional(),
+    openBeforeMin: z.number().int().min(60).max(60 * 24 * 60).nullable().optional(),
+  }),
+) {}
 
 export class EventsQueryDto extends createZodDto(
   z.object({
@@ -50,6 +76,7 @@ export class EventsQueryDto extends createZodDto(
 export class CancelEventDto extends createZodDto(z.object({ reason: z.string().trim().max(300).nullable().default(null) })) {}
 
 const Venue = z.object({ id: z.string().uuid(), name: z.string(), address: z.string() });
+const Coach = z.object({ id: z.string().uuid(), name: z.string(), photoUrl: z.string().nullable() });
 
 export const EventSchema = z.object({
   id: z.string().uuid(),
@@ -61,6 +88,10 @@ export const EventSchema = z.object({
   durationMin: z.number().int(),
   timezone: z.string(),
   venue: Venue.nullable(),
+  /** Тренер; null — «Без тренера». */
+  coach: Coach.nullable(),
+  /** Заметка организатора для игроков; null — нет. */
+  note: z.string().nullable(),
   capacity: z.number().int(),
   seatsTaken: z.number().int(),
   seatsHeld: z.number().int(),
@@ -92,8 +123,13 @@ export const EventSchema = z.object({
       dueKop: z.number().int(),
       /** «Оплатил» отмечено — ждёт подтверждения организатора. */
       paymentPending: z.boolean(),
+      /** Отметка организатора после игры: пришёл / не пришёл; null — не отмечено. */
+      attendance: z.enum(['attended', 'no_show']).nullable(),
     })
     .nullable(),
+  /** Предоплата игрока в группе события (26.11.2026): оплаченная и отменённая им запись. > 0 и у записи есть долг —
+   *  «Подтвердить» (POST /bookings/:id/payments/credit) вместо оплаты. Только у платных событий. */
+  myCreditKop: z.number().int(),
   myWaitlist: z
     .object({ id: z.string().uuid(), seats: z.number().int(), status: z.string(), ahead: z.number().int(), offerExpiresAt: z.string().nullable() })
     .nullable(),
@@ -106,6 +142,12 @@ export class CreateEventResponseDto extends createZodDto(
   z.object({ event: EventSchema, seriesId: z.string().uuid().nullable(), created: z.number().int().describe('Сколько событий создано (серия — на 8 недель)') }),
 ) {}
 
+/** «Кто идёт» для игроков группы: основной состав без контактов и оплат — имя «Анна С.», фото, сколько мест. */
+export class EventPlayersDto extends createZodDto(
+  z.object({
+    players: z.array(z.object({ userId: z.string().uuid(), name: z.string(), photoUrl: z.string().nullable(), seats: z.number().int(), me: z.boolean() })),
+  }),
+) {}
 const Person = z.object({ userId: z.string().uuid(), name: z.string(), tg: z.string().nullable(), photoUrl: z.string().nullable() });
 
 export class RosterDto extends createZodDto(

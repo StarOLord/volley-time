@@ -1,0 +1,26 @@
+/* Запись шторкой: «сколько мест» и «Вы записаны». */
+
+/* Сколько мест */
+.seats{display:flex;flex-direction:column;gap:12px;}
+.stepCard{padding:12px 14px;}
+.stepLabel{display:flex;flex-direction:column;gap:2px;}
+.stepTitle{font-size:var(--fs-sm);font-weight:600;}
+.stepHint{font-size:var(--fs-xs);color:var(--vt-mute-2);}
+.total{display:flex;justify-content:space-between;align-items:center;padding:0 4px;font-size:var(--fs-sm);color:var(--vt-mute-2);}
+.totalValue{font-weight:700;color:var(--vt-ink);}
+.note{margin:0 4px;font-size:var(--fs-xs);line-height:1.45;color:var(--vt-mute-2);}
+
+/* Вы записаны: галочка «выпрыгивает», итог на серой подложке */
+.done{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:8px;text-align:center;}
+.badge{
+  display:flex;align-items:center;justify-content:center;width:72px;height:72px;margin-bottom:8px;
+  border-radius:var(--r-pill);background:var(--vt-grass);color:var(--vt-on-accent);
+  animation:pop .5s cubic-bezier(.3,1.4,.5,1) both;
+}
+.doneTitle{margin:0;}
+.doneSub{margin:0;font-size:var(--fs-sm);color:var(--vt-mute-2);}
+.doneList{display:flex;flex-direction:column;gap:10px;align-self:stretch;margin:12px 0 8px;padding:14px;border-radius:var(--r-tile);background:var(--vt-bone);text-align:left;}
+.doneRow{display:flex;align-items:center;gap:10px;font-size:var(--fs-sm);color:var(--vt-ink-3);}
+.doneIcon{flex-shrink:0;color:var(--vt-mute);}
+@keyframes pop{from{transform:scale(.4);opacity:0;}to{transform:scale(1);opacity:1;}}
+@media (prefers-reduced-motion:reduce){.badge{animation:none;}}

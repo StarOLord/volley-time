@@ -1,0 +1,39 @@
+/* Лента дней недели. Внутренний отступ 10: скругление капсулы дня (--r-tile, 18) = скругление панели
+   (--r-panel, 28) − 10 — углы концентричны и не «спорят» с краем панели. */
+.strip{display:flex;flex-direction:column;gap:6px;padding:10px;}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.title{display:flex;flex-direction:column;align-items:center;min-width:0;}
+.name{font-size:var(--fs-sm);font-weight:700;}
+.range{font-size:var(--fs-2xs);color:var(--vt-mute-2);}
+
+/* Окно в одну неделю; дорожка — три недели подряд, едет за пальцем (--strip-dx) */
+.viewport{overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;}
+.track{
+  --strip-base:-33.3333%; /* видимая неделя — ставит компонент */
+  --strip-dx:0px;         /* сдвиг пальцем — ставит компонент */
+  display:flex;width:300%;
+  transform:translateX(calc(var(--strip-base) + var(--strip-dx)));
+  will-change:transform;
+}
+.settling{transition:transform .28s cubic-bezier(.2,.8,.2,1);}
+@media (prefers-reduced-motion:reduce){.settling{transition-duration:.01s;}}
+.week{display:grid;grid-template-columns:repeat(7, 1fr);gap:2px;width:calc(100% / 3);}
+
+.day{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:8px 0 6px;border:0;border-radius:var(--r-tile);
+  background:transparent;color:var(--vt-ink);font:inherit;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.day:focus-visible{outline:2px solid var(--vt-focus);outline-offset:-2px;}
+/* Выбранный день — как текущая группа в шторке «Мои группы»: бледно-синий фон, синяя приглушённая обводка */
+.selected{background:var(--vt-blue-soft-tile);box-shadow:inset 0 0 0 1px color-mix(in oklab, var(--vt-flame) 32%, transparent);}
+.past{color:var(--vt-mute);}
+.dayName{font-size:var(--fs-2xs);color:var(--vt-mute-2);}
+.date{font-family:var(--f-num);font-size:var(--fs-lg);font-weight:600;line-height:1.2;}
+.today{color:var(--vt-flame);}
+
+/* Отметка под днём: игра группы — пустое кольцо (как на главной), вы записаны — синяя точка */
+.mark{width:6px;height:6px;border-radius:var(--r-pill);}
+.game{box-shadow:inset 0 0 0 1.5px var(--vt-mute);}
+.mine{background:var(--vt-flame);}

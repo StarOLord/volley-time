@@ -220,18 +220,20 @@ export class ReportsService {
 
   private async subs(orgId: string, p: Period, date: (d: Date | null) => string, limit?: number) {
     const paid = sql<number>`(select coalesce(sum(pp.amount_kop), 0)::int from ${payments} pp where pp.subscription_id = ${subscriptions.id} and pp.status = 'succeeded')`;
+    // Дата покупки — подтверждение оплаты: абонемент из очереди начинает действовать позже (решение 26.11.2026)
+    const boughtAt = sql<Date>`coalesce((select max(pp.confirmed_at) from ${payments} pp where pp.subscription_id = ${subscriptions.id} and pp.status = 'succeeded'), ${subscriptions.startsAt})`;
     const rows = await this.db
-      .select({ s: subscriptions, firstName: users.firstName, lastName: users.lastName, paid })
+      .select({ s: subscriptions, firstName: users.firstName, lastName: users.lastName, paid, boughtAt: sql<string>`${boughtAt}` })
       .from(subscriptions)
       .innerJoin(users, eq(users.id, subscriptions.userId))
-      .where(and(eq(subscriptions.orgId, orgId), inArray(subscriptions.status, ['active', 'expired']), gte(subscriptions.startsAt, p.from), lt(subscriptions.startsAt, p.to)))
-      .orderBy(asc(subscriptions.startsAt));
+      .where(and(eq(subscriptions.orgId, orgId), inArray(subscriptions.status, ['queued', 'active', 'expired']), gte(boughtAt, p.from), lt(boughtAt, p.to)))
+      .orderBy(asc(boughtAt));
     const data = rows.map(r => ({
       player: name(r),
       plan: r.s.name,
-      bought: date(r.s.startsAt),
+      bought: date(r.boughtAt ? new Date(r.boughtAt) : null),
       left: r.s.kind === 'unlimited' ? 'безлимит' : String(r.s.sessionsLeft ?? 0),
-      until: r.s.expiresAt ? date(r.s.expiresAt) : 'без срока',
+      until: r.s.status === 'queued' ? 'после текущего' : r.s.expiresAt ? date(r.s.expiresAt) : 'без срока',
       paid: money(r.paid),
     }));
     return { total: data.length, data: limit ? data.slice(0, limit) : data };

@@ -3,7 +3,7 @@ import { DEMO_SLUG, OWNER_TG_ID } from '../env';
 import { newTgUser, openCabinet, signInCabinet } from '../helpers';
 
 /* Вступление в группу по заявке: игрок — на публичной странице группы, организатор — в кабинете,
-   вкладка «Заявки» раздела «Игроки». */
+   блок «Заявки на вступление» раздела «Игроки» (над таблицей, 26.11.2026). */
 
 test('игрок подаёт заявку, организатор принимает, игрок в группе', async ({ browser }) => {
   const user = newTgUser('Заявитель');
@@ -18,16 +18,13 @@ test('игрок подаёт заявку, организатор приним�
   await player.getByRole('alertdialog').getByRole('button', { name: 'Отправить заявку' }).click();
   await expect(player.getByText('Заявка на рассмотрении')).toBeVisible();
 
-  // Организатор: «Игроки» → «Заявки» → «Принять в группу»
+  // Организатор: «Игроки» → блок «Заявки на вступление» над таблицей → зелёная «Принять»
   const orgCtx = await browser.newContext();
   const organizer = await orgCtx.newPage();
   await openCabinet(organizer, OWNER_TG_ID, 'VolleyTime Минск');
   await organizer.goto('/cabinet/members');
-  await organizer.getByRole('radio', { name: /Заявки/ }).click();
-  const row = organizer.getByRole('row', { name: new RegExp(fullName) });
-  await expect(row).toBeVisible();
-  await row.getByRole('button', { name: `Действия: ${fullName}` }).click();
-  await organizer.getByRole('menuitem', { name: 'Принять в группу' }).click();
+  const requests = organizer.getByRole('region', { name: /Заявки на вступление/ });
+  await requests.getByRole('button', { name: `Принять: ${fullName}` }).click();
   await expect(organizer.getByText(`${fullName} в группе`)).toBeVisible();
 
   // Игрок: после обновления — «Вы в группе»

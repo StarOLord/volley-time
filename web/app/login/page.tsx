@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { MobileGate } from '../_components/MobileGate/MobileGate';
 import { LoginFlow } from './LoginFlow';
 import { parseIntent } from './login.data';
 
@@ -14,5 +15,9 @@ const safeNext = (v?: string) => (v && v.startsWith('/') && !v.startsWith('//') 
  *  (ставит middleware кабинета и кнопка вступления на странице группы); `?intent=organizer` — пришёл
  *  с CTA лендинга «Создать группу». */
 export default function LoginPage({ searchParams }: { searchParams: { next?: string; intent?: string } }) {
-  return <LoginFlow next={safeNext(searchParams.next)} intent={parseIntent(searchParams.intent)} />;
+  return (
+    <MobileGate>
+      <LoginFlow next={safeNext(searchParams.next)} intent={parseIntent(searchParams.intent)} />
+    </MobileGate>
+  );
 }

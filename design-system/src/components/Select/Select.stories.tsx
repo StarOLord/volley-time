@@ -59,7 +59,7 @@ type Story = StoryObj<typeof Select>;
 export const Default: Story = {};
 /** Зал с иконкой и второй строкой (цена) — витрина Brand System. */
 export const WithIconAndSub: Story = { args: { label: 'Зал', icon: 'pin', options: VENUES, value: 'v1' } };
-export const Placeholder: Story = { args: { label: 'Зал', icon: 'pin', options: VENUES, value: undefined, placeholder: 'Выберите зал' } };
+export const Placeholder: Story = { args: { label: 'Зал', icon: 'pin', options: VENUES, value: undefined } };
 /** Компактный — фильтр периода в журнале и отчётах кабинета. */
 export const Small: Story = {
   args: { label: undefined, 'aria-label': 'Период', size: 'sm', icon: 'calendar', options: PERIODS, value: '2026-05' },
@@ -70,7 +70,7 @@ export const WithAction: Story = {
   args: { label: 'Зал', icon: 'pin', options: VENUES, value: 'v1', action: { label: 'Добавить зал', onSelect: () => alert('Форма нового зала') } },
   decorators: [Story => <div style={{ paddingBottom: 220 }}><Story /></div>],
 };
-export const WithError: Story = { args: { label: 'Зал', options: VENUES, value: undefined, placeholder: 'Выберите зал', error: 'Выберите зал — без него событие не создать' } };
+export const WithError: Story = { args: { label: 'Зал', options: VENUES, value: undefined, error: 'Выберите зал — без него событие не создать' } };
 export const Disabled: Story = { args: { disabled: true } };
 /** Длинный список прокручивается (max-height 240); активный вариант всегда в зоне видимости. */
 export const LongList: Story = { args: { label: 'Месяц', options: MONTHS, value: '10' } };

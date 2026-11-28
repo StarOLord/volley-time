@@ -16,14 +16,20 @@ export interface DomainEvents {
   WaitlistExpired: { eventId: string; entryId: string; userId: string };
   EventCancelled: { eventId: string; by: string; reason: string | null; userIds: string[] };
   EventChanged: { eventId: string; fields: string[] };
-  EventReminder: { eventId: string; kind: '24h' | '2h' };
+  /** Организатор опубликовал тренировку или серию (count — сколько событий серии создано сразу) — игрокам группы. */
+  EventPublished: { eventId: string; seriesId: string | null };
+  EventReminder: { eventId: string; kind: '24h' | '2h' | '1h' };
   /** Игрок отметил «оплатил» — организаторам на подтверждение. */
   PaymentPending: { paymentId: string };
   PaymentConfirmed: { paymentId: string };
   PaymentRejected: { paymentId: string };
   PaymentRefunded: { paymentId: string };
   SubscriptionExpiring: { subscriptionId: string; reason: 'date' | 'sessions' };
+  /** Игрок не оплатил начавшуюся тренировку — напоминание через сутки, один раз (27.11.2026). */
+  DebtReminder: { bookingId: string };
   SubscriptionExpired: { subscriptionId: string };
+  /** Абонемент из очереди начал действовать: предыдущий закончился. */
+  SubscriptionActivated: { subscriptionId: string };
   /** Баланс опустился до порога. */
   CreditsLow: { orgId: string; balance: number };
   /** Планировщик не смог оплатить события серии — созданы черновиками. */

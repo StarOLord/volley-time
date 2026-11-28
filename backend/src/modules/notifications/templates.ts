@@ -54,17 +54,26 @@ const ru: Record<string, Template> = {
     text: p => `Время на подтверждение места на <b>${esc(p.event)}</b> вышло — место ушло следующему в очереди.`,
   },
   'event.cancelled': {
-    title: p => `«${p.event}» отменено`,
+    title: p => `Тренировка «${p.event}» отменена`,
     text: p => `Организатор отменил <b>${esc(p.event)}</b> (${esc(p.when)})${p.reason ? `: ${esc(p.reason)}` : ''}.`,
   },
   'event.changed': {
-    title: p => `«${p.event}» изменилось: ${p.when}`,
+    // Две строки: что случилось и новое время (лента сохраняет перенос)
+    title: p => `Изменилось расписание у тренировки «${p.event}».\n${p.when}`,
     text: p => `Изменения в <b>${esc(p.event)}</b>: теперь ${esc(p.when)}${p.venue ? `, ${esc(p.venue)}` : ''}.`,
   },
+  'event.published': {
+    title: p => `Новая тренировка: «${p.event}», ${p.when}`,
+    text: p => `В <b>${esc(p.org)}</b> новая тренировка: <b>${esc(p.event)}</b> — ${esc(p.when)}${p.venue ? `, ${esc(p.venue)}` : ''}. Записаться — в приложении.`,
+  },
+  'series.published': {
+    title: p => `Новое расписание: «${p.event}» ${p.days} в ${p.time}`,
+    text: p => `В <b>${esc(p.org)}</b> новое расписание: <b>${esc(p.event)}</b> ${esc(p.days)} в ${esc(p.time)}${p.venue ? `, ${esc(p.venue)}` : ''}. Первая — ${esc(p.when)}. Записаться — в приложении.`,
+  },
   'event.reminder': {
-    title: p => `${p.kind === '2h' ? 'Через 2 часа' : 'Завтра'}: «${p.event}», ${p.when}`,
+    title: p => `${p.kind === '2h' ? 'Через 2 часа' : p.kind === '1h' ? 'Через час' : 'Завтра'} тренировка «${p.event}»\n${p.when}`,
     text: p =>
-      `${p.kind === '2h' ? 'Через 2 часа' : 'Напоминание'}: <b>${esc(p.event)}</b> — ${esc(p.when)}${p.venue ? `, ${esc(p.venue)}` : ''}${Number(p.seats) > 1 ? `. Мест: ${esc(p.seats)}` : ''}.`,
+      `${p.kind === '2h' ? 'Через 2 часа' : p.kind === '1h' ? 'Через час' : 'Напоминание'}: <b>${esc(p.event)}</b> — ${esc(p.when)}${p.venue ? `, ${esc(p.venue)}` : ''}${Number(p.seats) > 1 ? `. Мест: ${esc(p.seats)}` : ''}.`,
   },
   'payment.pending': {
     title: p => `${p.player} отметил(а) оплату ${p.amount} · ${p.what}`,
@@ -72,7 +81,8 @@ const ru: Record<string, Template> = {
   },
   'payment.confirmed': {
     title: p => `Оплата ${p.amount} подтверждена · ${p.what}`,
-    text: p => `Оплата <b>${esc(p.amount)}</b> подтверждена — ${esc(p.what)}.${p.purpose === 'subscription' ? ' Абонемент активен.' : ''}`,
+    text: p =>
+      `Оплата <b>${esc(p.amount)}</b> подтверждена — ${esc(p.what)}.${p.purpose === 'subscription' ? (p.queued ? ' Абонемент начнёт действовать, когда закончится текущий.' : ' Абонемент активен.') : ''}`,
   },
   'payment.rejected': {
     title: p => `Оплата ${p.amount} не подтверждена · ${p.what}`,
@@ -87,11 +97,21 @@ const ru: Record<string, Template> = {
     text: p => `Организатор оформил возврат <b>${esc(p.amount)}</b> — ${esc(p.what)}.`,
   },
   'subscription.expiring': {
-    title: p => (p.reason === 'sessions' ? `На абонементе «${p.name}» осталась 1 сессия` : `Абонемент «${p.name}» закончится ${p.until}`),
+    title: p => (p.reason === 'sessions' ? `В абонементе «${p.name}» осталась 1 сессия` : `Абонемент «${p.name}» закончится ${p.until}`),
     text: p =>
       p.reason === 'sessions'
-        ? `На абонементе <b>${esc(p.name)}</b> в «${esc(p.org)}» осталась одна сессия.`
+        ? `В абонементе <b>${esc(p.name)}</b> в «${esc(p.org)}» осталась одна сессия.`
         : `Абонемент <b>${esc(p.name)}</b> в «${esc(p.org)}» закончится ${esc(p.until)}${p.left ? `, неиспользованных сессий: ${esc(p.left)}` : ''}.`,
+  },
+  'booking.debt': {
+    title: p => `Не оплачена тренировка «${p.event}»`,
+    text: p =>
+      `Тренировка <b>${esc(p.event)}</b> (${esc(p.when)}) в «${esc(p.org)}» ещё не оплачена: <b>${esc(p.amount)}</b>. Оплатите в приложении — пока долг не закрыт, записаться на новые тренировки группы нельзя.`,
+  },
+  'subscription.activated': {
+    title: p => `Начал действовать абонемент «${p.name}»`,
+    text: p =>
+      `Предыдущий абонемент закончился — в «${esc(p.org)}» начал действовать <b>${esc(p.name)}</b>${p.until ? `, до ${esc(p.until)}` : ''}${p.left ? `. Сессий: ${esc(p.left)}` : ''}.`,
   },
   'subscription.expired': {
     title: p => `Абонемент «${p.name}» закончился`,

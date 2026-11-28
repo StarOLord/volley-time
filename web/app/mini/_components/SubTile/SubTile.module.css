@@ -1,0 +1,27 @@
+/* Плитка абонемента на главной (вариант A, 26.11.2026): оранжевый пол (Card warm), билет с наклоном, строка под ним.
+   Билет — уменьшенный билет SubPass: дырки (пробитые — цвет пола), перфорация, корешок с числом, вырезы. */
+.tile{display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:8px;min-height:112px;padding:14px 10px 12px;text-align:center;cursor:pointer;}
+.stack{position:relative;display:grid;flex:1;place-items:center;width:100%;}
+.front{position:relative;transform:translate(-4px, -2px) rotate(-5deg);}
+.behind{position:absolute;transform:translate(10px, 12px) rotate(4deg);}
+.foot{font-size:var(--fs-xs);font-weight:600;color:var(--vt-orange-ink);}
+.footNext{color:var(--vt-flame);}
+
+/* Билет: ~2,3 : 1, как иллюстрация EmptyTicket */
+.ticket{position:relative;display:grid;grid-template-columns:1fr 40px;align-items:center;min-height:54px;border:2px solid var(--vt-amber-ink);border-radius:var(--r-chip);background:var(--vt-amber);color:var(--vt-ink);}
+.holes{display:grid;grid-template-columns:repeat(4, 10px);gap:6px;padding:12px 10px;}
+.holes > span{width:10px;height:10px;border:2px solid var(--vt-amber-ink);border-radius:var(--r-pill);}
+.holes > .punched{background:var(--vt-orange-soft);}
+.text{padding:12px 10px;font-size:var(--fs-xs);font-weight:600;white-space:nowrap;color:var(--vt-amber-ink);}
+.stub{display:flex;align-items:center;justify-content:center;align-self:stretch;border-left:2px dashed var(--vt-amber-ink);}
+.notch{position:absolute;right:31px;width:12px;height:12px;border:2px solid var(--vt-amber-ink);border-radius:var(--r-pill);background:var(--vt-orange-soft);}
+.notchTop{top:-8px;clip-path:inset(50% 0 0 0);}
+.notchBottom{bottom:-8px;clip-path:inset(0 0 50% 0);}
+
+/* Следующий — белый; ждёт оплаты — белый пунктиром, часы; пустой — «×8» цветом обводки; закончился — серый */
+.next,.pending{background:var(--vt-paper);}
+.pending{border-style:dashed;}
+.pending .stub,.empty .stub{color:var(--vt-amber-ink);}
+.ended{border-color:var(--vt-mute);background:var(--vt-bone-2);color:var(--vt-mute-2);}
+.ended .holes > span,.ended .stub,.ended .notch{border-color:var(--vt-mute);}
+.ended .text{color:var(--vt-mute-2);}

@@ -78,9 +78,11 @@ export function useJoinClub() {
 
 /* ---------- Напоминания о записи (бот) ---------- */
 
-export type ReminderKind = '24h' | '2h';
+/** За 24 ч напоминание больше не отправляется (04.11.2026) — только за 2 ч. */
+/** За сколько до начала напоминать о записи: за 2 ч (по умолчанию) или за 1 ч. */
+export type ReminderLead = '2h' | '1h';
 
-/** Настройки уведомлений в бот (GET /me/notification-settings): напоминания за 24 ч и 2 ч, бот заблокирован. */
+/** Настройки уведомлений в бот (GET /me/notification-settings): напоминание (вкл / за сколько), бот заблокирован. */
 export function useNotificationSettings() {
   return useQuery({
     queryKey: ['me', 'notification-settings'],
@@ -88,18 +90,18 @@ export function useNotificationSettings() {
   });
 }
 
-/** Включить / выключить напоминание (PATCH /me/notification-settings). Тумблер переключается сразу, ошибка — откат. */
+/** Напоминание: включить / выключить, за сколько (PATCH /me/notification-settings). Меняется сразу, ошибка — откат. */
 export function useSetReminder() {
   const qc = useQueryClient();
   const key = ['me', 'notification-settings'];
   type Settings = Schemas['SettingsDto'];
   return useMutation({
-    mutationFn: ({ kind, on }: { kind: ReminderKind; on: boolean }) =>
-      unwrap(api.PATCH('/api/v1/me/notification-settings', { body: { reminders: { [kind]: on } } })),
-    onMutate: async ({ kind, on }) => {
+    mutationFn: (patch: { on?: boolean; lead?: ReminderLead }) =>
+      unwrap(api.PATCH('/api/v1/me/notification-settings', { body: { reminders: patch } })),
+    onMutate: async patch => {
       await qc.cancelQueries({ queryKey: key });
       const prev = qc.getQueryData<Settings>(key);
-      if (prev) qc.setQueryData<Settings>(key, { ...prev, reminders: { ...prev.reminders, [kind]: on } });
+      if (prev) qc.setQueryData<Settings>(key, { ...prev, reminders: { ...prev.reminders, ...patch } });
       return { prev };
     },
     onError: (_e, _v, ctx) => ctx?.prev && qc.setQueryData(key, ctx.prev),
@@ -217,6 +219,17 @@ export function useMarkPaid() {
   });
 }
 
+/** «Подтвердить» — оплатить запись предоплатой (оплаченной и отменённой раньше записью в группе), 26.11.2026.
+ *  Ответ: dueKop — сколько осталось оплатить (предоплаты меньше цены). */
+export function usePayFromCredit() {
+  const invalidate = useInvalidatePlayer();
+  return useMutation({
+    mutationFn: ({ bookingId }: { bookingId: string; eventId?: string }) =>
+      unwrap(api.POST('/api/v1/bookings/{id}/payments/credit', { params: { path: { id: bookingId } } })),
+    onSettled: (_d, _e, v) => invalidate(v.eventId),
+  });
+}
+
 /** Покупка абонемента: создаёт платёж, абонемент активируется после подтверждения оплаты. */
 export function usePurchasePlan() {
   const invalidate = useInvalidatePlayer();
@@ -259,6 +272,19 @@ export function receiptType(file: File): string | null {
 }
 
 /** Загрузить чек: приватный файл, в ответе — ключ для «оплатил» (receiptKey). */
+/** Чек, который игрок прислал боту («Поделиться» в приложении банка → Telegram → бот), — GET /me/receipts/bot.
+ *  Экран «Оплата через ЕРИП» опрашивает его, пока открыт: не отправлен — отправляет сам, отправлен ботом за эту
+ *  запись — сообщает об этом (26.11.2026). */
+export function useBotReceipt(enabled: boolean) {
+  return useQuery({
+    queryKey: ['me', 'receipts', 'bot'],
+    queryFn: async () => (await unwrap(api.GET('/api/v1/me/receipts/bot'))).receipt,
+    enabled,
+    refetchInterval: 4000,
+    refetchOnWindowFocus: 'always',
+  });
+}
+
 export function useUploadReceipt() {
   return useMutation({
     mutationFn: async ({ file, type }: { file: File; type: string }) => {

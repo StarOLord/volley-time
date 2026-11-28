@@ -1,8 +1,0 @@
-/* Шаблоны расписания — только раскладка; поверхности и строки — DS и SettingsRow */
-.card{padding:20px;max-width:720px;}
-.head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;}
-.title{font-size:var(--fs-md);font-weight:700;}
-.sub{margin-top:4px;font-size:var(--fs-sm);color:var(--vt-mute-2);}
-.list{margin-top:16px;}
-.time{font-family:var(--f-num);font-weight:600;font-size:var(--fs-sm);font-feature-settings:"tnum","lnum";color:var(--vt-ink);}
-.venue{color:var(--vt-mute-2);}

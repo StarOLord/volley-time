@@ -129,18 +129,26 @@ export interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   label?: string;
   /** Ошибка: текст под полем. Поле в цвете ошибки, aria-invalid. */
   error?: ReactNode;
+  /** Подсказка под полем (серая); при ошибке её место занимает ошибка. */
+  hint?: ReactNode;
+  /** Счётчик «12 / 300» справа под полем: длина value из maxLength. Нужны value и maxLength. */
+  showCount?: boolean;
 }
 
 /** Многострочное поле Volley Time (textarea.vt-field в макете кабинета): описание группы, комментарий к платежу.
  *  Вид, подпись и ошибка — как у Field; высота — rows, растягивается только по вертикали. */
 export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(
-  { label, error, id, className, rows = 3, 'aria-describedby': describedBy, ...rest },
+  { label, error, hint, showCount, id, className, rows = 3, 'aria-describedby': describedBy, ...rest },
   ref,
 ) {
   const autoId = useId();
   const inputId = id ?? autoId;
   const errorId = `${inputId}-error`;
+  const hintId = `${inputId}-hint`;
   const invalid = Boolean(error);
+  const count = showCount && rest.maxLength ? `${String(rest.value ?? '').length} / ${rest.maxLength}` : null;
+  // Подсказка и счётчик — одной строкой под полем; ошибка — своей строкой (FieldFrame), вместо подсказки
+  const meta = (hint && !invalid) || count;
   return (
     <FieldFrame label={label} inputId={inputId} errorId={errorId} error={error} className={className}>
       <textarea
@@ -149,9 +157,21 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
         rows={rows}
         className={[styles.field, styles.md, styles.area, invalid ? styles.invalid : ''].filter(Boolean).join(' ')}
         aria-invalid={invalid || undefined}
-        aria-describedby={[describedBy, invalid ? errorId : ''].filter(Boolean).join(' ') || undefined}
+        aria-describedby={[describedBy, invalid ? errorId : '', hint && !invalid ? hintId : ''].filter(Boolean).join(' ') || undefined}
         {...rest}
       />
+      {meta ? (
+        <div className={styles.meta}>
+          {hint && !invalid ? (
+            <p id={hintId} className={styles.hint}>
+              {hint}
+            </p>
+          ) : (
+            <span />
+          )}
+          {count ? <span className={styles.count}>{count}</span> : null}
+        </div>
+      ) : null}
     </FieldFrame>
   );
 });

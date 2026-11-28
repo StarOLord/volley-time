@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { Avatar, AvatarStack } from './Avatar';
+import { MiniScreen } from '../MiniApp/MiniScreen';
 
 /** Демо-логотип организации: в сторибуке — знак Volley Time из ассетов пакета. */
 const DEMO_LOGO = new URL('../../assets/logo/vt-mark-color.svg', import.meta.url).href;
@@ -40,6 +41,24 @@ export const Tones: Story = {
       <Avatar tone="grass">ЛР</Avatar>
       <Avatar tone="orange">СН</Avatar>
       <Avatar tone="brand" aria-label="Volley Time" />
+    </div>
+  ),
+};
+
+/** В продукте (Mini App, кабинет, вход, Menu) оболочка переназначает --vt-avi-* — монограммы пастельные. */
+export const InProduct: Story = {
+  render: () => (
+    <div style={{ height: 120, maxWidth: 360 }}>
+      <MiniScreen>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <Avatar>ДН</Avatar>
+          <Avatar tone="flame">АР</Avatar>
+          <Avatar tone="ink">ИГ</Avatar>
+          <Avatar tone="amber">МА</Avatar>
+          <Avatar tone="grass">ЛР</Avatar>
+          <Avatar tone="orange">СН</Avatar>
+        </div>
+      </MiniScreen>
     </div>
   ),
 };

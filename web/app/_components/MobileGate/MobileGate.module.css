@@ -1,0 +1,16 @@
+/* Заглушка мобильной версии: серый холст на весь экран, логотип сверху, текст по центру, кнопки внизу —
+   под большой палец. */
+.gate{
+  position:fixed;inset:0;display:flex;flex-direction:column;overflow-y:auto;
+  padding:24px 16px calc(24px + env(safe-area-inset-bottom));
+  background:var(--vt-bone);color:var(--vt-ink);
+}
+/* До гидрации (data-pending) — только на узком экране, на десктопе страница видна сразу. */
+.gate[data-pending]{display:none;}
+@media (max-width:720px){
+  .gate[data-pending]{display:flex;}
+}
+
+.logo{display:flex;justify-content:center;}
+.text{margin:auto 0;padding:24px 8px;font-size:var(--fs-md);line-height:1.5;text-align:center;text-wrap:pretty;}
+.actions{display:flex;flex-direction:column;gap:8px;}

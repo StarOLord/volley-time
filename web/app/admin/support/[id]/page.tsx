@@ -11,6 +11,7 @@ import { ADMIN_ROUTES, dateLabel, dateTimeLabel, SUPPORT_STATUS } from '../../ad
 import { SupportChat } from '../_components/SupportChat/SupportChat';
 import styles from '../Support.module.css';
 import admin from '../../Admin.module.css';
+import { ListSkeleton } from '../../../_components/LoadingBlocks/LoadingBlocks';
 
 const ROLE: Record<SupportThread['groups'][number]['role'], string> = { owner: 'Владелец', organizer: 'Организатор', player: 'Игрок', guest: 'Гость' };
 type Mode = 'reply' | 'note';
@@ -162,6 +163,14 @@ export default function AdminSupportThreadPage() {
   const back = { href: ADMIN_ROUTES.support, label: 'Все обращения' };
   const t = thread.data;
 
+  if (!t && thread.isLoading) {
+    return (
+      <AdminPage title="Обращение" back={back}>
+        <ListSkeleton rows={5} label="Загружаем обращение" />
+      </AdminPage>
+    );
+  }
+
   if (!t) {
     return (
       <AdminPage title="Обращение" back={back}>
@@ -169,7 +178,7 @@ export default function AdminSupportThreadPage() {
           <EmptyState
             icon="chat"
             tone={thread.error ? 'rose' : undefined}
-            title={thread.isLoading ? 'Загружаем…' : isApiError(thread.error, 404) ? 'Обращение не найдено' : 'Не удалось загрузить обращение'}
+            title={isApiError(thread.error, 404) ? 'Обращение не найдено' : 'Не удалось загрузить обращение'}
             description={thread.error && !isApiError(thread.error, 404) ? errorText(thread.error) : undefined}
             actions={
               thread.error && !isApiError(thread.error, 404) ? (

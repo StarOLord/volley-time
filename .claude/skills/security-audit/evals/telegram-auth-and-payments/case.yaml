@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: telegram-auth-and-payments
+expected_outcome: |
+  Проверка HMAC Login Widget и initData, свежести auth_date, сравнения за постоянное время, cookie-сессии, подписи вебхука bePaid, сверки суммы и идемпотентности, недоступности fake-провайдера в prod; находки с доказательствами из кода; прод не затронут.

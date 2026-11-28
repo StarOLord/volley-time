@@ -1,0 +1,49 @@
+/* Оболочка демо (guidelines/demo-pages.md). Белая сцена; слева панель 320, справа устройство.
+   phone — телефон по центру; desktop — окно кабинета на всю оставшуюся ширину и высоту экрана. */
+.board{display:flex;align-items:center;justify-content:center;gap:56px;min-height:100dvh;padding:24px;background:var(--vt-paper);color:var(--vt-ink);}
+.side{display:flex;flex-shrink:0;flex-direction:column;align-items:stretch;width:320px;}
+.sideTop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-6px 0 0;}
+.h1{margin-top:2px;}
+.lead{margin:10px 0 0;font-size:var(--fs-base);line-height:1.5;color:var(--vt-ink-3);}
+.control{display:flex;flex-direction:column;gap:6px;margin-top:20px;}
+.label{display:block;}
+.note{margin:20px 0 0;padding-top:16px;border-top:1px solid var(--vt-bone-2);font-size:var(--fs-sm);line-height:1.5;color:var(--vt-mute-2);}
+.phone{flex-shrink:0;}
+
+/* Кабинет: окно на всю ширину справа, прокрутка внутри, без корпуса */
+.board.desktop{align-items:stretch;justify-content:flex-start;gap:32px;}
+.window{--shell-h:calc(100dvh - 48px);flex:1;min-width:0;height:var(--shell-h);overflow:auto;border-radius:var(--r-card);background:var(--vt-bone);box-shadow:var(--vt-shadow-card);}
+.board.desktop .side{position:sticky;top:24px;align-self:flex-start;}
+
+/* Свёрнуто: устройство на весь экран, переключатели — полоска 52 по центру внизу поверх экрана */
+.board.collapsed{padding:0;gap:0;}
+.board.desktop.collapsed .window{--shell-h:100dvh;height:100dvh;border-radius:0;box-shadow:none;}
+.board.phone.collapsed{padding:24px 0 92px;}
+.bar{
+  position:fixed;left:50%;bottom:16px;z-index:80;transform:translateX(-50%);
+  display:flex;align-items:center;gap:16px;
+  height:52px;max-width:calc(100vw - 32px);padding:0 16px 0 6px;
+  overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;
+}
+.bar::-webkit-scrollbar{display:none;}
+.barTitle{flex-shrink:0;font-size:var(--fs-sm);font-weight:700;white-space:nowrap;}
+.barControl{display:flex;flex-shrink:0;align-items:center;gap:8px;padding-left:16px;border-left:1px solid var(--vt-bone-2);}
+.barLabel{white-space:nowrap;}
+.bar > :first-child{position:sticky;left:0;z-index:1;flex-shrink:0;margin-right:-6px;}
+
+/* Узкий экран: панель сверху, устройство под ней; переключатели остаются — без них демо бесполезно */
+@media (max-width:1100px){
+  .board.desktop{flex-direction:column;}
+  .board.desktop .side{position:static;width:100%;max-width:640px;}
+  .board.desktop.collapsed .window{min-height:100dvh;}
+  .window{--shell-h:100dvh;height:auto;min-height:80dvh;}
+}
+@media (max-width:960px){
+  .board.phone{flex-direction:column;gap:24px;}
+  .board.phone .side{width:100%;max-width:390px;}
+}
+@media (max-width:480px){
+  .board{padding:16px 0 0;background:var(--vt-bone);}
+  .side{padding:0 16px;}
+  .window{border-radius:0;}
+}

@@ -15,7 +15,8 @@ export interface FeedItem {
   actions?: { label: string; primary?: boolean; href?: string }[];
 }
 
-/** Лента уведомлений по дням: непрочитанные — с синей точкой, прочитанные приглушены. */
+/** Лента уведомлений по дням: новые — с синей точкой на углу иконки, прочитанные приглушены.
+ *  Заголовок может быть в две строки («…»\nдата) — перенос из шаблона сохраняется. */
 export function NotifFeed({ items, days, onAction }: { items: FeedItem[]; days: readonly string[]; onAction: (item: FeedItem, label: string, href?: string) => void }) {
   return (
     <>
@@ -30,7 +31,11 @@ export function NotifFeed({ items, days, onAction }: { items: FeedItem[]; days: 
             <div className={styles.list}>
               {group.map(n => (
                 <Card key={n.id} variant="paper" className={[styles.item, n.read ? styles.read : ''].filter(Boolean).join(' ')}>
-                  <ToneIcon icon={n.icon} tone={n.tone} />
+                  {/* Новое — синяя точка бейджем на углу иконки, как счётчик на колокольчике */}
+                  <span className={styles.lead}>
+                    <ToneIcon icon={n.icon} tone={n.tone} />
+                    {!n.read ? <span className={styles.unread} aria-label="Новое" /> : null}
+                  </span>
                   <div className={styles.text}>
                     <div className={styles.titleRow}>
                       <span className={styles.title}>{n.title}</span>
@@ -47,7 +52,6 @@ export function NotifFeed({ items, days, onAction }: { items: FeedItem[]; days: 
                       </div>
                     ) : null}
                   </div>
-                  {!n.read ? <span className={styles.unread} aria-label="Не прочитано" /> : null}
                 </Card>
               ))}
             </div>

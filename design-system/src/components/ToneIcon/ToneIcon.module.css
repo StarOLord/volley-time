@@ -2,7 +2,8 @@
 .tile{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
 .xs{width:32px;height:32px;border-radius:var(--r-sm);}
 .sm{width:38px;height:38px;border-radius:var(--r-chip);}
-.md{width:48px;height:48px;border-radius:var(--r-btn);}
+/* 48 → --r-tile: скругление пропорционально размеру, как у IconButton lg */
+.md{width:48px;height:48px;border-radius:var(--r-tile);}
 
 .flame{background:var(--vt-accent-soft);color:var(--vt-flame-deep);}
 .grass{background:var(--vt-grass-soft);color:var(--vt-grass-ink);}

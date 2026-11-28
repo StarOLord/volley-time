@@ -212,6 +212,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{id}/members/{userId}/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MembersController_bookings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{id}/members/{userId}/approve": {
         parameters: {
             query?: never;
@@ -452,6 +468,38 @@ export interface paths {
         patch: operations["VenuesController_update"];
         trace?: never;
     };
+    "/api/v1/orgs/{id}/coaches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CoachesController_list"];
+        put?: never;
+        post: operations["CoachesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{id}/coaches/{coachId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["CoachesController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["CoachesController_update"];
+        trace?: never;
+    };
     "/api/v1/orgs/{id}/events": {
         parameters: {
             query?: never;
@@ -542,6 +590,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["EventsController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/events/{id}/players": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["EventsController_players"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -740,6 +804,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bookings/{id}/payments/credit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PaymentsController_payFromCredit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/receipts": {
         parameters: {
             query?: never;
@@ -750,6 +830,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["PaymentsController_uploadReceipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/receipts/bot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PaymentsController_botReceipt"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1620,6 +1716,22 @@ export interface paths {
         patch: operations["NotificationsController_update"];
         trace?: never;
     };
+    "/api/v1/changelog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ChangelogController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1690,6 +1802,7 @@ export interface components {
                 /** @enum {string} */
                 role: "owner" | "organizer" | "player" | "guest";
                 logoUrl: string | null;
+                city: string;
                 players: number;
                 blocked: boolean;
             }[];
@@ -1785,6 +1898,23 @@ export interface components {
             notifyOrganizers: {
                 telegram: boolean;
             };
+            /** @description Уведомления в бот, которые группа включает и выключает; выключенное остаётся в ленте */
+            notify: {
+                /** @description Игрокам: опубликована новая тренировка или серия */
+                newEvent: boolean;
+                /** @description Игрокам: напоминание за 2 ч до начала */
+                reminder2h: boolean;
+                /** @description Организаторам: игрок вступил в группу */
+                memberJoined: boolean;
+                /** @description Организаторам: итог тренировки */
+                eventSummary: boolean;
+                /** @description Организаторам: еженедельный отчёт */
+                weeklyReport: boolean;
+                /** @description Игрокам: в абонементе осталась одна тренировка, следующего нет (через 2 ч после списания предпоследней) */
+                subLastSession: boolean;
+                /** @description Игрокам: тренировка не оплачена (через сутки после начала, один раз) */
+                debtReminder: boolean;
+            };
         };
         UpdateOrgSettingsDto: {
             subscriptionsEnabled?: boolean;
@@ -1808,6 +1938,22 @@ export interface components {
             };
             notifyOrganizers?: {
                 telegram: boolean;
+            };
+            notify?: {
+                /** @description Игрокам: опубликована новая тренировка или серия */
+                newEvent?: boolean;
+                /** @description Игрокам: напоминание за 2 ч до начала */
+                reminder2h?: boolean;
+                /** @description Организаторам: игрок вступил в группу */
+                memberJoined?: boolean;
+                /** @description Организаторам: итог тренировки */
+                eventSummary?: boolean;
+                /** @description Организаторам: еженедельный отчёт */
+                weeklyReport?: boolean;
+                /** @description Игрокам: в абонементе осталась одна тренировка, следующего нет (через 2 ч после списания предпоследней) */
+                subLastSession?: boolean;
+                /** @description Игрокам: тренировка не оплачена (через сутки после начала, один раз) */
+                debtReminder?: boolean;
             };
         };
         PrivacyDto: {
@@ -1844,6 +1990,7 @@ export interface components {
                 joinedVia: string;
                 requestedAt: string | null;
                 joinedAt: string | null;
+                creditKop: number;
             }[];
             counts: {
                 all: number;
@@ -1852,6 +1999,23 @@ export interface components {
                 guest: number;
                 blocked: number;
             };
+        };
+        MemberBookingsDto: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                eventId: string;
+                title: string;
+                startsAt: string;
+                seats: number;
+                /** @enum {string} */
+                status: "active" | "cancelled" | "no_show" | "attended";
+                /** @enum {string} */
+                payStatus: "pending" | "paid" | "subscription" | "refunded";
+                amountKop: number;
+                eventCancelled: boolean;
+            }[];
         };
         SetRoleDto: {
             /** @enum {string} */
@@ -1899,6 +2063,8 @@ export interface components {
         };
         CatalogResponseDto: {
             items: {
+                /** Format: uuid */
+                id: string;
                 slug: string;
                 name: string;
                 city: string;
@@ -1970,6 +2136,8 @@ export interface components {
                 startsAt: string;
                 durationMin: number;
                 venue: string | null;
+                coach: string | null;
+                note: string | null;
                 priceKop: number;
                 capacity: number;
                 taken: number;
@@ -2025,6 +2193,31 @@ export interface components {
             /** @default null */
             rateKop: number | null;
         };
+        CoachesDto: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                userId: string | null;
+                photoUrl: string | null;
+            }[];
+        };
+        CoachInputDto: {
+            name: string;
+            /** @default null */
+            userId: string | null;
+        };
+        CoachDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            userId: string | null;
+            photoUrl: string | null;
+        };
+        CoachPatchDto: {
+            name?: string;
+            userId?: string | null;
+        };
         EventsResponseDto: {
             items: {
                 /** Format: uuid */
@@ -2043,6 +2236,13 @@ export interface components {
                     name: string;
                     address: string;
                 } | null;
+                coach: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                    photoUrl: string | null;
+                } | null;
+                note: string | null;
                 capacity: number;
                 seatsTaken: number;
                 seatsHeld: number;
@@ -2072,7 +2272,9 @@ export interface components {
                     amountKop: number;
                     dueKop: number;
                     paymentPending: boolean;
+                    attendance: ("attended" | "no_show") | null;
                 } | null;
+                myCreditKop: number;
                 myWaitlist: {
                     /** Format: uuid */
                     id: string;
@@ -2096,6 +2298,10 @@ export interface components {
             durationMin: number;
             /** @default null */
             venueId: string | null;
+            /** @default null */
+            coachId: string | null;
+            /** @default null */
+            note: string | null;
             capacity: number;
             priceKop: number;
             maxSeatsPerPlayer?: number;
@@ -2131,6 +2337,13 @@ export interface components {
                     name: string;
                     address: string;
                 } | null;
+                coach: {
+                    /** Format: uuid */
+                    id: string;
+                    name: string;
+                    photoUrl: string | null;
+                } | null;
+                note: string | null;
                 capacity: number;
                 seatsTaken: number;
                 seatsHeld: number;
@@ -2160,7 +2373,9 @@ export interface components {
                     amountKop: number;
                     dueKop: number;
                     paymentPending: boolean;
+                    attendance: ("attended" | "no_show") | null;
                 } | null;
+                myCreditKop: number;
                 myWaitlist: {
                     /** Format: uuid */
                     id: string;
@@ -2191,6 +2406,13 @@ export interface components {
                 name: string;
                 address: string;
             } | null;
+            coach: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                photoUrl: string | null;
+            } | null;
+            note: string | null;
             capacity: number;
             seatsTaken: number;
             seatsHeld: number;
@@ -2220,7 +2442,9 @@ export interface components {
                 amountKop: number;
                 dueKop: number;
                 paymentPending: boolean;
+                attendance: ("attended" | "no_show") | null;
             } | null;
+            myCreditKop: number;
             myWaitlist: {
                 /** Format: uuid */
                 id: string;
@@ -2235,20 +2459,29 @@ export interface components {
             date?: string;
             time?: string;
             durationMin?: number;
-            /** @default null */
-            venueId: string | null;
+            venueId?: string | null;
+            coachId?: string | null;
+            note?: string | null;
             capacity?: number;
             priceKop?: number;
             maxSeatsPerPlayer?: number;
             cancelCutoffMin?: number;
-            /** @default 120 */
-            closeBeforeMin: number;
-            /** @default null */
-            openBeforeMin: number | null;
+            closeBeforeMin?: number;
+            openBeforeMin?: number | null;
         };
         CancelEventDto: {
             /** @default null */
             reason: string | null;
+        };
+        EventPlayersDto: {
+            players: {
+                /** Format: uuid */
+                userId: string;
+                name: string;
+                photoUrl: string | null;
+                seats: number;
+                me: boolean;
+            }[];
         };
         RosterDto: {
             bookings: {
@@ -2382,6 +2615,8 @@ export interface components {
                         name: string;
                         address: string;
                     } | null;
+                    coach: string | null;
+                    note: string | null;
                     cancelUntil: string;
                 };
                 org: {
@@ -2449,7 +2684,7 @@ export interface components {
             bookingId: string | null;
             subscriptionId: string | null;
             /** @enum {string} */
-            method: "cash" | "transfer" | "erip" | "card";
+            method: "cash" | "transfer" | "erip" | "card" | "balance";
             amountKop: number;
             /** @enum {string} */
             status: "created" | "pending" | "succeeded" | "failed" | "refunded";
@@ -2466,8 +2701,51 @@ export interface components {
             /** @description false — «оплатил» уже был отмечен, вернули тот же платёж */
             created: boolean;
         };
+        PayFromCreditResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            orgId: string;
+            /** Format: uuid */
+            userId: string;
+            /** @enum {string} */
+            purpose: "booking" | "subscription" | "credits";
+            bookingId: string | null;
+            subscriptionId: string | null;
+            /** @enum {string} */
+            method: "cash" | "transfer" | "erip" | "card" | "balance";
+            amountKop: number;
+            /** @enum {string} */
+            status: "created" | "pending" | "succeeded" | "failed" | "refunded";
+            confirmedAt: string | null;
+            rejectReason: string | null;
+            refundedAt: string | null;
+            /** @description Деньги нужно вернуть игроку: событие отменено (только у подтверждённых) */
+            refundDueAt: string | null;
+            createdAt: string;
+            /** @description Платёж через провайдера (bePaid): возврат — автоматически */
+            online: boolean;
+            /** @description Игрок прикрепил чек — GET /payments/:id/receipt */
+            hasReceipt: boolean;
+            /** @description Осталось оплатить после списания */
+            dueKop: number;
+        };
         ReceiptUploadedDto: {
             receiptKey: string;
+        };
+        BotReceiptDto: {
+            /** @description Последний свежий чек, присланный боту (до 2 ч); null — нет */
+            receipt: {
+                receiptKey: string;
+                type: string;
+                receivedAt: string;
+                /** @description Чек уже ушёл в платёж (бот отправил сам или игрок выбрал запись) */
+                usedAt: string | null;
+                /** @description Запись, за которую ушёл чек */
+                bookingId: string | null;
+                /** @description Абонемент, за который ушёл чек */
+                subscriptionId: string | null;
+            } | null;
         };
         PaymentsListDto: {
             items: {
@@ -2482,7 +2760,7 @@ export interface components {
                 bookingId: string | null;
                 subscriptionId: string | null;
                 /** @enum {string} */
-                method: "cash" | "transfer" | "erip" | "card";
+                method: "cash" | "transfer" | "erip" | "card" | "balance";
                 amountKop: number;
                 /** @enum {string} */
                 status: "created" | "pending" | "succeeded" | "failed" | "refunded";
@@ -2525,7 +2803,7 @@ export interface components {
             bookingId: string | null;
             subscriptionId: string | null;
             /** @enum {string} */
-            method: "cash" | "transfer" | "erip" | "card";
+            method: "cash" | "transfer" | "erip" | "card" | "balance";
             amountKop: number;
             /** @enum {string} */
             status: "created" | "pending" | "succeeded" | "failed" | "refunded";
@@ -2630,7 +2908,7 @@ export interface components {
                 bookingId: string | null;
                 subscriptionId: string | null;
                 /** @enum {string} */
-                method: "cash" | "transfer" | "erip" | "card";
+                method: "cash" | "transfer" | "erip" | "card" | "balance";
                 amountKop: number;
                 /** @enum {string} */
                 status: "created" | "pending" | "succeeded" | "failed" | "refunded";
@@ -2665,7 +2943,7 @@ export interface components {
                 /** @enum {string} */
                 status: "pending" | "active" | "expired" | "cancelled";
                 /** @enum {string} */
-                state: "pending" | "active" | "expiring" | "expired" | "cancelled";
+                state: "pending" | "queued" | "active" | "expiring" | "expired" | "cancelled";
                 startsAt: string | null;
                 expiresAt: string | null;
                 createdAt: string;
@@ -2690,10 +2968,41 @@ export interface components {
             /** Format: uuid */
             planId: string;
             /**
-             * @description Наличные, перевод и свой ЕРИП организации — подтверждает организатор; карта — через bePaid
+             * @description Есть — оплата принята сразу (платёж и приход в кассу); нет — абонемент начислен без оплаты
              * @enum {string}
              */
-            method: "cash" | "transfer" | "erip";
+            method?: "cash" | "transfer" | "erip";
+        };
+        IssueResponseDto: {
+            /** Format: uuid */
+            subscriptionId: string;
+            payment: {
+                /** Format: uuid */
+                id: string;
+                /** Format: uuid */
+                orgId: string;
+                /** Format: uuid */
+                userId: string;
+                /** @enum {string} */
+                purpose: "booking" | "subscription" | "credits";
+                bookingId: string | null;
+                subscriptionId: string | null;
+                /** @enum {string} */
+                method: "cash" | "transfer" | "erip" | "card" | "balance";
+                amountKop: number;
+                /** @enum {string} */
+                status: "created" | "pending" | "succeeded" | "failed" | "refunded";
+                confirmedAt: string | null;
+                rejectReason: string | null;
+                refundedAt: string | null;
+                /** @description Деньги нужно вернуть игроку: событие отменено (только у подтверждённых) */
+                refundDueAt: string | null;
+                createdAt: string;
+                /** @description Платёж через провайдера (bePaid): возврат — автоматически */
+                online: boolean;
+                /** @description Игрок прикрепил чек — GET /payments/:id/receipt */
+                hasReceipt: boolean;
+            } | null;
         };
         MySubsDto: {
             items: {
@@ -2714,7 +3023,7 @@ export interface components {
                 /** @enum {string} */
                 status: "pending" | "active" | "expired" | "cancelled";
                 /** @enum {string} */
-                state: "pending" | "active" | "expiring" | "expired" | "cancelled";
+                state: "pending" | "queued" | "active" | "expiring" | "expired" | "cancelled";
                 startsAt: string | null;
                 expiresAt: string | null;
                 createdAt: string;
@@ -2744,7 +3053,7 @@ export interface components {
                 category: "training_fee" | "subscription" | "rent" | "balls" | "referee" | "refund" | "other";
                 /** @description У сторно — отрицательная */
                 amountKop: number;
-                method: ("cash" | "transfer" | "erip" | "card") | null;
+                method: ("cash" | "transfer" | "erip" | "card" | "balance") | null;
                 occurredAt: string;
                 comment: string;
                 user: {
@@ -3109,7 +3418,7 @@ export interface components {
             bookingId: string | null;
             subscriptionId: string | null;
             /** @enum {string} */
-            method: "cash" | "transfer" | "erip" | "card";
+            method: "cash" | "transfer" | "erip" | "card" | "balance";
             amountKop: number;
             /** @enum {string} */
             status: "created" | "pending" | "succeeded" | "failed" | "refunded";
@@ -3132,7 +3441,7 @@ export interface components {
             bookingId: string | null;
             subscriptionId: string | null;
             /** @enum {string} */
-            method: "cash" | "transfer" | "erip" | "card";
+            method: "cash" | "transfer" | "erip" | "card" | "balance";
             amountKop: number;
             /** @enum {string} */
             status: "created" | "pending" | "succeeded" | "failed" | "refunded";
@@ -3498,10 +3807,15 @@ export interface components {
             telegram: {
                 [key: string]: boolean;
             };
-            /** @description Напоминания о записи в бот: за 24 ч и за 2 ч до начала */
+            /** @description Напоминание о записи в бот (по умолчанию — включено, за 2 ч) */
             reminders: {
-                "24h": boolean;
-                "2h": boolean;
+                /** @description Слать ли напоминание в бот */
+                on: boolean;
+                /**
+                 * @description За сколько до начала: 2 ч или 1 ч
+                 * @enum {string}
+                 */
+                lead: "2h" | "1h";
             };
             botBlocked: boolean;
         };
@@ -3511,9 +3825,30 @@ export interface components {
                 [key: string]: boolean;
             };
             reminders?: {
-                "24h"?: boolean;
-                "2h"?: boolean;
+                /** @description Слать ли напоминание в бот */
+                on?: boolean;
+                /**
+                 * @description За сколько до начала: 2 ч или 1 ч
+                 * @enum {string}
+                 */
+                lead?: "2h" | "1h";
             };
+        };
+        ChangelogDto: {
+            items: {
+                /** Format: uuid */
+                id: string;
+                /** Format: date-time */
+                publishedAt: string;
+                version: string | null;
+                notes: {
+                    /** @enum {string} */
+                    kind: "new" | "improved" | "fixed";
+                    title: string;
+                    text?: string;
+                    points?: string[];
+                }[];
+            }[];
         };
     };
     responses: never;
@@ -3893,7 +4228,7 @@ export interface operations {
     MembersController_list: {
         parameters: {
             query?: {
-                tab?: "all" | "active" | "request" | "guest" | "blocked";
+                tab?: "all" | "active" | "request" | "guest" | "blocked" | "any";
             };
             header?: never;
             path: {
@@ -3910,6 +4245,29 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MembersResponseDto"];
+                };
+            };
+        };
+    };
+    MembersController_bookings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+                /** @description id организации */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberBookingsDto"];
                 };
             };
         };
@@ -4333,6 +4691,102 @@ export interface operations {
             };
         };
     };
+    CoachesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description id организации */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoachesDto"];
+                };
+            };
+        };
+    };
+    CoachesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description id организации */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoachInputDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoachDto"];
+                };
+            };
+        };
+    };
+    CoachesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                coachId: string;
+                /** @description id организации */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CoachesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                coachId: string;
+                /** @description id организации */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CoachPatchDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoachDto"];
+                };
+            };
+        };
+    };
     EventsController_list: {
         parameters: {
             query?: {
@@ -4522,6 +4976,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EventDto"];
+                };
+            };
+        };
+    };
+    EventsController_players: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description id события */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventPlayersDto"];
                 };
             };
         };
@@ -4826,6 +5302,28 @@ export interface operations {
             };
         };
     };
+    PaymentsController_payFromCredit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description id записи */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayFromCreditResponseDto"];
+                };
+            };
+        };
+    };
     PaymentsController_uploadReceipt: {
         parameters: {
             query: {
@@ -4847,6 +5345,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReceiptUploadedDto"];
+                };
+            };
+        };
+    };
+    PaymentsController_botReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BotReceiptDto"];
                 };
             };
         };
@@ -5076,7 +5593,7 @@ export interface operations {
     PlansController_subscriptions: {
         parameters: {
             query?: {
-                state?: "all" | "active" | "expiring" | "expired" | "pending";
+                state?: "all" | "active" | "expiring" | "expired" | "pending" | "queued";
             };
             header?: never;
             path: {
@@ -5118,7 +5635,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PurchaseResponseDto"];
+                    "application/json": components["schemas"]["IssueResponseDto"];
                 };
             };
         };
@@ -6278,6 +6795,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SettingsDto"];
+                };
+            };
+        };
+    };
+    ChangelogController_list: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangelogDto"];
                 };
             };
         };

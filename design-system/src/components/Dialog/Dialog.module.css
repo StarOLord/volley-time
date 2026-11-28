@@ -8,6 +8,9 @@
 .scrim{
   position:absolute;inset:0;
   background:var(--vt-scrim);
+  /* Экран под окном размыт — внимание на окне */
+  -webkit-backdrop-filter:blur(var(--vt-scrim-blur));
+  backdrop-filter:blur(var(--vt-scrim-blur));
   animation:dialog-fade .14s ease-out;
 }
 
@@ -17,7 +20,7 @@
   max-height:100%;overflow-y:auto;
   background:var(--vt-paper);color:var(--vt-ink);
   border:1px solid var(--vt-stroke);
-  border-radius:var(--r-btn);
+  border-radius:var(--r-panel);
   padding:20px;
   box-shadow:var(--vt-modal-shadow);
   animation:dialog-fade .14s ease-out;
@@ -25,6 +28,15 @@
 .panel:focus{outline:none;}
 /* Широкое окно — выбор из вариантов (пакеты credits). */
 .md{width:min(100%, 480px);}
+/* Карточка объекта (игрок): сводка и списки */
+.lg{width:min(100%, 640px);}
+
+/* Шапка с lead: аватар слева, заголовок и описание — справа по центру */
+.headLead{display:flex;align-items:center;gap:14px;}
+.lead{display:flex;flex-shrink:0;}
+.headText{flex:1;min-width:0;}
+.headLead .title{font-size:var(--fs-lg);}
+.headLead .description{margin-top:4px;}
 
 /* Заголовок — Golos Text 700, без капса. ⚑ В макете Oswald; продуктовые экраны — Golos (STYLE_GUIDE.md) */
 .title{
@@ -34,8 +46,24 @@
 .description{margin:8px 0 0;font-size:var(--fs-sm);line-height:1.45;color:var(--vt-mute-2);}
 .body{margin-top:12px;}
 
-/* Кнопки — справа; в макете отступ 18 → 16 (сетка 4) */
-.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;}
+/* Кнопки — внизу во всю ширину окна, поровну (26.11.2026: были sm справа); отступ 16 (сетка 4) */
+/* Длинное содержимое прокручивается в панели, кнопки прилипают к низу — всегда видны */
+.actions{
+  position:sticky;bottom:-20px;z-index:1;
+  display:flex;gap:8px;
+  margin:4px -20px -20px;padding:12px 20px 20px;
+  background:var(--vt-paper);
+}
+
+/* Кнопки md во всю ширину поровну — и «Отмена / подтверждение», и свои (actions);
+   не помещаются рядом (телефон) — друг под другом */
+.own{flex-wrap:wrap;}
+/* Поровну (основа 0), но не уже своего текста: в ряд не влезают — перенос, а не обрезка */
+.own > *{flex:1 1 0;min-width:max-content;}
+
+/* Крестик в углу: IconButton sm (32) на отступе 12; заголовок не заезжает под него */
+.close{position:absolute;top:12px;right:12px;display:flex;}
+.closable .title{padding-right:28px;}
 
 @keyframes dialog-fade{from{opacity:0;}to{opacity:1;}}
 

@@ -2,11 +2,11 @@
 
 import { useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import { useActionSheet, useToast, type ActionSheetItem } from '@volley/design-system';
+import { useActionSheet, useConfirm, useToast, type ActionSheetItem } from '@volley/design-system';
 import { errorText, isApiError } from '../../_lib/api/client';
 import { brKop } from '../../_lib/api/format';
 import { payReturnRoute, useGroupPayMethods, usePayBookingOnline, type Checkout, type OnlineMethod } from '../../_lib/api/online';
-import { useMarkPaid, usePlayerGroups } from '../../_lib/api/player';
+import { useMarkPaid, usePayFromCredit, usePlayerGroups } from '../../_lib/api/player';
 import { eripPayRoute } from '../routes';
 import { openExternal } from './telegram';
 
@@ -30,7 +30,7 @@ export function useAfterCheckout() {
   };
 }
 
-/** «Оплатить тренировку»: шторка способов, которые включил организатор (решение продукта 22.10.2026 — способ
+/** «Оплатить тренировку»: шторка способов, которые включил организатор (один способ с экраном — сразу на экран) (решение продукта 22.10.2026 — способ
  *  выбирают при оплате, а не при записи). Картой онлайн — страница bePaid; ЕРИП — экран с реквизитами ЕРИП
  *  организации; наличными или переводом — игрок отмечает, что уже отдал деньги → POST /bookings/:id/payments
  *  (ждёт подтверждения организатора). */
@@ -43,7 +43,37 @@ export function usePayFlow(orgId: string | undefined) {
   const m = useOrgPayMethods(orgId);
   const qc = useQueryClient();
   const router = useRouter();
-  return (b: { bookingId: string; eventId?: string; dueKop: number; title: string }) => {
+  const confirm = useConfirm();
+  const fromCredit = usePayFromCredit();
+  /** creditKop — предоплата игрока в группе (event.myCreditKop): есть — сначала «Тренировка уже оплачена · Подтвердить». */
+  const flow = (b: { bookingId: string; eventId?: string; dueKop: number; title: string; creditKop?: number }): void => {
+    if (b.creditKop && b.creditKop > 0) return void applyCredit(b);
+    choose(b);
+  };
+  // Предоплата (26.11.2026): игрок оплатил и отменил запись — оплата сохранилась. Показываем её только здесь, при оплате
+  const applyCredit = async (b: { bookingId: string; eventId?: string; dueKop: number; title: string; creditKop?: number }) => {
+    const covers = b.creditKop! >= b.dueKop;
+    const ok = await confirm({
+      title: covers ? 'Тренировка уже оплачена' : 'Часть уже оплачена',
+      description: covers
+        ? 'Вы оплатили тренировку и отменили запись — оплата сохранилась. Подтвердите, и она засчитается за эту тренировку.'
+        : `Вы оплатили тренировку и отменили запись — сохранилось ${brKop(b.creditKop!)}. Подтвердите, и останется доплатить ${brKop(b.dueKop - b.creditKop!)}.`,
+      confirmLabel: 'Подтвердить',
+      cancelLabel: 'Не сейчас',
+    });
+    if (!ok) return;
+    fromCredit.mutate(
+      { bookingId: b.bookingId, eventId: b.eventId },
+      {
+        onSuccess: r => {
+          if (r.dueKop > 0) return choose({ ...b, dueKop: r.dueKop });
+          toast('Тренировка оплачена ✓');
+        },
+        onError: e => toast(errorText(e), { tone: 'danger' }),
+      },
+    );
+  };
+  const choose = (b: { bookingId: string; eventId?: string; dueKop: number; title: string }) => {
     const fail = (e: unknown) => {
       toast(errorText(e), { tone: 'danger' });
       // Организатор только что выключил способ — перечитать способы оплаты группы
@@ -73,6 +103,12 @@ export function usePayFlow(orgId: string | undefined) {
       ...(m.cash ? [{ icon: 'wallet' as const, label: 'Наличными', sub: 'уже отдал', onSelect: () => pay('cash') }] : []),
       ...(m.transfer ? [{ icon: 'send' as const, label: 'Переводом', sub: 'уже перевёл', onSelect: () => pay('transfer') }] : []),
     ];
+    // Один способ, и он ведёт на свой экран (карта → bePaid, ЕРИП → реквизиты) — выбирать нечего, идём сразу
+    // (решение 25.11.2026). Единственные «Наличными» / «Переводом» — по-прежнему шторкой: строка сразу отмечает
+    // «уже отдал», шторка здесь — подтверждение. Пока способы группы не загрузились — тоже шторка.
+    const direct = m.known && items.length === 1 && (m.card || m.erip) ? items[0] : undefined;
+    if (direct) return void direct.onSelect?.();
     sheet({ title: 'Как оплатить тренировку?', sub: `${b.title} · ${brKop(b.dueKop)}`, items });
   };
+  return flow;
 }

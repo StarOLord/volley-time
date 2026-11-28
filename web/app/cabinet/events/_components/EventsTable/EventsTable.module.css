@@ -1,0 +1,12 @@
+/* Ячейки таблицы событий: основной текст — --fs-base (14, задаёт Table), второстепенный — --fs-sm (13),
+   как у «Игроков» (28.11.2026; было 11–12). */
+.filters{display:flex;flex-wrap:wrap;gap:8px;}
+.strong{font-weight:600;}
+.muted{color:var(--vt-mute-2);}
+.monoSub{
+  font-family:var(--f-num);font-feature-settings:"tnum","lnum";
+  font-size:var(--fs-sm);color:var(--vt-mute-2);
+}
+.num{font-family:var(--f-num);font-feature-settings:"tnum","lnum";font-weight:600;}
+.pending{margin-left:4px;font-size:var(--fs-sm);color:var(--vt-amber-ink);}
+.meter{width:90px;margin-top:4px;}

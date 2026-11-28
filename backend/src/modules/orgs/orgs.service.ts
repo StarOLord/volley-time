@@ -1,10 +1,15 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, inArray, like, or } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNotNull, isNull, like, or, sql } from 'drizzle-orm';
 import type { z } from 'zod';
 import { DB, type Db, type Tx } from '../../db/db';
 import {
   creditAccounts,
+  events,
+  eventSeries,
+  payments,
+  waitlistEntries,
   DEFAULT_ORG_SETTINGS,
+  orgSettingsOf,
   memberships,
   orgAccess,
   organizations,
@@ -16,7 +21,7 @@ import {
 import { audit } from '../../shared/audit';
 import { parseEripLink } from '../../shared/erip';
 import { Errors } from '../../shared/errors';
-import { pickSlug, slugify } from '../../shared/slug';
+import { RESERVED_SLUGS, pickSlug, slugify } from '../../shared/slug';
 import { IndexNowService } from '../indexnow/indexnow.service';
 import { StorageService } from '../storage/storage.service';
 import type { CreateOrgDto, OrgSchema, UpdateOrgDto } from './orgs.dto';
@@ -50,7 +55,7 @@ export class OrgsService {
           const slug = await this.freeSlug(tx, dto.name);
           const [org] = await tx
             .insert(organizations)
-            .values({ slug, name: dto.name, city: dto.city, description: dto.description, timezone: dto.timezone })
+            .values({ slug, name: dto.name, city: dto.city, description: dto.description, timezone: dto.timezone, settings: DEFAULT_ORG_SETTINGS })
             .returning();
           await tx.insert(memberships).values({
             orgId: org.id,
@@ -77,7 +82,7 @@ export class OrgsService {
   private async freeSlug(tx: Tx, name: string): Promise<string> {
     const base = slugify(name) || 'club';
     const prefix = base.slice(0, 20);
-    const taken = new Set<string>();
+    const taken = new Set<string>(RESERVED_SLUGS);
     const rows = await tx
       .select({ slug: organizations.slug })
       .from(organizations)
@@ -137,13 +142,14 @@ export class OrgsService {
 
   async settings(orgId: string): Promise<OrgSettings> {
     const org = await this.get(orgId);
-    return { ...DEFAULT_ORG_SETTINGS, ...org.settings };
+    return orgSettingsOf(org.settings);
   }
 
-  async updateSettings(orgId: string, actorId: string, patch: Partial<OrgSettings>) {
+  async updateSettings(orgId: string, actorId: string, patch: Partial<Omit<OrgSettings, 'notify'>> & { notify?: Partial<OrgSettings['notify']> }) {
     return this.db.transaction(async tx => {
       const [org] = await tx.select().from(organizations).where(eq(organizations.id, orgId)).for('update');
-      const next: OrgSettings = { ...DEFAULT_ORG_SETTINGS, ...org.settings, ...patch };
+      const cur = orgSettingsOf(org.settings);
+      const next: OrgSettings = { ...cur, ...patch, notify: { ...cur.notify, ...patch.notify } };
       if (patch.erip) next.erip = normalizeErip(patch.erip);
       // Карта — только с подключённым мерчантом bePaid
       if (patch.paymentMethods?.card) {
@@ -184,9 +190,49 @@ export class OrgsService {
     return this.storage.presignUpload(`orgs/${orgId}`, contentType);
   }
 
+  /** Закрыть группу (архив или удаление) можно, только когда никто не ждёт: нет будущих тренировок с записями
+   *  или листом ожидания, оплат на проверке и невыполненных возвратов. Иначе игроки остались бы без уведомлений и денег. */
+  private async assertCanClose(tx: Tx, orgId: string) {
+    const now = new Date();
+    const [busy] = await tx
+      .select({ n: sql<number>`count(*)::int` })
+      .from(events)
+      .where(
+        and(
+          eq(events.orgId, orgId),
+          inArray(events.status, ['open', 'closed']),
+          gt(events.startsAt, now),
+          or(
+            gt(events.seatsTaken, 0),
+            gt(events.seatsHeld, 0),
+            sql`exists (select 1 from ${waitlistEntries} w where w.event_id = ${events.id} and w.status in ('waiting', 'offered'))`,
+          ),
+        ),
+      );
+    if (busy.n) throw Errors.conflict('upcoming_bookings', `Сначала отмените будущие тренировки с записями (${busy.n}) — игроки получат уведомление`, { count: busy.n });
+    const [pend] = await tx.select({ n: sql<number>`count(*)::int` }).from(payments).where(and(eq(payments.orgId, orgId), eq(payments.status, 'pending')));
+    if (pend.n) throw Errors.conflict('payments_pending', `Сначала подтвердите или отклоните оплаты на проверке (${pend.n})`, { count: pend.n });
+    const [due] = await tx
+      .select({ n: sql<number>`count(*)::int` })
+      .from(payments)
+      .where(and(eq(payments.orgId, orgId), eq(payments.status, 'succeeded'), isNotNull(payments.refundDueAt)));
+    if (due.n) throw Errors.conflict('refunds_due', `Сначала оформите возвраты по отменённым тренировкам (${due.n})`, { count: due.n });
+  }
+
+  /** Архив: группа пропадает из кабинета, каталога и Mini App; данные остаются. Серии останавливаются,
+   *  будущие тренировки без записей отменяются (уведомлять некого). Вернуть — через поддержку. */
   async archive(orgId: string, actorId: string) {
     await this.db.transaction(async tx => {
-      await tx.update(organizations).set({ archivedAt: new Date(), listed: false }).where(eq(organizations.id, orgId));
+      const [org] = await tx.select().from(organizations).where(eq(organizations.id, orgId)).for('update');
+      if (org.archivedAt) throw Errors.conflict('archived', 'Группа уже в архиве');
+      await this.assertCanClose(tx, orgId);
+      const now = new Date();
+      await tx.update(eventSeries).set({ stoppedAt: now }).where(and(eq(eventSeries.orgId, orgId), isNull(eventSeries.stoppedAt)));
+      await tx
+        .update(events)
+        .set({ status: 'cancelled', cancelledAt: now, cancelReason: 'Группа в архиве', updatedAt: now })
+        .where(and(eq(events.orgId, orgId), inArray(events.status, ['draft', 'open', 'closed']), gt(events.startsAt, now)));
+      await tx.update(organizations).set({ archivedAt: now, listed: false, updatedAt: now }).where(eq(organizations.id, orgId));
       await audit(tx, { orgId, actorId, action: 'org.archive' });
     });
   }
@@ -215,8 +261,9 @@ export class OrgsService {
 
   async remove(orgId: string, actorId: string, confirmSlug: string) {
     const org = await this.get(orgId);
-    if (org.slug !== confirmSlug) throw Errors.invalid('Короткая ссылка не совпадает');
+    if (org.slug !== confirmSlug) throw Errors.invalid('Короткая ссылка не совпадает', { field: 'confirmSlug' });
     await this.db.transaction(async tx => {
+      await this.assertCanClose(tx, orgId);
       await audit(tx, { orgId: null, actorId, action: 'org.delete', target: org.slug, data: { orgId, name: org.name } });
       await tx.delete(organizations).where(eq(organizations.id, orgId));
     });

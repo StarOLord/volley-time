@@ -3,33 +3,25 @@
 import { useRouter } from 'next/navigation';
 import { Button } from '@volley/design-system';
 import { CabinetPage } from './_components/CabinetPage/CabinetPage';
-import { useGroupSettings } from './cabinet.settings';
 import { CABINET_ROUTES } from './routes';
-import { useCabinetOrgs } from './org.store';
-import { plural } from './cabinet.data';
 import { dashboardTitle } from './_dashboard/dashboard.data';
-import { KpiGrid } from './_dashboard/KpiGrid';
-import { UpcomingEvents } from './_dashboard/UpcomingEvents';
-import { PendingPayments } from './_dashboard/PendingPayments';
-import { RefundsDue } from './_dashboard/RefundsDue';
-import { CashChart } from './_dashboard/CashChart';
+import { KpiTiles } from './_dashboard/KpiTiles';
+import { TodayTasks } from './_dashboard/TodayTasks';
+import { WeekPanel } from './_dashboard/WeekPanel';
 import { AccessNotice } from './_components/AccessNotice/AccessNotice';
 import styles from './_dashboard/Dashboard.module.css';
 
-/** Обзор кабинета (WebDashboard): KPI, ближайшие события, платежи на подтверждение, касса за 4 недели. */
+/** Обзор кабинета (решение 27.11.2026, pages/cabinet.md → «Обзор»): четыре плитки-цифры, «N дел на сегодня»
+ *  (оплаты, возвраты, заявки, долги, абонементы — закрываются в строке) и неделя с тренировками по дням.
+ *  На широком экране страница не прокручивается — прокрутка внутри «Дел». */
 export default function DashboardPage() {
   const router = useRouter();
-  const [{ subsOn }] = useGroupSettings();
-  const players = useCabinetOrgs().current?.players ?? 0;
-
   return (
     <CabinetPage
       title={dashboardTitle()}
-      sub={`${players} ${plural(players, ['игрок', 'игрока', 'игроков'])} в группе`}
       actions={
         <Button
           variant="primary"
-          size="sm"
           icon="plus"
           href={CABINET_ROUTES.eventNew}
           onClick={e => {
@@ -37,18 +29,16 @@ export default function DashboardPage() {
             router.push(CABINET_ROUTES.eventNew);
           }}
         >
-          Новое событие
+          Новая тренировка
         </Button>
       }
     >
-      <AccessNotice className={styles.notice} />
-      <KpiGrid subsOn={subsOn} />
-      <div className={styles.main}>
-        <UpcomingEvents />
-        <div className={styles.side}>
-          <RefundsDue />
-          <PendingPayments />
-          <CashChart />
+      <div className={styles.page}>
+        <AccessNotice className={styles.notice} />
+        <KpiTiles />
+        <div className={styles.main}>
+          <TodayTasks />
+          <WeekPanel />
         </div>
       </div>
     </CabinetPage>

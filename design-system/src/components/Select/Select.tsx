@@ -1,9 +1,10 @@
 'use client';
 
 import { forwardRef, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode } from 'react';
 import { Icon, type IconName } from '../../icons';
-import { mergeRefs, useFlipPlacement, useOutsideClose } from '../../internal/popover';
+import { mergeRefs, useAnchoredPosition, useOutsideClose } from '../../internal/popover';
 import styles from './Select.module.css';
 
 export interface SelectOption {
@@ -95,14 +96,16 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
   const selectedIndex = options.findIndex(o => o.value === value);
   const current = selectedIndex >= 0 ? options[selectedIndex] : undefined;
   const invalid = Boolean(error);
-  const placement = useFlipPlacement(open, anchorRef, listRef);
+  // Список — порталом в body по координатам поля (как у Menu): в окне (Dialog) и в контейнерах
+  // с overflow он не обрезается и не растягивает их прокрутку (26.11.2026)
+  const { placement, style: listStyle } = useAnchoredPosition(open, anchorRef, listRef, 'left', true);
 
   const close = useCallback((returnFocus: boolean) => {
     setOpen(false);
     if (returnFocus) triggerRef.current?.focus();
   }, []);
   const closeSilently = useCallback(() => close(false), [close]);
-  useOutsideClose(open, rootRef, closeSilently);
+  useOutsideClose(open, rootRef, closeSilently, listRef);
 
   /** Пунктов в списке: варианты + действие (последним). */
   const itemCount = options.length + (action ? 1 : 0);
@@ -253,7 +256,7 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
           </span>
           <Icon name="chevronD" size={14} strokeWidth={2} className={styles.chevron} />
         </button>
-        {open ? (
+        {open ? createPortal(
           <div
             ref={listRef}
             id={listId}
@@ -262,10 +265,12 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
             aria-labelledby={label ? labelId : undefined}
             aria-label={!label ? ariaLabel : undefined}
             aria-activedescendant={active >= 0 ? optionId(active) : undefined}
-            className={[styles.list, placement === 'top' ? styles.top : styles.bottom].join(' ')}
+            className={[styles.list, placement === 'top' ? styles.top : ''].filter(Boolean).join(' ')}
+            style={listStyle}
             onKeyDown={onListKeyDown}
             onBlur={e => {
-              if (!rootRef.current?.contains(e.relatedTarget as Node | null)) close(false);
+              const to = e.relatedTarget as Node | null;
+              if (!rootRef.current?.contains(to) && !listRef.current?.contains(to)) close(false);
             }}
           >
             {options.map((o, i) => {
@@ -309,7 +314,8 @@ export const Select = forwardRef<HTMLButtonElement, SelectProps>(function Select
                 </div>
               </>
             ) : null}
-          </div>
+          </div>,
+          document.body,
         ) : null}
       </div>
       {name ? <input type="hidden" name={name} value={value ?? ''} /> : null}

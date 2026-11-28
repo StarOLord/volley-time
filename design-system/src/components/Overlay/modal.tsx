@@ -30,8 +30,25 @@ function focusables(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(el => !el.hasAttribute('inert'));
 }
 
+/** Какой модальный слой открыт сверху: нет, диалог по центру или шторка у нижнего края. */
+export type ModalState = 'none' | 'dialog' | 'sheet';
+
 /** Стек открытых модальных слоёв: Escape и Tab обрабатывает только верхний. */
-const stack: object[] = [];
+const stack: { kind: 'dialog' | 'sheet' }[] = [];
+const modalListeners = new Set<(state: ModalState) => void>();
+const modalState = (): ModalState => stack[stack.length - 1]?.kind ?? 'none';
+const notifyModal = () => modalListeners.forEach(fn => fn(modalState()));
+
+/** Подписка на открытие и закрытие модальных слоёв (Dialog, ActionSheet). Сразу сообщает текущее
+ *  состояние; возвращает отписку. Нужна оболочке, чей хром вне страницы должен затемняться вместе с
+ *  подложкой (шапка и нижняя полоса Telegram в Mini App). */
+export function subscribeModal(fn: (state: ModalState) => void): () => void {
+  modalListeners.add(fn);
+  fn(modalState());
+  return () => {
+    modalListeners.delete(fn);
+  };
+}
 /** Счётчик слоёв, держащих блокировку прокрутки body. */
 let scrollLocks = 0;
 let savedOverflow = '';
@@ -43,18 +60,21 @@ export interface UseModalOptions {
   initialFocusRef?: RefObject<HTMLElement>;
   /** Закрытие: Escape (клик по подложке вешает сам компонент). */
   onClose: () => void;
+  /** Вид слоя для subscribeModal: шторка у нижнего края или диалог по центру (по умолчанию). */
+  kind?: 'dialog' | 'sheet';
 }
 
 /** Поведение модального слоя. Вызывать в компоненте, который смонтирован только пока слой открыт
  *  (внутри Portal): эффекты отрабатывают, когда панель уже в DOM. */
-export function useModal({ panelRef, initialFocusRef, onClose }: UseModalOptions) {
+export function useModal({ panelRef, initialFocusRef, onClose, kind = 'dialog' }: UseModalOptions) {
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
   useIsoLayoutEffect(() => {
-    const token = {};
+    const token = { kind };
     const previous = document.activeElement as HTMLElement | null;
     stack.push(token);
+    notifyModal();
 
     if (scrollLocks++ === 0) {
       savedOverflow = document.body.style.overflow;
@@ -97,6 +117,7 @@ export function useModal({ panelRef, initialFocusRef, onClose }: UseModalOptions
       document.removeEventListener('keydown', onKeyDown);
       const i = stack.indexOf(token);
       if (i >= 0) stack.splice(i, 1);
+      notifyModal();
       if (--scrollLocks === 0) document.body.style.overflow = savedOverflow;
       if (previous && previous.isConnected && typeof previous.focus === 'function') previous.focus();
     };

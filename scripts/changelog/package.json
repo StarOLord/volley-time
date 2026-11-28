@@ -1,0 +1,10 @@
+{
+  "name": "volley-changelog",
+  "private": true,
+  "type": "module",
+  "description": "«Что нового»: пересказ коммитов выкатки человеческим языком (запускается в CI, deploy.yml)",
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.14.0",
+    "zod": "4.6.7"
+  }
+}

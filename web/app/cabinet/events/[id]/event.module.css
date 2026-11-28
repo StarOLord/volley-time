@@ -17,3 +17,8 @@
 @media (max-width:1180px){
   .layout{grid-template-columns:minmax(0, 1fr);}
 }
+
+/* Шапка «Параметров» с кнопкой «Тренер и заметка» */
+.titleRow{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+/* Заметка — переносы строк организатора сохраняются */
+.note{white-space:pre-line;}

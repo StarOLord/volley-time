@@ -1,0 +1,28 @@
+/* Карточка ближайшей игры: синяя — записан, жёлтая — лист ожидания, белая — не записан.
+   Раскладка одна, меняются только цвета и низ. */
+.hero{grid-row:span 2;display:flex;flex-direction:column;align-items:stretch;padding:16px;text-align:left;}
+.time{margin-top:12px;}
+.title{margin-top:8px;font-size:var(--fs-base);font-weight:600;}
+.venue{margin-top:2px;font-size:var(--fs-xs);}
+
+/* Места: слева «5 из 14» (занято крупно, всего — мельче), справа «свободно N мест» */
+.seats{display:flex;flex-direction:column;gap:8px;margin-top:auto;padding-top:16px;}
+.count{display:flex;justify-content:space-between;align-items:baseline;gap:8px;}
+.taken{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap;}
+.of,.free{font-size:var(--fs-xs);}
+.free{white-space:nowrap;}
+
+/* Вторичный текст по поверхности: на синем — on-hero, на жёлтом — amber-ink, на белом — серый */
+.booked .venue,.booked .of,.booked .free{color:var(--vt-on-hero-3);}
+.waitlist .date,.waitlist .venue,.waitlist .of,.waitlist .free,
+.offered .date,.offered .venue,.offered .of,.offered .free{color:var(--vt-amber-ink);}
+.open .venue,.open .of,.open .free{color:var(--vt-mute-2);}
+
+/* Низ: кнопка (Button sm) или плашка той же высоты — раскладка не скачет */
+.bottom{margin-top:12px;}
+.plate{
+  display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px;
+  border-radius:var(--r-btn-sm);font-size:var(--fs-sm);font-weight:700;line-height:1.4;
+}
+.booked .plate{background:var(--vt-on-hero-fill);color:var(--vt-on-hero);}
+.waitlist .plate{background:color-mix(in oklab, var(--vt-amber-ink) 12%, transparent);color:var(--vt-amber-ink);}

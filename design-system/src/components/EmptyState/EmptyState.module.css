@@ -4,7 +4,7 @@
 .sm{gap:8px;}
 
 .tile{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
-.md .tile{width:48px;height:48px;border-radius:var(--r-btn);}
+.md .tile{width:48px;height:48px;border-radius:var(--r-tile);}
 .sm .tile{width:38px;height:38px;border-radius:var(--r-chip);}
 
 /* Тона плитки — как иконки уведомлений и сборов в кабинете. */

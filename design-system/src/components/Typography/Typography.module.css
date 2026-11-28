@@ -9,6 +9,8 @@
   letter-spacing:0;line-height:1;
   font-feature-settings:"tnum","lnum";
 }
+/* Numeral weight={600}: Oswald подключён 500–700 */
+.numeral.w600{font-weight:600;}
 .caption{
   font-family:var(--f-body);font-size:var(--text-cap);font-weight:600;
   letter-spacing:.06em;text-transform:uppercase;line-height:1.4;

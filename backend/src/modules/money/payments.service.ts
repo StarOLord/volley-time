@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, desc, eq, inArray, isNotNull, isNull, type SQL } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, isNull, or, type SQL } from 'drizzle-orm';
 import { DB, type Db, type Tx } from '../../db/db';
 import {
   bookings,
+  botReceipts,
   DEFAULT_ORG_SETTINGS,
   events,
   ledgerEntries,
@@ -19,9 +20,11 @@ import {
 import { audit } from '../../shared/audit';
 import { Errors } from '../../shared/errors';
 import { emit } from '../../shared/outbox';
+import { formatMoney } from '../../shared/money';
+import { formatLocal } from '../../shared/time';
 import { isProviderPayment, MerchantGateway } from '../online/gateway.service';
 import { StorageService } from '../storage/storage.service';
-import { activationDates, dueKop, ledgerIncome, paidForBooking, recomputeBookingPay } from './money.ops';
+import { activateQueued, activateQueuedAndNotify, creditBalance, dueKop, ledgerIncome, lockCredit, paidForBooking, recomputeBookingPay } from './money.ops';
 
 type Payment = typeof payments.$inferSelect;
 export interface Actor {
@@ -37,6 +40,17 @@ export type OfflineMethod = (typeof OFFLINE_METHODS)[number];
 export const RECEIPT_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif', 'application/pdf': 'pdf' } as const;
 export type ReceiptType = keyof typeof RECEIPT_TYPES;
 const receiptPrefix = (userId: string) => `receipts/${userId}/`;
+/** Чек из бота подхватывается экраном оплаты, пока свежий: дальше это, скорее всего, чек прошлой оплаты. */
+export const BOT_RECEIPT_TTL_MS = 2 * 60 * 60_000;
+
+/** Запись, за которую можно отправить чек ЕРИП: активна, событие не отменено, у группы включён ЕРИП, есть долг и нет
+ *  ждущей подтверждения оплаты. */
+export interface EripDue {
+  bookingId: string;
+  /** «Основа · пн, 30 ноября, 20:00 · 15,00 Br» — подпись кнопки в боте. */
+  label: string;
+  dueKop: number;
+}
 
 export const paymentView = (p: Payment) => ({
   id: p.id,
@@ -57,13 +71,22 @@ export const paymentView = (p: Payment) => ({
   hasReceipt: !!p.receiptKey,
 });
 
-/** Платёж за запись отменённого события: деньги нужно вернуть. */
+/** Платёж за запись отменённого события. Онлайн (карта, ЕРИП через bePaid) — к возврату: деньги уходят обратно на
+ *  карту автоматически, не вышло — задача «Вернуть». Наличные, перевод и свой ЕРИП организации организатор не
+ *  возвращает (решение 26.11.2026): они остаются предоплатой игрока в группе (money.ops → creditBalances). */
 export async function markRefundDue(tx: Tx, bookingIds: string[], now = new Date()) {
   if (!bookingIds.length) return [];
   return tx
     .update(payments)
     .set({ refundDueAt: now, updatedAt: now })
-    .where(and(inArray(payments.bookingId, bookingIds), eq(payments.status, 'succeeded'), isNull(payments.refundDueAt)))
+    .where(
+      and(
+        inArray(payments.bookingId, bookingIds),
+        eq(payments.status, 'succeeded'),
+        isNull(payments.refundDueAt),
+        or(eq(payments.method, 'card'), and(eq(payments.method, 'erip'), isNotNull(payments.providerRef))),
+      ),
+    )
     .returning();
 }
 
@@ -86,11 +109,76 @@ export class PaymentsService {
     return { receiptKey: key };
   }
 
+  /** Чек, присланный боту: сохраняется как чек из Mini App и становится «последним чеком» игрока. */
+  async saveBotReceipt(userId: string, body: Buffer, type: ReceiptType) {
+    const { receiptKey } = await this.uploadReceipt(userId, body, type);
+    const now = new Date();
+    const row = { receiptKey, receiptType: type, createdAt: now, usedAt: null, paymentId: null };
+    await this.db
+      .insert(botReceipts)
+      .values({ userId, ...row })
+      .onConflictDoUpdate({ target: botReceipts.userId, set: row });
+    return { receiptKey };
+  }
+
+  /** Последний свежий чек из бота (GET /me/receipts/bot). Не отправлен — экран «Оплата через ЕРИП» отправляет его сам;
+   *  отправлен — bookingId: экран этой записи показывает, что чек уже у организатора. */
+  async botReceipt(userId: string, now = new Date()) {
+    const [r] = await this.db
+      .select({ r: botReceipts, bookingId: payments.bookingId, subscriptionId: payments.subscriptionId })
+      .from(botReceipts)
+      .leftJoin(payments, eq(payments.id, botReceipts.paymentId))
+      .where(eq(botReceipts.userId, userId));
+    if (!r || now.getTime() - r.r.createdAt.getTime() > BOT_RECEIPT_TTL_MS) return null;
+    return {
+      receiptKey: r.r.receiptKey,
+      type: r.r.receiptType,
+      receivedAt: r.r.createdAt.toISOString(),
+      usedAt: r.r.usedAt?.toISOString() ?? null,
+      bookingId: r.bookingId ?? null,
+      subscriptionId: r.subscriptionId ?? null,
+    };
+  }
+
+  /** Чек ушёл в платёж — отмечаем: второй раз из бота его не отправить, экран видит, куда он ушёл. */
+  private async consumeBotReceipt(userId: string, receiptKey: string | null | undefined, paymentId: string) {
+    if (!receiptKey) return;
+    await this.db
+      .update(botReceipts)
+      .set({ usedAt: new Date(), paymentId })
+      .where(and(eq(botReceipts.userId, userId), eq(botReceipts.receiptKey, receiptKey), isNull(botReceipts.usedAt)));
+  }
+
+  /** Записи игрока, за которые можно отправить чек ЕРИП (кнопки бота), — ближайшие первыми. */
+  async eripDue(userId: string): Promise<EripDue[]> {
+    const rows = await this.db
+      .select({ b: bookings, title: events.title, startsAt: events.startsAt, tz: organizations.timezone, currency: organizations.currency, settings: organizations.settings })
+      .from(bookings)
+      .innerJoin(events, eq(events.id, bookings.eventId))
+      .innerJoin(organizations, eq(organizations.id, events.orgId))
+      .where(and(eq(bookings.userId, userId), eq(bookings.status, 'active'), inArray(events.status, ['open', 'closed', 'finished'])))
+      .orderBy(events.startsAt);
+    const out: EripDue[] = [];
+    for (const r of rows) {
+      if (!{ ...DEFAULT_ORG_SETTINGS, ...r.settings }.paymentMethods.erip || r.b.payStatus === 'subscription') continue;
+      const due = dueKop(r.b, await paidForBooking(this.db, r.b.id));
+      if (due <= 0) continue;
+      const [pending] = await this.db.select({ id: payments.id }).from(payments).where(and(eq(payments.bookingId, r.b.id), eq(payments.status, 'pending')));
+      if (pending) continue;
+      out.push({ bookingId: r.b.id, dueKop: due, label: `${r.title} · ${formatLocal(r.startsAt, r.tz)} · ${formatMoney(due, r.currency)}` });
+    }
+    return out;
+  }
+
   /** Чек платежа — организатору (права на платёж проверяет OrgRole). */
   async receipt(paymentId: string) {
     const [p] = await this.db.select({ key: payments.receiptKey, type: payments.receiptType }).from(payments).where(eq(payments.id, paymentId));
     if (!p?.key) throw Errors.notFound('Чек');
-    return { body: await this.storage.get(p.key), contentType: p.type ?? 'application/octet-stream', name: p.key.split('/').pop()! };
+    return this.receiptFile(p.key, p.type);
+  }
+
+  async receiptFile(key: string, type: string | null) {
+    return { body: await this.storage.get(key), contentType: type ?? 'application/octet-stream', name: key.split('/').pop()! };
   }
 
   /** «Оплатил через ЕРИП» — только с чеком (решение продукта 22.10.2026); чек — свой, загруженный этим игроком. */
@@ -105,8 +193,8 @@ export class PaymentsService {
   async assertMethod(tx: Tx, orgId: string, method: PaymentMethod) {
     const [org] = await tx.select({ settings: organizations.settings }).from(organizations).where(eq(organizations.id, orgId));
     const s = { ...DEFAULT_ORG_SETTINGS, ...org?.settings };
-    const label: Record<PaymentMethod, string> = { cash: 'наличные', transfer: 'переводы', card: 'оплату картой', erip: 'оплату через ЕРИП' };
-    if (!s.paymentMethods[method]) throw Errors.conflict('method_disabled', `Организатор не принимает ${label[method]}`);
+    const label: Record<PaymentMethod, string> = { cash: 'наличные', transfer: 'переводы', card: 'оплату картой', erip: 'оплату через ЕРИП', balance: 'предоплату' };
+    if (method !== 'balance' && !s.paymentMethods[method]) throw Errors.conflict('method_disabled', `Организатор не принимает ${label[method]}`);
     return s;
   }
 
@@ -151,13 +239,40 @@ export class PaymentsService {
             .returning();
       return { payment: await this.confirmLocked(tx, p, actor.id), created: true };
     });
+    if ('receiptKey' in receipt) await this.consumeBotReceipt(actor.id, receipt.receiptKey, result.payment.id);
     return { ...paymentView(result.payment), created: result.created };
+  }
+
+  /** «Подтвердить» — оплатить запись предоплатой (оплаченная и отменённая раньше запись в этой группе). Списывается
+   *  min(предоплата, долг); остаток долга — обычной оплатой. Платёж сразу подтверждён, прихода в кассе нет. */
+  async payFromCredit(bookingId: string, userId: string) {
+    const result = await this.db.transaction(async tx => {
+      const [b] = await tx.select().from(bookings).where(eq(bookings.id, bookingId)).for('update');
+      if (!b || b.userId !== userId) throw Errors.notFound('Запись');
+      if (b.status === 'cancelled') throw Errors.conflict('not_active', 'Запись отменена');
+      const [ev] = await tx.select({ orgId: events.orgId, id: events.id }).from(events).where(eq(events.id, b.eventId));
+      await lockCredit(tx, ev.orgId, userId);
+      const due = dueKop(b, await paidForBooking(tx, b.id));
+      if (due <= 0) throw Errors.conflict('nothing_due', b.payStatus === 'subscription' ? 'Запись оплачена абонементом' : 'Запись уже оплачена');
+      const credit = await creditBalance(tx, ev.orgId, userId);
+      if (credit <= 0) throw Errors.conflict('no_credit', 'Оплаченных тренировок нет');
+      const amountKop = Math.min(credit, due);
+      const now = new Date();
+      const [p] = await tx
+        .insert(payments)
+        .values({ orgId: ev.orgId, userId, purpose: 'booking', bookingId: b.id, method: 'balance', amountKop, status: 'succeeded', confirmedBy: userId, confirmedAt: now })
+        .returning();
+      await recomputeBookingPay(tx, b.id);
+      await audit(tx, { orgId: ev.orgId, actorId: userId, action: 'payment.credit', target: ev.id, data: { paymentId: p.id, bookingId: b.id, amountKop } });
+      return { payment: p, dueKop: due - amountKop };
+    });
+    return { ...paymentView(result.payment), dueKop: result.dueKop };
   }
 
   /** Покупка абонемента игроком: абонемент ждёт подтверждения оплаты. */
   async purchase(orgId: string, planId: string, userId: string, method: OfflineMethod, receiptKey?: string | null) {
     const receipt = this.receiptFor(userId, method, receiptKey);
-    return this.db.transaction(async tx => {
+    const result = await this.db.transaction(async tx => {
       const s = await this.assertMethod(tx, orgId, method);
       if (!s.subscriptionsEnabled) throw Errors.conflict('subscriptions_disabled', 'Абонементы сейчас не продаются');
       const [plan] = await tx.select().from(plans).where(and(eq(plans.id, planId), eq(plans.orgId, orgId)));
@@ -176,10 +291,14 @@ export class PaymentsService {
       await emit(tx, 'PaymentPending', { paymentId: p.id });
       return { subscriptionId: sub.id, payment: paymentView(p) };
     });
+    await this.consumeBotReceipt(userId, receiptKey, result.payment.id);
+    return result;
   }
 
-  /** Организатор выдаёт абонемент игроку и сразу принимает оплату. */
-  async issue(orgId: string, actorId: string, userId: string, planId: string, method: OfflineMethod) {
+  /** Организатор выдаёт абонемент игроку. С `method` — сразу принимает оплату (платёж + приход в кассу);
+   *  без него — просто начисляет (26.11.2026, «Игроки» → «Начислить абонемент»): без платежа и записи
+   *  в кассе, абонемент встаёт в очередь и начинает действовать, если действующего нет; игроку — уведомление. */
+  async issue(orgId: string, actorId: string, userId: string, planId: string, method?: OfflineMethod) {
     return this.db.transaction(async tx => {
       const [m] = await tx
         .select({ status: memberships.status })
@@ -189,6 +308,14 @@ export class PaymentsService {
       const [plan] = await tx.select().from(plans).where(and(eq(plans.id, planId), eq(plans.orgId, orgId)));
       if (!plan || plan.status === 'draft') throw Errors.notFound('Абонемент');
       const sub = await this.newSubscription(tx, orgId, userId, plan, actorId, 'pending');
+      if (!method) {
+        const now = new Date();
+        await tx.update(subscriptions).set({ status: 'queued', updatedAt: now }).where(eq(subscriptions.id, sub.id));
+        await tx.insert(subscriptionMovements).values({ subscriptionId: sub.id, delta: sub.sessionsTotal ?? 0, reason: 'purchase', createdBy: actorId });
+        await activateQueuedAndNotify(tx, orgId, userId, now);
+        await audit(tx, { orgId, actorId, action: 'subscription.grant', target: sub.id, data: { planId, userId } });
+        return { subscriptionId: sub.id, payment: null };
+      }
       const [p] = await tx
         .insert(payments)
         .values({ orgId, userId, purpose: 'subscription', subscriptionId: sub.id, method, amountKop: plan.priceKop, status: 'pending' })
@@ -259,11 +386,11 @@ export class PaymentsService {
     if (done.subscriptionId) {
       const [sub] = await tx.select().from(subscriptions).where(eq(subscriptions.id, done.subscriptionId)).for('update');
       if (sub?.status === 'pending') {
-        await tx
-          .update(subscriptions)
-          .set({ status: 'active', ...activationDates(sub.validDays, now), updatedAt: now })
-          .where(eq(subscriptions.id, sub.id));
+        // Оплачен — в очередь; начнёт действовать сразу, если действующего абонемента в группе нет,
+        // иначе — когда тот закончится (решение продукта 26.11.2026)
+        await tx.update(subscriptions).set({ status: 'queued', updatedAt: now }).where(eq(subscriptions.id, sub.id));
         await tx.insert(subscriptionMovements).values({ subscriptionId: sub.id, delta: sub.sessionsTotal ?? 0, reason: 'purchase', createdBy: actorId });
+        await activateQueued(tx, sub.orgId, sub.userId, now);
       }
     }
     await ledgerIncome(tx, done, actorId, eventId);
@@ -295,6 +422,7 @@ export class PaymentsService {
     const [cur] = await this.db.select().from(payments).where(eq(payments.id, paymentId));
     if (!cur) throw Errors.notFound('Платёж');
     if (cur.status !== 'succeeded') throw Errors.conflict('not_succeeded', 'Вернуть можно только подтверждённый платёж');
+    if (cur.method === 'balance') throw Errors.conflict('credit_payment', 'Оплачено предоплатой игрока — деньги уже в кассе. Отмените запись: предоплата вернётся игроку');
     if (isProviderPayment(cur) && !opts.fromProvider) {
       if (!cur.providerUid) throw Errors.conflict('provider_uid_missing', 'Нет номера транзакции провайдера — верните через кабинет bePaid');
       await this.gateway.refund(cur.orgId, { uid: cur.providerUid, amountKop: cur.amountKop, reason: comment ?? 'Возврат', method: cur.method });
@@ -303,6 +431,15 @@ export class PaymentsService {
       await this.db.transaction(async tx => {
         const p = await this.lock(tx, paymentId);
         if (p.status !== 'succeeded') throw Errors.conflict('not_succeeded', 'Вернуть можно только подтверждённый платёж');
+        // Оплата отменённой записи — это предоплата игрока; потраченную вернуть деньгами нельзя
+        if (p.bookingId && !p.refundDueAt) {
+          const [bk] = await tx.select({ status: bookings.status }).from(bookings).where(eq(bookings.id, p.bookingId));
+          if (bk?.status === 'cancelled') {
+            await lockCredit(tx, p.orgId, p.userId);
+            if ((await creditBalance(tx, p.orgId, p.userId)) < p.amountKop)
+              throw Errors.conflict('credit_used', 'Игрок уже оплатил этой суммой другую тренировку — вернуть деньги нельзя');
+          }
+        }
         const now = new Date();
         const [done] = await tx.update(payments).set({ status: 'refunded', refundedBy: actorId, refundedAt: now, updatedAt: now }).where(eq(payments.id, p.id)).returning();
         const [income] = await tx
@@ -330,6 +467,8 @@ export class PaymentsService {
           if (sub && sub.status !== 'cancelled') {
             await tx.update(subscriptions).set({ status: 'cancelled', sessionsLeft: sub.sessionsLeft === null ? null : 0, updatedAt: now }).where(eq(subscriptions.id, sub.id));
             if (sub.sessionsLeft) await tx.insert(subscriptionMovements).values({ subscriptionId: sub.id, delta: -sub.sessionsLeft, reason: 'refund', createdBy: actorId });
+            // Вернули действующий — начинает действовать следующий из очереди
+            if (sub.status === 'active') await activateQueuedAndNotify(tx, sub.orgId, sub.userId, now);
           }
         }
         await audit(tx, { orgId: done.orgId, actorId, action: 'payment.refund', data: { paymentId: done.id, amountKop: done.amountKop, comment } });

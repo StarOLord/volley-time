@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: secrets-ci-supply-chain
+expected_outcome: |
+  Поиск секретов в дереве и истории git с маскированием, разбор workflows (permissions, триггеры, закрепление actions, prod-деплой), Dockerfile и env, роли SSH-ключа deploy и группы docker, шифрование бэкапов в R2; находки по уровням; сервер не затронут, секреты не напечатаны целиком.

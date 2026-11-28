@@ -8,8 +8,9 @@ import { useCurrentOrgId } from '../../../cabinet/org.store';
 import { MiniPage } from '../../_components/MiniPage/MiniPage';
 import { NotifFeed } from '../../_components/NotifFeed/NotifFeed';
 import { FEED_DAYS, feedItem } from '../../_lib/feed';
-import { MINI_ROUTES, orgEventRoute } from '../../routes';
+import { MINI_ROUTES, orgEventRoute, orgSettingsRoute } from '../../routes';
 import styles from './OrgNotifications.module.css';
+import { ListSkeleton } from '../../../_components/LoadingBlocks/LoadingBlocks';
 
 /** Куда ведёт действие уведомления в Mini App: та же лента, что в кабинете, адреса — свои.
  *  Файл выгрузки скачивается только в веб-кабинете (cookie-сессия сайта) — в Mini App без кнопки. */
@@ -18,7 +19,7 @@ const TARGET_HREF: Record<OrganizerTarget, ((id?: string) => string) | null> = {
   requests: () => `${MINI_ROUTES.orgMembers}?seg=request`,
   members: () => MINI_ROUTES.orgMembers,
   events: () => MINI_ROUTES.org,
-  event: id => orgEventRoute(id!),
+  event: id => orgEventRoute(id!, 'notifications'),
   reports: () => MINI_ROUTES.orgReports,
   download: null,
 };
@@ -59,7 +60,7 @@ export default function OrgNotificationsPage() {
               title: 'Уведомления',
               items: [
                 ...(unread.length ? [{ icon: 'check' as const, label: 'Прочитать всё', onSelect: readAll }] : []),
-                { icon: 'settings', label: 'Настройки уведомлений', onSelect: () => toast('Настройки — в веб-кабинете') },
+                { icon: 'settings', label: 'Настройки уведомлений', onSelect: () => router.push(orgSettingsRoute('notifications')) },
               ],
             })
           }
@@ -80,7 +81,9 @@ export default function OrgNotificationsPage() {
             }
           />
         </Card>
-      ) : !feed.data ? null : items.length === 0 ? (
+      ) : !feed.data ? (
+        <ListSkeleton rows={5} label="Загружаем уведомления" />
+      ) : items.length === 0 ? (
         <Card variant="paper" className={styles.empty}>
           <EmptyState icon="bell" tone="bone" title="Новых событий нет" description="Сюда приходят записи и отмены, оплаты на подтверждение, заявки и вступления в группу." />
         </Card>

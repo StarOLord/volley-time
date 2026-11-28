@@ -2,11 +2,13 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, Card, ChipButton, DatePicker, Field, Select, Stepper, toISODay, useToast } from '@volley/design-system';
+import { Button, Card, ChipButton, DatePicker, Field, Select, Stepper, TextArea, toISODay, useToast } from '@volley/design-system';
 import { useVenues, venueRate } from '../../../../cabinet/venues.store';
 import { useCurrentOrgId } from '../../../../cabinet/org.store';
 import { useGroupSettings } from '../../../../cabinet/cabinet.settings';
 import { VenueDialog } from '../../../../cabinet/_components/VenueDialog/VenueDialog';
+import { CoachDialog } from '../../../../cabinet/_components/CoachDialog/CoachDialog';
+import { useCoaches } from '../../../../cabinet/coaches.store';
 import { RecurrenceControls, useRecurrence } from '../../../../cabinet/events/new/_components/RecurrenceBlock/RecurrenceBlock';
 import { parseISODate, rangeText, ruleText, trainings } from '../../../../cabinet/events/new/_components/RecurrenceBlock/recurrence';
 import {
@@ -32,10 +34,10 @@ import { byn, plural } from '../../../mini.data';
 import { MINI_ROUTES } from '../../../routes';
 import styles from './OrgCreate.module.css';
 
-type Errors = Partial<Record<'name' | 'date' | 'to' | 'venue' | 'price', string>>;
+type Errors = Partial<Record<'name' | 'date' | 'to' | 'venue' | 'coach' | 'note' | 'price', string>>;
 
 /** Поле API → поле формы (ошибки 422). */
-const API_FIELD: Record<string, keyof Errors> = { title: 'name', date: 'date', time: 'to', durationMin: 'to', venueId: 'venue', priceKop: 'price' };
+const API_FIELD: Record<string, keyof Errors> = { title: 'name', date: 'date', time: 'to', durationMin: 'to', venueId: 'venue', coachId: 'coach', note: 'note', priceKop: 'price' };
 
 /** Новая тренировка (POST /orgs/:id/events; серия — repeat): те же поля и правила, что у формы кабинета —
  *  название, дата, начало и конец, зал (+ «Добавить зал» окном), повтор по дням недели, места, цена за место,
@@ -53,6 +55,11 @@ export default function OrgCreatePage() {
     if (!venue && venues[0]) setVenue(venues[0].id);
   }, [venue, venues]);
   const [venueDialog, setVenueDialog] = useState(false);
+  // Тренер (по умолчанию — без тренера) и заметка для игроков — как в кабинете
+  const coaches = useCoaches();
+  const [coach, setCoach] = useState('');
+  const [coachDialog, setCoachDialog] = useState(false);
+  const [note, setNote] = useState('');
   const [settings] = useGroupSettings();
   const orgId = useCurrentOrgId();
   const createEvent = useCreateEvent(orgId);
@@ -103,6 +110,8 @@ export default function OrgCreatePage() {
         time: from,
         durationMin: minutesBetween(from, to),
         venueId: venue,
+        coachId: coach || null,
+        note: note.trim() || null,
         capacity: seats,
         priceKop,
         maxSeatsPerPlayer: settings.maxSeats,
@@ -165,6 +174,25 @@ export default function OrgCreatePage() {
           action={{ label: 'Добавить зал', onSelect: () => setVenueDialog(true) }}
           error={shown.venue}
         />
+        <Select
+          label="Тренер"
+          icon="user"
+          options={[{ value: '', label: 'Без тренера' }, ...coaches.map(c => ({ value: c.id, label: c.name }))]}
+          value={coach}
+          onChange={setCoach}
+          action={{ label: 'Добавить тренера', onSelect: () => setCoachDialog(true) }}
+          error={shown.coach}
+        />
+        <TextArea
+          label="Заметка для игроков — необязательно"
+          rows={2}
+          maxLength={300}
+          showCount
+          value={note}
+          onChange={e => setNote(e.target.value)}
+          hint="Увидят все в расписании: что взять, как пройти"
+          error={shown.note}
+        />
       </div>
 
       <Section title="Повтор">
@@ -209,6 +237,7 @@ export default function OrgCreatePage() {
       ) : null}
 
       <VenueDialog open={venueDialog} onClose={() => setVenueDialog(false)} onSaved={v => setVenue(v.id)} />
+      <CoachDialog open={coachDialog} onClose={() => setCoachDialog(false)} onSaved={c => setCoach(c.id)} />
     </MiniPage>
   );
 }

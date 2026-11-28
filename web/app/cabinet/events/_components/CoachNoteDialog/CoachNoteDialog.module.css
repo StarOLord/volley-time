@@ -1,0 +1,2 @@
+/* Окно «Тренер и заметка» — только раскладка полей */
+.fields{display:flex;flex-direction:column;gap:12px;}

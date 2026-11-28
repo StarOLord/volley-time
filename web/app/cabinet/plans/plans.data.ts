@@ -64,8 +64,9 @@ export const planName = (kind: PlanKind, sessions: number | null, valid: number 
 /** «45 дней» / «без срока». */
 export const validLabel = (valid: number | null) => (valid === null ? 'без срока' : `${valid} ${plural(valid, ['день', 'дня', 'дней'])}`);
 
-/** Статус абонемента игрока; pending — куплен, ждёт подтверждения оплаты. */
-export type SubState = 'active' | 'expiring' | 'expired' | 'pending' | 'cancelled';
+/** Статус абонемента игрока; pending — куплен, ждёт подтверждения оплаты; queued — оплачен, начнёт действовать,
+ *  когда закончится текущий (решение 26.11.2026). */
+export type SubState = 'active' | 'expiring' | 'expired' | 'pending' | 'queued' | 'cancelled';
 
 export interface Subscription extends Person {
   id: string;
@@ -85,12 +86,11 @@ export function subFromDto(s: SubItem): Subscription {
     name: s.user.name,
     init: initialsOf(s.user.name),
     tone: toneOf(s.userId),
-    level: 'B',
     plan: s.name,
     left: s.sessionsLeft ?? 0,
     total,
     unlimited: s.kind === 'unlimited',
-    until: s.state === 'expired' ? 'истёк' : s.state === 'pending' ? 'после оплаты' : s.expiresAt ? dayLabel(s.expiresAt) : 'без срока',
+    until: s.state === 'expired' ? 'истёк' : s.state === 'pending' ? 'после оплаты' : s.state === 'queued' ? 'после текущего' : s.expiresAt ? dayLabel(s.expiresAt) : 'без срока',
     state: s.state,
   };
 }

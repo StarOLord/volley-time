@@ -1,0 +1,10 @@
+/* Факты события плитками 2 × 2. */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.tile{display:flex;flex-direction:column;align-items:stretch;gap:2px;min-width:0;padding:12px;text-align:left;}
+/* Шапка плитки — одна высота с подсказкой «Карта ›» и без: значения соседних плиток на одной линии */
+.top{display:flex;align-items:center;gap:6px;min-height:20px;margin-bottom:6px;}
+.icon{flex-shrink:0;color:var(--vt-mute);}
+.label{flex:1;min-width:0;font-size:var(--fs-2xs);font-weight:600;line-height:1.4;color:var(--vt-mute-2);}
+.action{flex-shrink:0;font-size:var(--fs-xs);line-height:1.4;}
+.value{font-size:var(--fs-base);font-weight:700;line-height:1.3;overflow-wrap:anywhere;}
+.sub{font-size:var(--fs-xs);line-height:1.35;color:var(--vt-mute-2);overflow-wrap:anywhere;}

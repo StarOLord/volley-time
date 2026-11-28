@@ -6,6 +6,7 @@ import { Meter } from '../Meter/Meter';
 import { Numeral } from '../Typography/Typography';
 import { Avatar } from '../Avatar/Avatar';
 import { Button } from '../Button/Button';
+import { IconButton } from '../IconButton/IconButton';
 
 const meta: Meta = {
   title: 'Данные/Table',
@@ -172,6 +173,113 @@ export const Narrow: Story = {
   render: () => (
     <div style={{ width: 360 }}>
       <Table aria-label="События" columns={columns} rows={EVENTS} rowKey={e => e.id} dimRow={e => Boolean(e.past)} />
+    </div>
+  ),
+};
+
+/** Загрузка: заголовки колонок на месте, строки — болванками (loading={4} — четыре строки). */
+export const Loading: Story = {
+  render: () => <Table<EventRow> variant="paper" aria-label="События" columns={columns} rows={[]} rowKey={e => e.id} loading={4} />,
+};
+
+/** Сортировка: колонки с `sortValue` — заголовок-кнопка со стрелкой. Клик: первое направление → обратное → без сортировки.
+ *  «Задолж.» начинает с убывания (`sortFirst="desc"`), пустые значения — всегда в конце.
+ *  `sinkRow` — строка всегда внизу при любой сортировке (здесь для примера — погашенный владелец). */
+export const Sortable: Story = {
+  render: () => (
+    <div style={{ background: 'var(--vt-bone)', padding: 24 }}>
+      <Table<Member>
+        variant="paper"
+        aria-label="Игроки"
+        rows={MEMBERS}
+        rowKey={m => m.id}
+        defaultSort={{ key: 'name', dir: 'asc' }}
+        sinkRow={m => m.role === 'owner'}
+        dimRow={m => m.role === 'owner'}
+        columns={[
+          {
+            key: 'name',
+            header: 'Игрок',
+            width: '2fr',
+            sortValue: m => m.name,
+            // Ячейка-кнопка: серая подложка при наведении, клик — открыть игрока
+            onClick: m => alert(`Окно игрока: ${m.name}`),
+            clickLabel: m => `Открыть: ${m.name}`,
+            render: m => <span style={{ fontWeight: 600 }}>{m.name}</span>,
+          },
+          { key: 'role', header: 'Роль', width: '1fr', sortValue: m => m.role, render: m => m.role },
+          {
+            key: 'debt',
+            header: 'Задолж.',
+            width: '120px',
+            align: 'right',
+            sortValue: m => m.debt || null,
+            sortFirst: 'desc',
+            render: m => (m.debt ? `${m.debt} Br` : '—'),
+          },
+        ]}
+      />
+    </div>
+  ),
+};
+
+const MANY: EventRow[] = Array.from({ length: 46 }, (_, i) => {
+  const base = EVENTS[i % EVENTS.length];
+  return { ...base, id: `m${i}`, dnum: String((i % 28) + 1).padStart(2, '0'), title: i % 5 === 0 ? 'Новички' : base.title };
+});
+
+/** Шапка и страницы (28.11.2026): фильтры слева (`toolbar`), поиск в правом верхнем углу (`search.text` — таблица
+ *  фильтрует сама), внизу итог и номера страниц (`pageSize`, `countLabel`). */
+export const SearchAndPages: Story = {
+  render: () => {
+    const Demo = () => {
+      const [past, setPast] = useState(false);
+      return (
+        <div style={{ background: 'var(--vt-bone)', padding: 24 }}>
+          <Table<EventRow>
+            variant="paper"
+            aria-label="События"
+            columns={columns}
+            rows={MANY.filter(e => Boolean(e.past) === past)}
+            rowKey={e => e.id}
+            pageSize={8}
+            countLabel={n => `${n} событий`}
+            search={{ text: e => `${e.title} ${e.venue}` }}
+            actions={<IconButton variant="primary" size="sm" icon="plus" label="Новое событие" />}
+            toolbar={
+              <>
+                <Button size="sm" variant={past ? 'ghost' : 'primary'} onClick={() => setPast(false)}>
+                  Предстоящие
+                </Button>
+                <Button size="sm" variant={past ? 'primary' : 'ghost'} onClick={() => setPast(true)}>
+                  Прошедшие
+                </Button>
+              </>
+            }
+          />
+        </div>
+      );
+    };
+    return <Demo />;
+  },
+};
+
+/** `pageSize="fill"`: таблица растягивается на высоту родителя-flex-колонки (здесь — 480) и показывает столько строк,
+ *  сколько помещается; страница не прокручивается. Уже 1024px — по 20 строк. */
+export const FillHeight: Story = {
+  render: () => (
+    <div style={{ background: 'var(--vt-bone)', padding: 24, height: 480, display: 'flex', flexDirection: 'column' }}>
+      <Table<EventRow> variant="paper" aria-label="События" columns={columns} rows={MANY} rowKey={e => e.id} pageSize="fill" search={{ text: e => e.title }} />
+    </div>
+  ),
+};
+
+/** `pageSize="fill"`, строк мало (3): все помещаются — плитка по содержимому, на высоту родителя не растягивается
+ *  (29.11.2026). Растягивается, только когда строк больше, чем помещается, и появляются страницы. */
+export const FillFewRows: Story = {
+  render: () => (
+    <div style={{ background: 'var(--vt-bone)', padding: 24, height: 480, display: 'flex', flexDirection: 'column' }}>
+      <Table<EventRow> variant="paper" aria-label="События" columns={columns} rows={EVENTS.slice(0, 3)} rowKey={e => e.id} pageSize="fill" search={{ text: e => e.title }} />
     </div>
   ),
 };

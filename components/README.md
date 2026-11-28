@@ -27,6 +27,7 @@
 | Кнопка выбора файла | [file-button.md](file-button.md) | кабинет: логотип в «Настройки → Профиль» (по соседям — `Button`) | `FileButton` |
 | Разделитель | [divider.md](divider.md) | `.vt-divider`; подпись «или» — экран «Авторизация» | `Divider` |
 | Алерт-подтверждение | [dialog.md](dialog.md) | ⚑ кабинет → `app-nav.jsx` `AlertModal` | `Dialog` |
+| Боковая панель | [drawer.md](drawer.md) | код (26.11.2026, «Что нового» в кабинете) | `Drawer` |
 | Шторка действий | [action-sheet.md](action-sheet.md) | ⚑ кабинет → `app-nav.jsx` `ActionSheet` | `ActionSheet` |
 | Тост | [toast.md](toast.md) | ⚑ кабинет → `app-nav.jsx` `Toast` | `Toast`, `ToastProvider` |
 | Оверлеи страницы | [overlays.md](overlays.md) | ⚑ кабинет → `app-nav.jsx` `useNavState` | `OverlayProvider` |
@@ -39,6 +40,7 @@
 | Тоновая иконка | [tone-icon.md](tone-icon.md) | кабинет (уведомления, сборы, залы) → Mini App; прототип `CampaignIcon`, `NotifIcon` | `ToneIcon` |
 | Плашка даты | [date-badge.md](date-badge.md) | кабинет (обзор) → Mini App (расписание) | `DateBadge` |
 | Список | [list.md](list.md) | Mini App: строки состава, журнала, настроек (прототип `app/src`) | `List`, `ListRow` |
+| Болванка загрузки | [skeleton.md](skeleton.md) | решение 25.11.2026: единственный вид загрузки в продукте (демо из 4 вариантов) | `Skeleton`, `SkeletonGroup` |
 | Оболочка Mini App | [mini-app.md](mini-app.md) | прототип `app/src/02-atoms.jsx`: `Phone`, `StatusBar`, `MiniHeader`, `TabBar`, `OrgTabBar` | `Phone`, `MiniScreen`, `MiniHeader`, `TabBar` |
 
 ## Понадобятся позже

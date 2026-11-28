@@ -12,6 +12,7 @@ import { MiniPage } from '../../_components/MiniPage/MiniPage';
 import { MINI_ROUTES, orgEventRoute } from '../../routes';
 import { orgStatus } from '../_lib/org';
 import styles from './OrgEvents.module.css';
+import { ListSkeleton } from '../../../_components/LoadingBlocks/LoadingBlocks';
 
 const EMPTY: Record<EventFilter, string> = {
   all: 'Событий пока нет',
@@ -54,10 +55,12 @@ export default function OrgEventsPage() {
         <Card variant="paper" className={styles.empty}>
           <EmptyState size="sm" icon="calendar" tone="rose" title="Не удалось загрузить события" description={errorText(list.error)} actions={<Button size="sm" onClick={() => void list.refetch()}>Повторить</Button>} />
         </Card>
-      ) : !list.data ? null : rows.length ? (
+      ) : !list.data ? (
+        <ListSkeleton lead="badge" rows={5} label="Загружаем события" />
+      ) : rows.length ? (
         <List className={styles.list}>
           {rows.map(e => (
-            <EventRow key={e.id} event={e} status={orgStatus(e)} onClick={() => router.push(orgEventRoute(e.id))} />
+            <EventRow key={e.id} event={e} status={orgStatus(e)} onClick={() => router.push(orgEventRoute(e.id, 'events'))} />
           ))}
         </List>
       ) : (

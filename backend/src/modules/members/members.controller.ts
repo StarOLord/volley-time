@@ -1,7 +1,7 @@
 import { Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, Body } from '@nestjs/common';
 import { ApiCreatedResponse, ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { CurrentOrg, CurrentUser, OrgRole, type AuthUser, type OrgContext } from '../auth/auth.decorators';
-import { InviteDto, InvitesResponseDto, JoinResultDto, MembersQueryDto, MembersResponseDto, MyMembershipsDto, SetRoleDto } from './members.dto';
+import { InviteDto, InvitesResponseDto, JoinResultDto, MemberBookingsDto, MembersQueryDto, MembersResponseDto, MyMembershipsDto, SetRoleDto } from './members.dto';
 import { MembersService } from './members.service';
 
 @ApiTags('members')
@@ -14,6 +14,13 @@ export class MembersController {
   @ApiOkResponse({ type: MembersResponseDto })
   list(@CurrentOrg() org: OrgContext, @Query() q: MembersQueryDto): Promise<MembersResponseDto> {
     return this.members.list(org.orgId, q.tab);
+  }
+
+  @Get('orgs/:id/members/:userId/bookings')
+  @OrgRole('organizer')
+  @ApiOkResponse({ type: MemberBookingsDto })
+  bookings(@CurrentOrg() org: OrgContext, @Param('userId', ParseUUIDPipe) userId: string): Promise<MemberBookingsDto> {
+    return this.members.bookings(org.orgId, userId);
   }
 
   @Post('orgs/:id/members/:userId/approve')

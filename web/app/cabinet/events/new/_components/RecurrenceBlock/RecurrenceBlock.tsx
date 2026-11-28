@@ -8,7 +8,6 @@ import {
   RU_DOW,
   SPANS,
   WEEK_ORDER,
-  fmtDay,
   fmtShort,
   rangeText,
   ruleText,
@@ -17,9 +16,6 @@ import {
   type Span,
 } from './recurrence';
 import styles from './RecurrenceBlock.module.css';
-
-/** Демонстрация конфликта: зал уже занят на третьей дате серии (как в макете). */
-const BUSY_INDEX = 2;
 
 export interface Recurrence {
   freq: Freq;
@@ -109,7 +105,6 @@ interface SeriesPreviewProps {
 export function SeriesPreview({ r, balance, charged, maxChips = 12, className }: SeriesPreviewProps) {
   const { dates, freq, dows } = r;
   const n = dates.length;
-  const busy = freq === 'none' ? -1 : BUSY_INDEX;
   const short = Math.max(0, charged - balance);
 
   return (
@@ -123,19 +118,13 @@ export function SeriesPreview({ r, balance, charged, maxChips = 12, className }:
       </div>
       <p className={styles.rule}>{ruleText(freq, dows)}</p>
       <div className={styles.chips}>
-        {dates.slice(0, maxChips).map((d, i) => (
-          <Chip key={d.getTime()} tone={i === busy ? 'amber' : 'neutral'}>
+        {dates.slice(0, maxChips).map(d => (
+          <Chip key={d.getTime()} tone="neutral">
             {fmtShort(d)}
           </Chip>
         ))}
         {n > maxChips ? <Chip tone="state">{`+${n - maxChips}`}</Chip> : null}
       </div>
-      {busy >= 0 && busy < n ? (
-        <p className={styles.warn}>
-          <Icon name="bell" size={14} className={styles.warnIcon} />
-          <span>{fmtDay(dates[busy])} — в зале уже есть бронь на это время. Дата будет создана черновиком, её можно перенести.</span>
-        </p>
-      ) : null}
       {short > 0 ? (
         <p className={styles.short}>
           <Icon name="ticket" size={14} className={styles.warnIcon} />

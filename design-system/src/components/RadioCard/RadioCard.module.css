@@ -3,7 +3,7 @@
 .card{
   display:flex;align-items:center;gap:12px;width:100%;
   padding:12px;margin:0;
-  border:1px solid var(--vt-stroke);border-radius:var(--r-chip);
+  border:1px solid var(--vt-stroke);border-radius:var(--r-nest);
   background:var(--vt-ctl);color:var(--vt-ctl-ink);
   font:inherit;text-align:left;cursor:pointer;
   transition:background .15s,border-color .15s;

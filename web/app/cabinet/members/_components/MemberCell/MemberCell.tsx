@@ -3,10 +3,12 @@ import type { Member } from '../../members.data';
 import styles from './MemberCell.module.css';
 
 interface MemberCellProps {
-  member: Pick<Member, 'name' | 'init' | 'tone' | 'position' | 'photo'>;
+  member: Pick<Member, 'name' | 'init' | 'tone' | 'tg' | 'photo'>;
 }
 
-/** Ячейка «Игрок» таблицы участников: фото из Telegram или монограмма, имя, подпись (амплуа / как вступил). Уровень пока скрыт (решение продукта). */
+/** Ячейка «Игрок»: фото из Telegram или монограмма, имя и ник в Telegram (26.11.2026 — вместо «как вступил»:
+ *  источник хранится в API, но в интерфейсе не показывается; отдельной колонки «Телеграм» нет).
+ *  Ника нет — только имя. */
 export function MemberCell({ member }: MemberCellProps) {
   return (
     <div className={styles.cell}>
@@ -15,9 +17,7 @@ export function MemberCell({ member }: MemberCellProps) {
       </Avatar>
       <div className={styles.text}>
         <div className={styles.name}>{member.name}</div>
-        <div className={styles.sub}>
-          {member.position}
-        </div>
+        {member.tg ? <div className={styles.sub}>@{member.tg}</div> : null}
       </div>
     </div>
   );

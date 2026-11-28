@@ -50,9 +50,20 @@ export const OrgSettingsSchema = z.object({
     })
     .describe('Свой ЕРИП организации: игрок платит по этим реквизитам, организатор подтверждает'),
   notifyOrganizers: z.object({ telegram: z.boolean() }),
+  notify: z
+    .object({
+      newEvent: z.boolean().describe('Игрокам: опубликована новая тренировка или серия'),
+      reminder2h: z.boolean().describe('Игрокам: напоминание за 2 ч до начала'),
+      memberJoined: z.boolean().describe('Организаторам: игрок вступил в группу'),
+      eventSummary: z.boolean().describe('Организаторам: итог тренировки'),
+      weeklyReport: z.boolean().describe('Организаторам: еженедельный отчёт'),
+      subLastSession: z.boolean().describe('Игрокам: в абонементе осталась одна тренировка, следующего нет (через 2 ч после списания предпоследней)'),
+      debtReminder: z.boolean().describe('Игрокам: тренировка не оплачена (через сутки после начала, один раз)'),
+    })
+    .describe('Уведомления в бот, которые группа включает и выключает; выключенное остаётся в ленте'),
 });
 export class OrgSettingsDto extends createZodDto(OrgSettingsSchema) {}
-export class UpdateOrgSettingsDto extends createZodDto(OrgSettingsSchema.partial()) {}
+export class UpdateOrgSettingsDto extends createZodDto(OrgSettingsSchema.extend({ notify: OrgSettingsSchema.shape.notify.partial() }).partial()) {}
 
 export const PrivacySchema = z.object({
   /** Группа в общем каталоге; false — страница открывается только по прямой ссылке. */

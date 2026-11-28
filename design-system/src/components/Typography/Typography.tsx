@@ -42,13 +42,15 @@ export function Heading({ as: Tag = 'h2', size = '3xl', font = 'display', classN
 export interface NumeralProps extends HTMLAttributes<HTMLElement> {
   as?: ElementType;
   size?: NumeralSize;
+  /** Насыщенность: 700 — по умолчанию; 600 — число-подпись в плитке меню, легче соседних иконок. */
+  weight?: 600 | 700;
   children?: ReactNode;
 }
 
 /** Число: Oswald 700, табличные цифры. Все числа интерфейса — этим компонентом. */
-export function Numeral({ as: Tag = 'span', size = '2xl', className, children, ...rest }: NumeralProps) {
+export function Numeral({ as: Tag = 'span', size = '2xl', weight = 700, className, children, ...rest }: NumeralProps) {
   return (
-    <Tag className={[styles.numeral, sizeClass(size), className].filter(Boolean).join(' ')} {...rest}>
+    <Tag className={[styles.numeral, sizeClass(size), weight === 600 ? styles.w600 : '', className].filter(Boolean).join(' ')} {...rest}>
       {children}
     </Tag>
   );

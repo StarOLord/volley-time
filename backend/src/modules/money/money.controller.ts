@@ -35,6 +35,7 @@ const PaymentSchema = z.object({
 });
 class PaymentDto extends createZodDto(PaymentSchema) {}
 class PayBookingResponseDto extends createZodDto(PaymentSchema.extend({ created: z.boolean().describe('false — «оплатил» уже был отмечен, вернули тот же платёж') })) {}
+class PayFromCreditResponseDto extends createZodDto(PaymentSchema.extend({ dueKop: z.number().int().describe('Осталось оплатить после списания') })) {}
 class PayBookingDto extends createZodDto(
   z.object({
     method: Method,
@@ -44,6 +45,21 @@ class PayBookingDto extends createZodDto(
 ) {}
 class ReceiptQueryDto extends createZodDto(z.object({ type: z.enum(Object.keys(RECEIPT_TYPES) as [ReceiptType, ...ReceiptType[]]) })) {}
 class ReceiptUploadedDto extends createZodDto(z.object({ receiptKey: z.string() })) {}
+class BotReceiptDto extends createZodDto(
+  z.object({
+    receipt: z
+      .object({
+        receiptKey: z.string(),
+        type: z.string(),
+        receivedAt: z.string(),
+        usedAt: z.string().nullable().describe('Чек уже ушёл в платёж (бот отправил сам или игрок выбрал запись)'),
+        bookingId: z.string().nullable().describe('Запись, за которую ушёл чек'),
+        subscriptionId: z.string().nullable().describe('Абонемент, за который ушёл чек'),
+      })
+      .nullable()
+      .describe('Последний свежий чек, присланный боту (до 2 ч); null — нет'),
+  }),
+) {}
 class PaymentsQueryDto extends createZodDto(
   z.object({
     status: z.enum(['pending', 'succeeded', 'failed', 'refunded', 'refund_due', 'all']).default('pending').describe('refund_due — подтверждённые, которые нужно вернуть (событие отменено)'),
@@ -99,7 +115,14 @@ class PlanDto extends createZodDto(PlanSchema) {}
 class PlansDto extends createZodDto(z.object({ items: z.array(PlanSchema) })) {}
 class PurchaseDto extends createZodDto(z.object({ method: Method, receiptKey: z.string().max(200).nullable().optional().describe('Чек из POST /me/receipts — обязателен для ЕРИП') })) {}
 class PurchaseResponseDto extends createZodDto(z.object({ subscriptionId: z.string().uuid(), payment: PaymentSchema })) {}
-class IssueDto extends createZodDto(z.object({ userId: z.string().uuid(), planId: z.string().uuid(), method: Method })) {}
+class IssueDto extends createZodDto(
+  z.object({
+    userId: z.string().uuid(),
+    planId: z.string().uuid(),
+    method: Method.optional().describe('Есть — оплата принята сразу (платёж и приход в кассу); нет — абонемент начислен без оплаты'),
+  }),
+) {}
+class IssueResponseDto extends createZodDto(z.object({ subscriptionId: z.string().uuid(), payment: PaymentSchema.nullable() })) {}
 
 const SubSchema = z.object({
   id: z.string().uuid(),
@@ -113,12 +136,12 @@ const SubSchema = z.object({
   priceKop: z.number().int(),
   status: z.enum(['pending', 'active', 'expired', 'cancelled']),
   /** expiring — на неделе или осталась одна сессия. */
-  state: z.enum(['pending', 'active', 'expiring', 'expired', 'cancelled']),
+  state: z.enum(['pending', 'queued', 'active', 'expiring', 'expired', 'cancelled']),
   startsAt: z.string().nullable(),
   expiresAt: z.string().nullable(),
   createdAt: z.string(),
 });
-class SubsQueryDto extends createZodDto(z.object({ state: z.enum(['all', 'active', 'expiring', 'expired', 'pending']).default('active') })) {}
+class SubsQueryDto extends createZodDto(z.object({ state: z.enum(['all', 'active', 'expiring', 'expired', 'pending', 'queued']).default('active') })) {}
 class SubsDto extends createZodDto(
   z.object({
     items: z.array(SubSchema.extend({ user: z.object({ name: z.string(), tg: z.string().nullable(), photoUrl: z.string().nullable() }) })),
@@ -221,6 +244,15 @@ export class PaymentsController {
     return this.payments.payBooking(org.entityId!, { id: u.id, organizer: isOrganizer(org) }, dto.method, dto.received, dto.receiptKey);
   }
 
+  /** Игрок: «Подтвердить» — оплатить запись предоплатой (оплаченной и отменённой раньше записью в этой группе).
+   *  Списывается min(предоплата, долг), dueKop — что осталось оплатить. 409 no_credit — предоплаты нет. */
+  @Post('bookings/:id/payments/credit')
+  @OrgRole('guest', 'booking')
+  @ApiCreatedResponse({ type: PayFromCreditResponseDto })
+  payFromCredit(@CurrentOrg() org: OrgContext, @CurrentUser() u: AuthUser): Promise<PayFromCreditResponseDto> {
+    return this.payments.payFromCredit(org.entityId!, u.id);
+  }
+
   /** Чек об оплате (фото или PDF до 10 МБ): тело — сам файл (application/octet-stream), тип — в query.
    *  Ключ из ответа передаётся в «оплатил» (receiptKey). Файл приватный: открыть его может только организатор. */
   @Post('me/receipts')
@@ -230,6 +262,14 @@ export class PaymentsController {
   uploadReceipt(@CurrentUser() u: AuthUser, @Query() q: ReceiptQueryDto, @Req() req: FastifyRequest): Promise<ReceiptUploadedDto> {
     if (!Buffer.isBuffer(req.body)) throw Errors.invalid('Тело запроса — файл чека (application/octet-stream)');
     return this.payments.uploadReceipt(u.id, req.body, q.type);
+  }
+
+  /** Чек, который игрок прислал боту («Поделиться» в приложении банка → Telegram → бот): экран «Оплата через ЕРИП»
+   *  опрашивает его: не отправлен — отправляет сам («оплатил» с этим ключом), отправлен — видно, за какую запись. */
+  @Get('me/receipts/bot')
+  @ApiOkResponse({ type: BotReceiptDto })
+  async botReceipt(@CurrentUser() u: AuthUser): Promise<BotReceiptDto> {
+    return { receipt: await this.payments.botReceipt(u.id) };
   }
 
   /** Чек, который прикрепил игрок, — организатору при подтверждении. */
@@ -331,8 +371,8 @@ export class PlansController {
   /** Организатор выдаёт абонемент и сразу принимает оплату. */
   @Post('orgs/:id/subscriptions')
   @OrgRole('organizer')
-  @ApiCreatedResponse({ type: PurchaseResponseDto })
-  issue(@CurrentOrg() org: OrgContext, @CurrentUser() u: AuthUser, @Body() dto: IssueDto): Promise<PurchaseResponseDto> {
+  @ApiCreatedResponse({ type: IssueResponseDto })
+  issue(@CurrentOrg() org: OrgContext, @CurrentUser() u: AuthUser, @Body() dto: IssueDto): Promise<IssueResponseDto> {
     return this.payments.issue(org.orgId, u.id, dto.userId, dto.planId, dto.method);
   }
 

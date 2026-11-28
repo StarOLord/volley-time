@@ -2,16 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import type { Schemas } from '@volley/api-client';
-import { Button, Dialog, EmptyState, Field, FileButton, Notice, TextArea, Toggle, useToast } from '@volley/design-system';
+import { Button, Dialog, EmptyState, Field, Notice, TextArea, Toggle, useToast } from '@volley/design-system';
 import { errorText, fieldErrors } from '../../../_lib/api/client';
 import { brKop } from '../../../_lib/api/format';
 import { useMerchant } from '../../../_lib/api/online';
-import { readEripLink, readQrImage } from '../../../_lib/erip';
+import { readEripLink } from '../../../_lib/erip';
 import { useOrgSettings, useSaveOrgSettings } from '../../cabinet.settings';
 import { useCurrentOrgId } from '../../org.store';
 import { SettingsCard } from '../_components/SettingsCard/SettingsCard';
 import { ONLINE_PAYMENTS_ENABLED, PAY_METHODS, type PayMethodKey } from '../settings.data';
 import styles from './Tabs.module.css';
+import { TextSkeleton } from '../../../_components/LoadingBlocks/LoadingBlocks';
 
 const ERIP_PATH_PLACEHOLDER = 'Система «Расчёт» (ЕРИП)\nСервис E-POS\nE-POS оплата товаров и услуг';
 
@@ -33,7 +34,7 @@ export function PaymentsTab() {
   if (!q.data)
     return (
       <SettingsCard title="Способы оплаты">
-        {q.error ? <EmptyState size="sm" icon="close" tone="rose" title="Не удалось загрузить настройки" description={errorText(q.error)} /> : null}
+        {q.error ? <EmptyState size="sm" icon="close" tone="rose" title="Не удалось загрузить настройки" description={errorText(q.error)} /> : <TextSkeleton title={false} lines={4} label="Загружаем способы оплаты" />}
       </SettingsCard>
     );
 
@@ -148,14 +149,13 @@ function TransferDialog({ open, onClose, settings, orgId }: SetupDialogProps) {
   );
 }
 
-/** Окно «ЕРИП»: платёжная ссылка (или QR-код с ней), лицевой счёт, путь в дереве ЕРИП. */
+/** Окно «ЕРИП»: платёжная ссылка, лицевой счёт, путь в дереве ЕРИП. */
 function EripDialog({ open, onClose, settings, orgId }: SetupDialogProps) {
   const toast = useToast();
   const save = useSaveOrgSettings(orgId);
   const saved = settings.erip;
   const [erip, setErip] = useState({ link: '', account: '', path: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [reading, setReading] = useState(false);
   // Поля заполняются при открытии; оптимистичное сохранение и откат их не трогают.
   useEffect(() => {
     if (!open) return;
@@ -171,23 +171,6 @@ function EripDialog({ open, onClose, settings, orgId }: SetupDialogProps) {
   const linkInfo = erip.link.trim() ? readEripLink(erip.link) : null;
   const changed =
     erip.link.trim() !== (saved?.link ?? '') || erip.account.trim() !== (saved?.account ?? '') || erip.path.trim() !== (saved?.path ?? '');
-
-  const pickQr = async (file: File) => {
-    setReading(true);
-    try {
-      const text = await readQrImage(file);
-      if (!text) toast('На картинке не нашли QR-код — попробуйте снимок крупнее', { tone: 'danger' });
-      else if (!readEripLink(text)) toast('Это QR-код, но не платёжная ссылка ЕРИП', { tone: 'danger' });
-      else {
-        setField('link', text);
-        toast('Ссылка из QR-кода добавлена — проверьте и сохраните');
-      }
-    } catch {
-      toast('Не удалось прочитать картинку', { tone: 'danger' });
-    } finally {
-      setReading(false);
-    }
-  };
 
   const confirm = () => {
     if (!changed) return true;
@@ -222,19 +205,16 @@ function EripDialog({ open, onClose, settings, orgId }: SetupDialogProps) {
         error={errors['erip.link']}
         onChange={e => setField('link', e.target.value)}
       />
-      <div className={styles.hint}>
-        {linkInfo
-          ? [linkInfo.recipient && `Получатель: ${linkInfo.recipient}`, linkInfo.account && `лицевой счёт ${linkInfo.account}`].filter(Boolean).join(' · ') ||
-            'Ссылка ЕРИП'
-          : erip.link.trim()
-            ? 'Не похоже на платёжную ссылку ЕРИП'
-            : 'Ссылка из личного кабинета E-POS, EasyPay или банка.'}
-      </div>
-      <div className={styles.actions}>
-        <FileButton variant="ghost" size="sm" icon="qr" accept="image/png,image/jpeg,image/webp" onFile={pickQr} disabled={reading}>
-          {reading ? 'Читаем QR-код…' : 'Загрузить QR-код'}
-        </FileButton>
-      </div>
+      {errors['erip.link'] ? null : (
+        <div className={styles.hint}>
+          {linkInfo
+            ? [linkInfo.recipient && `Получатель: ${linkInfo.recipient}`, linkInfo.account && `лицевой счёт ${linkInfo.account}`].filter(Boolean).join(' · ') ||
+              'Ссылка ЕРИП'
+            : erip.link.trim()
+              ? 'Не похоже на платёжную ссылку ЕРИП'
+              : 'Ссылка из личного кабинета E-POS, EasyPay или банка.'}
+        </div>
+      )}
       {linkInfo?.amountKop ? (
         <Notice tone="amber" icon="wallet" title={`В ссылке указана сумма ${brKop(linkInfo.amountKop)}`} className={styles.block}>
           Банк предложит игроку именно её. Если цена тренировок разная, возьмите в E-POS или банке ссылку без суммы — игрок введёт

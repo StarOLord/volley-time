@@ -1,0 +1,34 @@
+/* Пустой абонемент «Билет»: сцена как у EmptyCourt / EmptyBell — плитка-пол, предмет по центру, нажатие оживляет.
+   Сцена — 12 от края панели, текст — 20. */
+.panel{display:flex;flex-direction:column;padding:12px;}
+/* Кнопка — внутри панели, на 20 от края, как текст */
+.action{margin-top:16px;}
+.body{padding:0 8px 8px;}
+.scene{position:relative;width:100%;border-radius:var(--r-field);cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.scene:focus-visible{outline:2px solid var(--vt-focus);outline-offset:2px;}
+.sceneSvg{display:block;width:100%;height:auto;}
+.floor{fill:var(--vt-orange-soft);}
+
+/* Билет: лежит с наклоном и покачивается; удар компостера — подскок */
+.ticket{position:absolute;left:50%;top:50%;width:66%;transform:translate(-50%,-50%) rotate(-6deg);}
+.idle{animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translate(-50%,-50%) rotate(-6deg);}50%{transform:translate(-50%,-54%) rotate(-4deg);}}
+.punch{animation:punch .45s cubic-bezier(.33,1,.68,1);}
+@keyframes punch{
+  0%{transform:translate(-50%,-50%) rotate(-6deg) scale(1);}
+  35%{transform:translate(-50%,-50%) rotate(-3deg) scale(.95);}
+  100%{transform:translate(-50%,-50%) rotate(-6deg) scale(1);}
+}
+.ticketSvg{display:block;width:100%;height:auto;overflow:visible;}
+.body2{fill:var(--vt-amber);stroke:var(--vt-amber-ink);stroke-width:2.5;stroke-linejoin:round;}
+.perf{stroke:var(--vt-amber-ink);stroke-width:2.5;stroke-dasharray:2 6;stroke-linecap:round;}
+.slot{fill:none;stroke:var(--vt-amber-ink);stroke-width:2;}
+.hole{fill:var(--vt-orange-soft);stroke:var(--vt-amber-ink);stroke-width:2;}
+.label{font-family:var(--f-num);font-weight:700;font-size:var(--fs-lg);fill:var(--vt-amber-ink);}
+
+.title{margin:16px 0 0;font-size:var(--fs-lg);font-weight:700;line-height:1.25;color:var(--vt-ink);}
+.text{margin:4px 0 0;font-size:var(--fs-base);line-height:1.5;color:var(--vt-mute-2);}
+
+@media (prefers-reduced-motion:reduce){
+  .idle,.punch{animation:none;}
+}

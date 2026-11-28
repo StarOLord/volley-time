@@ -3,12 +3,13 @@ import { and, desc, eq, isNull, ne } from 'drizzle-orm';
 import type { z } from 'zod';
 import { CONFIG, type AppConfig } from '../../config/config';
 import { DB, type Db, type Tx } from '../../db/db';
-import { invites, memberships, organizations, users, type MembershipStatus, type Role } from '../../db/schema';
+import { bookings, events, invites, memberships, organizations, users, type MembershipStatus, type Role } from '../../db/schema';
 import { audit } from '../../shared/audit';
 import { Errors } from '../../shared/errors';
 import { emit } from '../../shared/outbox';
 import { newInviteCode } from '../../shared/tokens';
 import { roleAtLeast } from '../auth/auth.guard';
+import { creditBalances, creditKey } from '../money/money.ops';
 import { StorageService } from '../storage/storage.service';
 import type { JoinResult, MemberSchema, MemberTab } from './members.dto';
 
@@ -28,6 +29,8 @@ export function inTab(m: Pick<Member, 'status' | 'role'>, tab: MemberTab): boole
       return m.status === 'active' && m.role === 'guest';
     case 'blocked':
       return m.status === 'blocked';
+    case 'any':
+      return true;
   }
 }
 
@@ -51,8 +54,10 @@ export class MembersService {
       .where(eq(memberships.orgId, orgId))
       .orderBy(desc(memberships.createdAt));
 
-    const all: Member[] = rows
-      .filter(r => VISIBLE.includes(r.m.status))
+    const visible = rows.filter(r => VISIBLE.includes(r.m.status));
+    // Предоплата: оплаченные и отменённые игроком записи (26.11.2026) — организатор видит её у игрока
+    const credits = await creditBalances(this.db, visible.map(r => r.u.id), [orgId]);
+    const all: Member[] = visible
       .map(({ m, u }) => ({
         userId: u.id,
         name: [u.firstName, u.lastName].filter(Boolean).join(' '),
@@ -65,11 +70,36 @@ export class MembersService {
         joinedVia: m.joinedVia,
         requestedAt: m.requestedAt?.toISOString() ?? null,
         joinedAt: m.joinedAt?.toISOString() ?? null,
+        creditKop: credits.get(creditKey(orgId, u.id)) ?? 0,
       }));
     const count = (t: MemberTab) => all.filter(m => inTab(m, t)).length;
     return {
       items: all.filter(m => inTab(m, tab)),
       counts: { all: count('all'), active: count('active'), request: count('request'), guest: count('guest'), blocked: count('blocked') },
+    };
+  }
+
+  /** Записи игрока на события группы — последние 100, новые сверху (окно игрока в кабинете, 26.11.2026). */
+  async bookings(orgId: string, userId: string) {
+    const rows = await this.db
+      .select({ b: bookings, ev: { title: events.title, startsAt: events.startsAt, status: events.status } })
+      .from(bookings)
+      .innerJoin(events, eq(events.id, bookings.eventId))
+      .where(and(eq(events.orgId, orgId), eq(bookings.userId, userId)))
+      .orderBy(desc(events.startsAt))
+      .limit(100);
+    return {
+      items: rows.map(({ b, ev }) => ({
+        id: b.id,
+        eventId: b.eventId,
+        title: ev.title,
+        startsAt: ev.startsAt.toISOString(),
+        seats: b.seats,
+        status: b.status,
+        payStatus: b.payStatus,
+        amountKop: b.amountKop,
+        eventCancelled: ev.status === 'cancelled',
+      })),
     };
   }
 

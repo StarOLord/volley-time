@@ -120,7 +120,7 @@ function clubFromCatalog(c: CatalogItem): Club {
     ? eventFromDto({ ...c.nextEvent, venue: '', durationMin: 0, waitlist: 0, closed: false } as EventDto, c.timezone)
     : null;
   return {
-    id: c.slug,
+    id: c.id,
     slug: c.slug,
     name: c.name,
     city: c.city,

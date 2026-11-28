@@ -1,20 +1,18 @@
 .empty{padding:24px 20px;}
-.intro{margin-top:12px;padding:20px;}
+.intro{padding:20px;}
 .hello{margin:8px 4px 0;font-size:var(--fs-sm);color:var(--vt-mute-2);}
 .unpaid{margin-bottom:12px;}
 .h2{margin:4px 4px 0;}
 
-/* Бенто: герой ближайшей игры + две плитки */
+/* Бенто: герой ближайшей игры (NextGameHero) + абонемент (SubTile) и «Расписание» (ScheduleTile) или одна высокая «Расписание» */
 .bento{display:grid;grid-template-columns:1.3fr 1fr;grid-template-rows:1fr 1fr;gap:12px;margin-top:16px;}
-.hero{grid-row:span 2;display:flex;flex-direction:column;align-items:flex-start;padding:16px;}
-.heroTime{margin-top:12px;}
-.heroTitle{margin-top:8px;font-size:var(--fs-base);font-weight:600;}
-.heroVenue{margin-top:2px;font-size:var(--fs-xs);color:var(--vt-on-hero-3);}
-.heroSeats{display:flex;flex-direction:column;gap:8px;width:100%;margin-top:auto;padding-top:16px;}
-.heroCount{display:flex;justify-content:space-between;align-items:baseline;font-size:var(--fs-xs);color:var(--vt-on-hero-3);}
-.heroValue{color:var(--vt-on-hero);}
 
-.tile{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:12px;min-height:112px;padding:16px;}
-.tileIcon{color:var(--vt-ink-3);}
-.tileIconWarm{color:var(--vt-orange-ink);}
-.tileLabel{display:block;margin-top:4px;font-size:var(--fs-xs);color:var(--vt-ink-3);}
+/* Болванка главной на время загрузки (components/skeleton.md) — по раскладке бенто */
+.skHead{display:flex;align-items:center;gap:10px;}
+.skLines{display:flex;flex-direction:column;gap:6px;}
+.skHello{margin:10px 4px 0;}
+.skH2{margin:10px 4px 0;}
+.skHero{grid-row:span 2;display:flex;flex-direction:column;gap:10px;min-height:236px;padding:16px;}
+.skGrow{flex:1;}
+.skTile{display:flex;flex-direction:column;gap:10px;min-height:112px;padding:16px;}
+.skNum{margin-top:auto;}

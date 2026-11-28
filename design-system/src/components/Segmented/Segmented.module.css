@@ -1,9 +1,13 @@
-/* Дорожка: --vt-bone-2 (как в витрине Brand System и в кабинете), padding 4, gap 2, радиус --r-chip.
+/* Дорожка: --vt-bone-2 (как в витрине Brand System и в кабинете), padding 4, gap 2.
+   Радиус концентричен сегменту: радиус сегмента (--r-btn-sm) + padding дорожки (4) — иначе у краёв
+   белый сегмент «разъезжается» с серой подложкой (раньше было --r-chip 10 < 12 у сегмента).
    Не --vt-ctl-track: на тоновой плитке он белый — и сливается с белым активным сегментом
    (⚑ см. components/segmented.md → «Флаги»). */
 .track{
-  display:inline-flex;align-items:stretch;gap:2px;padding:4px;
-  border-radius:var(--r-chip);background:var(--vt-bone-2);
+  --seg-pad:4px;
+  position:relative;isolation:isolate;
+  display:inline-flex;align-items:stretch;gap:2px;padding:var(--seg-pad);
+  border-radius:calc(var(--r-btn-sm) + var(--seg-pad));background:var(--vt-bone-2);
   max-width:100%;
 }
 .full{display:flex;width:100%;}
@@ -21,6 +25,16 @@
 @media (hover:hover){.item:hover{color:var(--vt-ink);}}
 .active,.active:hover{background:var(--vt-paper);color:var(--vt-ink);box-shadow:var(--vt-seg-shadow);}
 
+/* Плашка выбранного сегмента — переезжает пружиной (как капсула TabBar); место и ширину ставит компонент.
+   Пока не измерена (SSR, первый кадр) — скрыта, фон рисует сам активный сегмент. */
+.thumb{
+  position:absolute;top:var(--seg-pad);bottom:var(--seg-pad);left:0;z-index:-1;
+  border-radius:var(--r-btn-sm);background:var(--vt-paper);box-shadow:var(--vt-seg-shadow);
+  visibility:hidden;pointer-events:none;
+}
+.ready .thumb{visibility:visible;}
+.ready .active,.ready .active:hover{background:transparent;box-shadow:none;}
+
 /* Счётчик — как бейдж чип-кнопки (пилюля 0 × 6, --fs-2xs): на дорожке — белый, на белом активном — серый */
 .count{
   padding:0 6px;border-radius:var(--r-pill);
@@ -28,6 +42,8 @@
   background:var(--vt-paper);color:inherit;
 }
 .active .count{background:var(--vt-bone-2);}
+/* Требует внимания («Заявки 2») — как у ChipButton */
+.amber,.active .amber{background:var(--vt-amber);color:var(--vt-night);}
 
 @media (prefers-reduced-motion: reduce){
   .item{transition:none;}

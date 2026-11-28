@@ -211,26 +211,7 @@ function AdminOrgs() {
   };
 
   return (
-    <AdminPage title="Организации" sub={requests ? `${requests} ждут решения по бесплатному периоду` : 'Доступ, credits и блокировки групп'}>
-      <div className={styles.toolbar}>
-        <div role="radiogroup" aria-label="Доступ" className={styles.tabs}>
-          {ACCESS_TABS.map(t => (
-            <ChipButton key={t.value} role="radio" size="md" selected={tab === t.value} onClick={() => setTab(t.value)}>
-              {t.label}
-            </ChipButton>
-          ))}
-        </div>
-        <Field
-          size="sm"
-          icon="search"
-          aria-label="Поиск организации"
-          placeholder="Название, slug, город"
-          value={q}
-          onChange={e => setQ(e.target.value)}
-          className={styles.search}
-        />
-      </div>
-
+    <AdminPage fill title="Организации" sub={requests ? `${requests} ждут решения по бесплатному периоду` : 'Доступ, credits и блокировки групп'}>
       {list.error && !list.data ? (
         <Card variant="paper" className={styles.emptyCard}>
           <EmptyState
@@ -253,8 +234,20 @@ function AdminOrgs() {
           rows={rows}
           rowKey={o => o.id}
           dimRow={o => !!o.blocked || o.archived}
-          empty={list.isLoading ? 'Загружаем…' : 'Ничего не нашлось'}
+          loading={list.isLoading}
+          empty={q ? 'Ничего не нашлось' : 'Организаций нет'}
           minWidth={960}
+          toolbar={
+            <div role="radiogroup" aria-label="Доступ" className={styles.tabs}>
+              {ACCESS_TABS.map(t => (
+                <ChipButton key={t.value} role="radio" size="md" selected={tab === t.value} onClick={() => setTab(t.value)}>
+                  {t.label}
+                </ChipButton>
+              ))}
+            </div>
+          }
+          search={{ value: q, onChange: setQ, label: 'Поиск организации' }}
+          pageSize="fill"
         />
       )}
 

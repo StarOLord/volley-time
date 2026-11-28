@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react';
 import { Phone } from './Phone';
 import { MiniScreen } from './MiniScreen';
@@ -22,12 +23,30 @@ export default meta;
 
 type Story = StoryObj<typeof Phone>;
 
+/** Вкладки игрока: «Профиль» — аватар пользователя (нет фото — монограмма). */
 const tabs = (active: string): TabBarItem[] => [
   { key: 'home', label: 'Главная', icon: 'home', href: '#home', active: active === 'home' },
-  { key: 'subs', label: 'Абонементы', icon: 'ticket', href: '#subs', active: active === 'subs' },
-  { key: 'contrib', label: 'Сборы', icon: 'gift', href: '#contrib', active: active === 'contrib', badge: true },
-  { key: 'me', label: 'Профиль', icon: 'user', href: '#me', active: active === 'me' },
+  { key: 'subs', label: 'Абонементы', icon: 'ticket', href: '#subs', active: active === 'subs', badge: true },
+  { key: 'me', label: 'Профиль', avatar: { initials: 'ИП', tone: 'amber' }, href: '#me', active: active === 'me' },
 ];
+
+/** Вкладки организатора: 4 пункта, последний — кнопка меню (шторка). */
+const orgTabs = (active: string): TabBarItem[] => [
+  { key: 'home', label: 'События', icon: 'calendar', href: '#home', active: active === 'home' },
+  { key: 'members', label: 'Игроки', icon: 'users', href: '#members', active: active === 'members' },
+  { key: 'cash', label: 'Касса', icon: 'wallet', href: '#cash', active: active === 'cash' },
+  { key: 'menu', label: 'Меню', icon: 'menu', onSelect: () => {} },
+];
+
+/** Переключение вкладок без роутера: капсула переезжает пружиной. */
+function SwitchableTabs({ org, compact }: { org?: boolean; compact?: boolean }) {
+  const [active, setActive] = useState('home');
+  // Разделы без роутера: неактивный — кнопка, переключающая вкладку; активный — ссылка с aria-current
+  const items = (org ? orgTabs(active) : tabs(active)).map(i =>
+    i.href === undefined || i.active ? i : { ...i, href: undefined, onSelect: () => setActive(i.key) },
+  );
+  return <TabBar compact={compact} items={items} />;
+}
 
 const events = (
   <List>
@@ -43,13 +62,15 @@ export const TabScreen: Story = {
     <Phone>
       <MiniScreen
         header={<MiniHeader title="Расписание" sub="VolleyTime Минск" actions={<IconButton icon="bell" label="Уведомления" badge />} />}
-        tabBar={<TabBar items={tabs('home')} />}
+        tabBar={<TabBar compact items={tabs('home')} />}
       >
         <Card variant="hero" style={{ padding: 16, marginBottom: 16 }}>
           <Caption tone="onHero">СР · 28 мая</Caption>
           <Numeral as="div" size="6xl">20:00</Numeral>
           <div>Основа · Школа №24</div>
         </Card>
+        {events}
+        <div style={{ height: 16 }} />
         {events}
       </MiniScreen>
     </Phone>
@@ -70,11 +91,29 @@ export const DetailScreen: Story = {
   ),
 };
 
+/** floatingFooter — парящая кнопка действия (экран события): над телом, синяя тень; контент под ней растворяется. */
+export const FloatingAction: Story = {
+  render: () => (
+    <Phone>
+      <MiniScreen
+        header={<MiniHeader title="Основа" sub="Ср, 25 ноября · 20:00–22:00" onBack={() => {}} />}
+        floatingFooter={<Button size="lg" fullWidth>Записаться · 15,00 Br</Button>}
+      >
+        {Array.from({ length: 8 }, (_, i) => (
+          <Card key={i} variant="paper" style={{ padding: 16, marginBottom: 8 }}>
+            Блок {i + 1}
+          </Card>
+        ))}
+      </MiniScreen>
+    </Phone>
+  ),
+};
+
 function OverlayDemo() {
   const toast = useToast();
   const openSheet = useActionSheet();
   return (
-    <MiniScreen header={<MiniHeader title="Оверлеи в рамке" />} tabBar={<TabBar items={tabs('me')} />}>
+    <MiniScreen header={<MiniHeader title="Оверлеи в рамке" />} tabBar={<TabBar compact items={tabs('me')} />}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         <Button onClick={() => toast('Записаны · −1 сесс.')}>Показать тост</Button>
         <Button
@@ -109,19 +148,46 @@ export const Overlays: Story = {
   ),
 };
 
-/** Таб-бар организатора: пять вкладок, последняя — кнопка меню (шторка). */
+/** Таб-бар игрока: узкий по центру (`compact`), «Профиль» — аватар. Нажмите на вкладку — капсула
+ *  переезжает пружиной; под панелью — растворение контента, пока он уходит под неё. */
+export const PlayerTabs: Story = {
+  render: () => (
+    <Phone>
+      <MiniScreen header={<MiniHeader title="Главная" />} tabBar={<SwitchableTabs compact />}>
+        {events}
+        <div style={{ height: 16 }} />
+        {events}
+        <div style={{ height: 16 }} />
+        {events}
+      </MiniScreen>
+    </Phone>
+  ),
+};
+
+/** Таб-бар организатора: во всю ширину, 4 вкладки, последняя — кнопка меню (шторка). */
 export const OrganizerTabs: Story = {
   render: () => (
-    <div style={{ position: 'relative', width: 392, height: 96, background: 'var(--vt-bone)', borderRadius: 'var(--r-card)' }}>
-      <TabBar
-        items={[
-          { key: 'home', label: 'События', icon: 'calendar', href: '#', active: true },
-          { key: 'members', label: 'Игроки', icon: 'users', href: '#' },
-          { key: 'cash', label: 'Касса', icon: 'wallet', href: '#' },
-          { key: 'contrib', label: 'Сборы', icon: 'gift', href: '#' },
-          { key: 'menu', label: 'Меню', icon: 'menu', onSelect: () => {} },
-        ]}
-      />
+    <Phone>
+      <MiniScreen header={<MiniHeader title="События" />} tabBar={<SwitchableTabs org />}>
+        {events}
+        <div style={{ height: 16 }} />
+        {events}
+        <div style={{ height: 16 }} />
+        {events}
+      </MiniScreen>
+    </Phone>
+  ),
+};
+
+/** Вкладка «Профиль»: аватар (без фото — монограмма) не меняется в активном виде — выделяется подпись. */
+export const ProfileTab: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 16 }}>
+      {(['home', 'me'] as const).map(active => (
+        <div key={active} style={{ position: 'relative', width: 360, height: 96, background: 'var(--vt-bone)', borderRadius: 'var(--r-card)' }}>
+          <TabBar compact items={tabs(active)} />
+        </div>
+      ))}
     </div>
   ),
 };

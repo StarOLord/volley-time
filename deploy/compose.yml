@@ -47,7 +47,8 @@ x-backend-env: &backend-env
   S3_SECRET_KEY: ${S3_SECRET_KEY:?}
   BILLING_ENABLED: ${BILLING_ENABLED:-false}
   CREDITS_SALE_ENABLED: ${CREDITS_SALE_ENABLED:-false}
-  PAYMENTS_PROVIDER: ${PAYMENTS_PROVIDER:-fake}
+  # Обязателен: bepaid на проде, fake на staging (api не стартует без значения)
+  PAYMENTS_PROVIDER: ${PAYMENTS_PROVIDER:?}
   API_PUBLIC_URL: ${API_PUBLIC_URL:?}
   MERCHANT_ENC_KEY: ${MERCHANT_ENC_KEY:?}
   PLATFORM_PAYMENT_DETAILS: ${PLATFORM_PAYMENT_DETAILS:-Реквизиты для оплаты пришлёт поддержка}

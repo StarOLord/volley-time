@@ -7,7 +7,7 @@ const meta: Meta<typeof Button> = {
   component: Button,
   args: { children: 'Записаться', variant: 'primary', size: 'md' },
   argTypes: {
-    variant: { control: 'select', options: ['primary', 'accent', 'ink', 'ghost', 'telegram', 'danger', 'danger-ghost'] },
+    variant: { control: 'select', options: ['primary', 'accent', 'ink', 'ghost', 'telegram', 'danger', 'danger-ghost', 'link'] },
     size: { control: 'inline-radio', options: ['sm', 'md', 'lg'] },
     fullWidth: { control: 'boolean' },
     disabled: { control: 'boolean' },
@@ -23,7 +23,12 @@ export const Ink: Story = { args: { variant: 'ink', children: 'Подтверд�
 export const Ghost: Story = { args: { variant: 'ghost', children: 'Отмена' } };
 export const Telegram: Story = { args: { variant: 'telegram', size: 'lg', icon: 'tg', children: 'Войти через Telegram' } };
 export const Danger: Story = { args: { variant: 'danger', size: 'sm', children: 'Отменить событие' } };
+/** link — действие внутри плитки или строки: текст цвета акцента без подложки. */
+export const Link: Story = { args: { variant: 'link', size: 'sm', icon: 'chevronR', iconPosition: 'right', children: 'Карта' } };
+
 export const DangerGhost: Story = { args: { variant: 'danger-ghost', size: 'sm', icon: 'close', children: 'Отменить' } };
+/** Точка «есть новое» — «Что нового» в шапке кабинета. */
+export const Badge: Story = { args: { variant: 'ghost', icon: 'sparkle', badge: true, children: 'Что нового' } };
 export const Disabled: Story = { args: { disabled: true } };
 export const AsLink: Story = { args: { href: '#start', variant: 'ink', children: 'Создать группу' } };
 
@@ -61,6 +66,20 @@ export const GhostOnSurfaces: Story = {
           <span style={{ fontSize: 'var(--fs-xs)' }}>{v}</span>
           <Button variant="ghost" size="sm">Отмена</Button>
           <Button variant="danger-ghost" size="sm">Отменить</Button>
+        </Card>
+      ))}
+    </div>
+  ),
+};
+
+/** white — белая кнопка на синем герое и тёмной плитке: действие внутри плитки-метрики («Добавить запись»). */
+export const White: Story = {
+  render: () => (
+    <div style={{ display: 'flex', gap: 12 }}>
+      {(['hero', 'night'] as const).map(v => (
+        <Card key={v} variant={v} style={{ padding: 20, display: 'flex', gap: 12 }}>
+          <Button variant="white" icon="plus">Добавить запись</Button>
+          <Button variant="white" size="sm">Подробнее</Button>
         </Card>
       ))}
     </div>

@@ -1,7 +1,8 @@
 'use client';
 
-import { Suspense, useCallback } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { Suspense, useCallback, useEffect } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { CABINET_ROUTES } from '../routes';
 import { CabinetPage } from '../_components/CabinetPage/CabinetPage';
 import { SettingsNav } from './_components/SettingsNav/SettingsNav';
 import { AccessTab } from './_tabs/AccessTab';
@@ -12,7 +13,6 @@ import { OnlineTab } from './_tabs/OnlineTab';
 import { PaymentsTab } from './_tabs/PaymentsTab';
 import { ProfileTab } from './_tabs/ProfileTab';
 import { ScheduleTab } from './_tabs/ScheduleTab';
-import { VenuesTab } from './_tabs/VenuesTab';
 import { DEFAULT_SETTINGS_TAB, ONLINE_PAYMENTS_ENABLED, VISIBLE_SETTINGS_TABS, isSettingsTab, type SettingsTabId } from './settings.data';
 import styles from './page.module.css';
 
@@ -21,7 +21,6 @@ const PANELS: Record<SettingsTabId, () => JSX.Element> = {
   access: AccessTab,
   schedule: ScheduleTab,
   booking: BookingTab,
-  venues: VenuesTab,
   payments: PaymentsTab,
   online: OnlineTab,
   notifications: NotificationsTab,
@@ -36,6 +35,11 @@ function SettingsScreen() {
   const params = useSearchParams();
   const pathname = usePathname();
   const raw = params.get('tab');
+  const router = useRouter();
+  // «Залы и площадки» переехали в раздел «Площадки» (25.11.2026) — старый адрес ведёт туда
+  useEffect(() => {
+    if (raw === 'venues') router.replace(CABINET_ROUTES.venues);
+  }, [raw, router]);
   const active: SettingsTabId = isSettingsTab(raw) ? raw : DEFAULT_SETTINGS_TAB;
   const current = VISIBLE_SETTINGS_TABS.find(t => t.id === active)!;
 
@@ -65,7 +69,7 @@ export default function SettingsPage() {
   return (
     <CabinetPage
       title="Настройки"
-      sub={`Профиль, доступ, запись и оплата, ${ONLINE_PAYMENTS_ENABLED ? 'онлайн-оплата, ' : ''}залы, уведомления`}
+      sub={`Профиль, доступ, запись и оплата, ${ONLINE_PAYMENTS_ENABLED ? 'онлайн-оплата, ' : ''}уведомления`}
     >
       <Suspense fallback={null}>
         <SettingsScreen />

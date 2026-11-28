@@ -18,6 +18,7 @@ export class CatalogQueryDto extends createZodDto(
 ) {}
 
 const ClubCard = z.object({
+  id: z.string().uuid(),
   slug: z.string(),
   name: z.string(),
   city: z.string(),
@@ -78,6 +79,9 @@ export class ClubPageDto extends createZodDto(
         startsAt: z.string(),
         durationMin: z.number().int(),
         venue: z.string().nullable(),
+        /** Тренер (имя) и заметка организатора; null — нет. */
+        coach: z.string().nullable(),
+        note: z.string().nullable(),
         priceKop: z.number().int(),
         capacity: z.number().int(),
         /** Занято с учётом удержанных за листом ожидания. */

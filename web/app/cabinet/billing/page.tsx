@@ -25,6 +25,7 @@ import {
 import { brKop, brShort, dayLabel } from '../../_lib/api/format';
 import { BILLING_SUMMARY, CREDIT_OP_LABEL, spendRange } from './billing.data';
 import styles from './Billing.module.css';
+import { CardsSkeleton } from '../../_components/LoadingBlocks/LoadingBlocks';
 
 const eventsWord = (n: number) => plural(n, ['событие', 'события', 'событий']);
 const daysWord = (n: number) => plural(n, ['день', 'дня', 'дней']);
@@ -81,7 +82,9 @@ export default function BillingPage() {
             }
           />
         </Card>
-      ) : !b ? null : (
+      ) : !b ? (
+        <CardsSkeleton count={3} columns={3} label="Загружаем биллинг" />
+      ) : (
         <>
           <AccessNotice onBilling className={styles.notice} />
           <div className={styles.grid}>

@@ -111,10 +111,10 @@ export function PlanForm({ plan }: PlanFormProps) {
       sub="Тариф, по которому игроки покупают абонементы"
       actions={
         <>
-          <Button variant="ghost" size="sm" onClick={cancel}>
+          <Button variant="ghost" onClick={cancel}>
             Отмена
           </Button>
-          <Button type="submit" form={FORM_ID} size="sm" icon="check" disabled={save.isPending}>
+          <Button type="submit" form={FORM_ID} icon="check" disabled={save.isPending}>
             {editing ? 'Сохранить' : 'Создать план'}
           </Button>
         </>

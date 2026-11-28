@@ -15,7 +15,7 @@
 
 /* Live-область: всегда в DOM, внизу по центру; клики сквозь неё проходят */
 .viewport{
-  position:fixed;left:0;right:0;bottom:var(--vt-toast-bottom);z-index:80;
+  position:fixed;left:0;right:0;bottom:var(--vt-toast-bottom);z-index:110;
   display:flex;justify-content:center;
   padding:0 16px;
   pointer-events:none;

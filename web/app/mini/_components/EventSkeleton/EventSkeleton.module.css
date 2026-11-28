@@ -1,0 +1,4 @@
+/* Болванка экрана события — раскладка EventFacts (2 × 2, промежуток 8, поле 12) */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.tile{display:flex;flex-direction:column;gap:8px;min-width:0;padding:12px;}
+.list{margin-top:20px;}

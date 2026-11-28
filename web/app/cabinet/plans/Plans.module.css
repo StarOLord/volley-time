@@ -1,6 +1,5 @@
 /* Абонементы — только раскладка; поверхности и контролы — DS */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px;}
-.seg{margin-bottom:16px;}
 
 /* Планы: отступ сверху под бейдж «Популярный» */
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding-top:10px;}
@@ -11,15 +10,15 @@
 .newInner{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--vt-mute-2);}
 .newLabel{font-size:var(--fs-sm);font-weight:600;}
 
-/* Таблица активных абонементов */
+/* Таблица активных абонементов: текст 14 (задаёт Table), как у «Игроков» (28.11.2026; было 13) */
 .player{display:flex;align-items:center;gap:10px;min-width:0;}
-.playerName{font-size:var(--fs-base);font-weight:600;}
-.cellText{font-size:var(--fs-sm);}
+.playerName{font-weight:600;}
+.cellText{font-size:var(--fs-base);}
 .left{display:flex;align-items:center;gap:8px;}
 .meter{width:56px;flex-shrink:0;}
-.num{font-family:var(--f-num);font-size:var(--fs-sm);font-weight:600;}
-.until{font-family:var(--f-num);font-size:var(--fs-sm);color:var(--vt-ink-3);}
-.untilExpired{font-family:var(--f-num);font-size:var(--fs-sm);color:var(--vt-rose);}
+.num{font-family:var(--f-num);font-weight:600;}
+.until{font-family:var(--f-num);color:var(--vt-ink-3);}
+.untilExpired{font-family:var(--f-num);color:var(--vt-rose);}
 
 /* Абонементы выключены: размытое превью раздела, поверх — карточка «Включить» */
 .locked{position:relative;}
@@ -37,3 +36,4 @@
   .stats,.grid{grid-template-columns:minmax(0,1fr);}
 }
 .dialogFields{display:flex;flex-direction:column;gap:12px;}
+

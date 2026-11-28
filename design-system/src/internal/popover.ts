@@ -41,6 +41,8 @@ export function useAnchoredPosition(
   anchorRef: RefObject<HTMLElement>,
   panelRef: RefObject<HTMLElement>,
   align: 'left' | 'right',
+  /** Ширина панели = ширине якоря (список Select). */
+  matchWidth = false,
 ): { placement: PopoverPlacement; style: CSSProperties } {
   // До замера — в углу окна: координаты ставятся в layout-эффекте, до отрисовки.
   // Не visibility:hidden — иначе первый пункт не примет фокус при открытии.
@@ -67,6 +69,7 @@ export function useAnchoredPosition(
         placement === 'top' ? { bottom: vh - r.top + GAP } : { top: r.bottom + GAP };
       if (align === 'right') style.right = Math.max(0, vw - r.right);
       else style.left = Math.max(0, r.left);
+      if (matchWidth) style.width = r.width;
       setPos({ placement, style });
     };
     update();
@@ -76,7 +79,7 @@ export function useAnchoredPosition(
       window.removeEventListener('scroll', update, true);
       window.removeEventListener('resize', update);
     };
-  }, [open, anchorRef, panelRef, align]);
+  }, [open, anchorRef, panelRef, align, matchWidth]);
   return pos;
 }
 

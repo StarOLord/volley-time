@@ -7,6 +7,9 @@
 .scrim{
   position:absolute;inset:0;
   background:var(--vt-scrim);
+  /* Экран под шторкой размыт — внимание на шторке */
+  -webkit-backdrop-filter:blur(var(--vt-scrim-blur));
+  backdrop-filter:blur(var(--vt-scrim-blur));
   animation:sheet-fade .14s ease-out;
 }
 
@@ -17,7 +20,7 @@
   width:100%;max-width:480px;
   max-height:calc(100% - 48px);overflow-y:auto;
   background:var(--vt-paper);color:var(--vt-ink);
-  border-radius:var(--r-card) var(--r-card) 0 0;
+  border-radius:var(--r-panel) var(--r-panel) 0 0;
   padding:10px 14px calc(16px + var(--vt-inset-bottom));
   box-shadow:var(--vt-sheet-shadow);
   animation:sheet-up .18s cubic-bezier(.2,.7,.2,1);
@@ -30,7 +33,8 @@
   border-radius:var(--r-pill);background:var(--vt-stroke-2);
 }
 
-.head{padding:2px 8px 10px;margin-bottom:6px;}
+/* Поля по бокам 14 — заголовок стоит над текстом строк */
+.head{padding:2px 14px 10px;margin-bottom:6px;}
 .title{
   margin:0;
   /* ⚑ В макете Oswald; продуктовые экраны — Golos Text (STYLE_GUIDE.md → «Продуктовые экраны») */
@@ -39,24 +43,61 @@
 }
 .sub{margin:2px 0 0;font-size:var(--fs-xs);color:var(--vt-mute-2);}
 
-.list{display:flex;flex-direction:column;}
+.list{display:flex;flex-direction:column;gap:2px;}
+.list:empty{display:none;}
+
+/* Свой блок над строками (content) — меню-плитки: стоит под ручкой, поля задаёт сам блок */
+.content{display:flex;flex-direction:column;}
+
+/* Ссылки-переходы (variant: 'link'): серая панель под списком; от строк выше — 10 (с зазором списка — 12) */
+.links{margin-top:10px;}
 
 /* Разделитель групп: .vt-divider (слой BENTO BOLD — --vt-bone-2) */
 .divider{height:1px;margin:6px 0;background:var(--vt-bone-2);}
 
 .row{
   display:flex;align-items:center;gap:12px;width:100%;
-  padding:12px 8px;
+  /* 14 по бокам: текст и галочка не прилипают к краю плашки текущего выбора */
+  padding:12px 14px;
   border:0;background:transparent;color:var(--vt-ink);
   font:inherit;font-size:var(--fs-base);font-weight:500;text-align:left;
   cursor:pointer;
 }
 .danger{color:var(--vt-rose);}
-.label{flex:1;min-width:0;}
+/* Строка с логотипом: поля 8 со всех сторон — логотип отстоит от края плашки одинаково сверху, снизу и слева */
+.rowLead{padding:8px 14px 8px 8px;}
+.lead{display:flex;flex-shrink:0;}
+/* Текущий выбор — светло-синяя плашка (как Card cool) */
+.checked{border-radius:var(--r-tile);background:var(--vt-blue-soft-tile);}
+.text{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;}
+.label{min-width:0;}
+/* Двухстрочная строка (логотип или пояснение под текстом) — название 600, как у плитки: «Мои группы», «Язык» */
+.rowLead .label,.rowTwoLine .label,.tile .label{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.description{font-size:var(--fs-xs);font-weight:400;color:var(--vt-mute-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .rowSub{font-size:var(--fs-2xs);color:var(--vt-mute-2);white-space:nowrap;}
-.check{color:var(--vt-flame);}
+.check{flex-shrink:0;color:var(--vt-flame);}
+
+/* Плитка-переход под списком («Управление группой»): серая, иконка в синей плашке, шеврон */
+.tile{
+  display:flex;align-items:center;gap:12px;width:100%;
+  margin-top:10px;padding:12px 14px 12px 10px;
+  border:0;border-radius:var(--r-tile);
+  background:var(--vt-bone);color:var(--vt-ink);
+  font:inherit;font-size:var(--fs-base);text-align:left;
+  cursor:pointer;
+}
+.chevron{flex-shrink:0;color:var(--vt-icon-idle);}
+
+/* Плитки подряд — в ряд колонками равной ширины; внутри — столбиком: иконка, название, пояснение (переносится) */
+.tiles{display:grid;grid-auto-columns:1fr;grid-auto-flow:column;gap:8px;margin-top:10px;}
+.tiles .tile{margin-top:0;}
+.tileStacked{flex-direction:column;align-items:flex-start;gap:10px;padding:12px 14px 14px 12px;}
+.tileStacked .label,.tileStacked .description{white-space:normal;}
 
 .cancel{margin-top:6px;}
+.cancelAfterTile{margin-top:12px;}
+/* После серой ссылки и после своего блока без строк — 16: кнопка «Закрыть» не липнет к серой поверхности */
+.cancelAfterLink,.cancelAfterContent{margin-top:16px;}
 
 @keyframes sheet-fade{from{opacity:0;}to{opacity:1;}}
 @keyframes sheet-up{from{transform:translateY(100%);}to{transform:translateY(0);}}

@@ -1,8 +1,8 @@
 import type { INestApplicationContext } from '@nestjs/common';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { events, notifications } from '../src/db/schema';
+import { events, notificationDeliveries, notifications, users } from '../src/db/schema';
 import { BookingsService } from '../src/modules/bookings/bookings.service';
 import { NotificationsService } from '../src/modules/notifications/notifications.service';
 import { OutboxProcessor } from '../src/modules/outbox/outbox.processor';
@@ -103,6 +103,99 @@ describe('события', () => {
   });
 });
 
+describe('тренер и заметка', () => {
+  it('справочник тренеров: игрок видит, не меняет; связь только с участником группы; архив — 404 на правку', async () => {
+    const { owner, org, ps } = await group(1);
+    const me = (await ps[0].get('/me')).body.user;
+    const c = await owner.post(`/orgs/${org.id}/coaches`, { name: ' Андрей К. ', userId: me.id });
+    expect(c.status).toBe(201);
+    expect(c.body).toMatchObject({ name: 'Андрей К.', userId: me.id });
+    expect((await ps[0].get(`/orgs/${org.id}/coaches`)).body.items).toHaveLength(1);
+    expect((await ps[0].post(`/orgs/${org.id}/coaches`, { name: 'Игрок' })).status).toBe(403);
+    const stranger = await login(app, 'Чужой');
+    const bad = await owner.post(`/orgs/${org.id}/coaches`, { name: 'Чужой', userId: (await stranger.get('/me')).body.user.id });
+    expect(bad.status).toBe(422);
+    expect((await owner.patch(`/orgs/${org.id}/coaches/${c.body.id}`, { name: 'Андрей' })).body).toMatchObject({ name: 'Андрей', userId: me.id });
+    expect((await owner.del(`/orgs/${org.id}/coaches/${c.body.id}`)).status).toBe(204);
+    expect((await owner.get(`/orgs/${org.id}/coaches`)).body.items).toEqual([]);
+    expect((await owner.patch(`/orgs/${org.id}/coaches/${c.body.id}`, { name: 'x' })).status).toBe(404);
+  });
+
+  it('событие и серия: тренер и заметка в ответах и в серии; чужой / архивный тренер и длинная заметка — 422; пустая — null', async () => {
+    const { owner, org, ps } = await group(1);
+    const coach = (await owner.post(`/orgs/${org.id}/coaches`, { name: 'Андрей К.' })).body;
+    const ev = await event(owner, org.id, { coachId: coach.id, note: '  Светлая форма  ' });
+    expect(ev).toMatchObject({ coach: { id: coach.id, name: 'Андрей К.', photoUrl: null }, note: 'Светлая форма' });
+    expect((await ps[0].get(`/events/${ev.id}`)).body).toMatchObject({ coach: { name: 'Андрей К.' }, note: 'Светлая форма' });
+
+    // Правка: без полей — не трогает; пустая заметка и null — сбрасывают
+    const keep = await owner.patch(`/events/${ev.id}`, { capacity: 15 });
+    expect(keep.status).toBe(200);
+    expect(keep.body).toMatchObject({ coach: { id: coach.id }, note: 'Светлая форма' });
+    // Окно записи не сбрасывается правкой других полей
+    const closes = (await owner.patch(`/events/${ev.id}`, { closeBeforeMin: 30 })).body.bookingClosesAt;
+    expect((await owner.patch(`/events/${ev.id}`, { note: 'Светлая форма' })).body.bookingClosesAt).toBe(closes);
+    const reset = await owner.patch(`/events/${ev.id}`, { coachId: null, note: '   ' });
+    expect(reset.body).toMatchObject({ coach: null, note: null });
+
+    const other = await group(0);
+    const foreign = (await other.owner.post(`/orgs/${other.org.id}/coaches`, { name: 'Чужой' })).body;
+    const r1 = await owner.post(`/orgs/${org.id}/events`, { title: 'X', ...at(48), durationMin: 60, capacity: 10, priceKop: 0, coachId: foreign.id });
+    expect(r1.status).toBe(422);
+    expect(r1.body.details).toMatchObject({ field: 'coachId' });
+    expect((await owner.post(`/orgs/${org.id}/events`, { title: 'X', ...at(48), durationMin: 60, capacity: 10, priceKop: 0, note: 'я'.repeat(301) })).status).toBe(422);
+
+    // Серия копирует тренера и заметку во все события; «Мои записи» и страница группы — тоже с ними
+    const s = await owner.post(`/orgs/${org.id}/events`, { title: 'Среда', ...at(48), durationMin: 120, capacity: 12, priceKop: 0, coachId: coach.id, note: 'Мячи есть', repeat: { weekdays: [3] } });
+    expect(s.status).toBe(201);
+    const items = (await owner.get(`/orgs/${org.id}/events?limit=200`)).body.items.filter((e: { seriesId: string }) => e.seriesId === s.body.seriesId);
+    expect(items.length).toBeGreaterThan(5);
+    expect(items.every((e: { coach: { id: string } | null; note: string | null }) => e.coach?.id === coach.id && e.note === 'Мячи есть')).toBe(true);
+    await ps[0].post(`/events/${items[0].id}/bookings`, { seats: 1 });
+    expect((await ps[0].get('/me/bookings')).body.bookings[0].event).toMatchObject({ coach: 'Андрей К.', note: 'Мячи есть' });
+    const club = (await ps[0].get(`/clubs/${org.slug}`)).body;
+    expect(club.events.find((e: { id: string }) => e.id === items[0].id)).toMatchObject({ coach: 'Андрей К.', note: 'Мячи есть' });
+
+    // Архив тренера: событие остаётся с тренером, новое с ним создать нельзя
+    await owner.del(`/orgs/${org.id}/coaches/${coach.id}`);
+    expect((await ps[0].get(`/events/${items[0].id}`)).body.coach).toMatchObject({ name: 'Андрей К.' });
+    expect((await owner.post(`/orgs/${org.id}/events`, { title: 'Y', ...at(48), durationMin: 60, capacity: 10, priceKop: 0, coachId: coach.id })).status).toBe(422);
+  });
+});
+
+describe('новая тренировка', () => {
+  it('публикация — игрокам группы (не организатору); черновик — после публикации; серия — одно уведомление', async () => {
+    const { owner, org, ps } = await group(2);
+    await event(owner, org.id, { title: 'Разовая' });
+    const draft = await event(owner, org.id, { title: 'Черновик', publish: false });
+    await tick();
+    expect((await feed(ps[0])).map(n => n.title)).toEqual([expect.stringMatching(/^Новая тренировка: «Разовая»/)]);
+    expect((await feed(owner)).filter(n => n.template.endsWith('.published'))).toHaveLength(0);
+
+    await owner.post(`/events/${draft.id}/publish`);
+    await tick();
+    const pub = (await feed(ps[1]))[0];
+    expect(pub).toMatchObject({ template: 'event.published', action: { kind: 'open.club', slug: org.slug, eventId: draft.id } });
+
+    const s = await owner.post(`/orgs/${org.id}/events`, { title: 'Серия', ...at(48), durationMin: 90, capacity: 12, priceKop: 1500, repeat: { weekdays: [1, 3] } });
+    expect(s.body.created).toBeGreaterThan(2);
+    await tick();
+    const series = (await feed(ps[0])).filter(n => n.template === 'series.published');
+    expect(series).toHaveLength(1);
+    expect(series[0].title).toMatch(/^Новое расписание: «Серия» по пн и ср в /);
+  });
+
+  it('группа выключила «Новая тренировка» — в ленте есть, в бот не ставится', async () => {
+    const { owner, org, ps } = await group(1);
+    await owner.patch(`/orgs/${org.id}/settings`, { notify: { newEvent: false } });
+    await event(owner, org.id);
+    await tick();
+    const [n] = await dbOf(app).select().from(notifications).where(and(eq(notifications.userId, ps[0].userId), eq(notifications.template, 'event.published')));
+    expect(n).toBeTruthy();
+    expect(await dbOf(app).select().from(notificationDeliveries).where(eq(notificationDeliveries.notificationId, n.id))).toHaveLength(0);
+  });
+});
+
 describe('запись', () => {
   it('запись «+N», повтор, лимит мест, отмена и счётчики', async () => {
     const { owner, org, ps } = await group(2);
@@ -121,7 +214,24 @@ describe('запись', () => {
 
     await tick();
     const of = await feed(owner);
-    expect(of.map(n => n.template).filter(t => t.startsWith('booking.'))).toEqual(['booking.cancelled', 'booking.created']);
+    // «Игрок записался» и «отменил запись» организатору не приходят вовсе (решение 04.11.2026)
+    expect(of.map(n => n.template).filter(t => t.startsWith('booking.'))).toEqual([]);
+  });
+
+  it('«Кто идёт»: игрокам группы — активные записи с коротким именем и местами, без контактов; не участнику — 403', async () => {
+    const { owner, org, ps } = await group(2);
+    const ev = await event(owner, org.id, { capacity: 6 });
+    await ps[0].post(`/events/${ev.id}/bookings`, { seats: 2 });
+    const b2 = await ps[1].post(`/events/${ev.id}/bookings`, { seats: 1 });
+    await ps[1].del(`/bookings/${b2.body.id}`);
+    const r = await ps[0].get(`/events/${ev.id}/players`);
+    expect(r.status).toBe(200);
+    expect(r.body.players).toHaveLength(1);
+    expect(r.body.players[0]).toMatchObject({ name: 'Игрок1', seats: 2, me: true });
+    expect(Object.keys(r.body.players[0]).sort()).toEqual(['me', 'name', 'photoUrl', 'seats', 'userId']);
+    expect((await ps[1].get(`/events/${ev.id}/players`)).body.players[0].me).toBe(false);
+    const stranger = await login(app, 'Чужой');
+    expect((await stranger.get(`/events/${ev.id}/players`)).status).toBe(403);
   });
 
   it('бесплатное событие — сразу «оплачено»; мест нет — 409 full с предложением листа ожидания', async () => {
@@ -239,7 +349,7 @@ describe('лист ожидания', () => {
     view = (await c.get(`/events/${ev.id}`)).body;
     expect(view).toMatchObject({ seatsHeld: 0, seatsFree: 2, myWaitlist: null });
     await tick();
-    expect((await feed(c)).map(x => x.template)).toEqual(['waitlist.expired', 'waitlist.offered']);
+    expect((await feed(c)).map(x => x.template).filter(t => !t.endsWith('.published'))).toEqual(['waitlist.expired', 'waitlist.offered']);
   });
 
   it('«Пас» передаёт место следующему; места есть — в очередь нельзя', async () => {
@@ -269,20 +379,19 @@ describe('лист ожидания', () => {
 });
 
 describe('напоминания, отмена события, посещения', () => {
-  it('за 24 ч и за 2 ч — один раз; кнопки «Подтверждаю / Не смогу»', async () => {
+  it('только за 2 ч — один раз (за 24 ч не шлётся); кнопки «Подтверждаю / Не смогу»', async () => {
     const { owner, org, ps } = await group(1);
     const ev = await event(owner, org.id, { ...at(23) });
     const empty = await event(owner, org.id, { ...at(23), title: 'Пустая' });
     await ps[0].post(`/events/${ev.id}/bookings`, { seats: 1 });
     const sch = worker.get(SchedulerService);
-    expect(await sch.reminders('24h')).toBe(1);
-    expect(await sch.reminders('24h')).toBe(0);
-    expect(await sch.reminders('2h')).toBe(0);
-    expect(await sch.reminders('2h', new Date(Date.now() + 21.5 * 3600_000))).toBe(1);
+    expect(await sch.reminders()).toBe(0);
+    const later = new Date(Date.now() + 21.5 * 3600_000);
+    expect(await sch.reminders(later)).toBe(1);
+    expect(await sch.reminders(later)).toBe(0);
     await tick();
-    const items = await feed(ps[0]);
-    expect(items.map(i => i.template)).toEqual(['event.reminder', 'event.reminder']);
-    expect(items[1].title).toMatch(/^Завтра: «Основа»/);
+    const items = (await feed(ps[0])).filter(i => !i.template.endsWith('.published'));
+    expect(items.map(i => i.template)).toEqual(['event.reminder']);
     expect(items[0].title).toMatch(/^Через 2 часа/);
     expect(items[0].action).toMatchObject({ kind: 'booking.reminder' });
     void empty;
@@ -291,22 +400,63 @@ describe('напоминания, отмена события, посещени�
     expect(confirmed.body.confirmed).toBe(true);
   });
 
-  it('настройки напоминаний: выключенное «за 2 ч» не уходит в бот, «за 24 ч» уходит; лента — всегда', async () => {
-    const { owner, org, ps } = await group(1);
-    expect((await ps[0].get('/me/notification-settings')).body.reminders).toEqual({ '24h': true, '2h': true });
-    const upd = await ps[0].patch('/me/notification-settings', { reminders: { '2h': false } });
-    expect(upd.body).toMatchObject({ reminders: { '24h': true, '2h': false } });
+  it('настройки напоминаний: выключенное игроком или группой не уходит в бот; лента — всегда', async () => {
+    const { owner, org, ps } = await group(2);
+    expect((await ps[0].get('/me/notification-settings')).body.reminders).toEqual({ on: true, lead: '2h' });
+    const upd = await ps[0].patch('/me/notification-settings', { reminders: { on: false } });
+    expect(upd.body).toMatchObject({ reminders: { on: false, lead: '2h' } });
 
-    const ev = await event(owner, org.id, { ...at(23) });
-    await ps[0].post(`/events/${ev.id}/bookings`, { seats: 1 });
     const sch = worker.get(SchedulerService);
-    await sch.reminders('24h');
-    await sch.reminders('2h', new Date(Date.now() + 21.5 * 3600_000));
-    await tick();
-    const rows = await dbOf(app).select().from(notifications).where(and(eq(notifications.userId, ps[0].userId), eq(notifications.template, 'event.reminder')));
-    expect(rows).toHaveLength(2);
-    const result = Object.fromEntries(await Promise.all(rows.map(async n => [(n.params as { kind: string }).kind, await worker.get(NotificationsService).deliver(n.id)])));
-    expect(result).toEqual({ '24h': 'sent', '2h': 'skipped' });
+    const deliver = async (title: string) => {
+      await tick();
+      const rows = (await dbOf(app).select().from(notifications).where(and(inArray(notifications.userId, [ps[0].userId, ps[1].userId]), eq(notifications.template, 'event.reminder')))).filter(
+        n => (n.params as { event: string }).event === title,
+      );
+      expect(rows).toHaveLength(2);
+      const queued = async (id: string) => (await dbOf(app).select().from(notificationDeliveries).where(eq(notificationDeliveries.notificationId, id))).length > 0;
+      // Нет доставки в очереди — только лента
+      return Object.fromEntries(
+        await Promise.all(rows.map(async n => [n.userId === ps[0].userId ? 'off' : 'on', (await queued(n.id)) ? await worker.get(NotificationsService).deliver(n.id) : 'feed']))
+      );
+    };
+    const ev = await event(owner, org.id, { ...at(23) });
+    for (const p of ps) await p.post(`/events/${ev.id}/bookings`, { seats: 1 });
+    await sch.reminders(new Date(Date.now() + 21.5 * 3600_000));
+    expect(await deliver('Основа')).toEqual({ off: 'skipped', on: 'sent' });
+
+    // Группа выключила напоминание — не уходит никому
+    const s = await owner.patch(`/orgs/${org.id}/settings`, { notify: { reminder2h: false } });
+    expect(s.body.notify).toEqual({ newEvent: true, reminder2h: false, memberJoined: true, eventSummary: true, weeklyReport: true, subLastSession: true, debtReminder: true });
+    const ev2 = await event(owner, org.id, { ...at(23), title: 'Вторая' });
+    for (const p of ps) await p.post(`/events/${ev2.id}/bookings`, { seats: 1 });
+    await sch.reminders(new Date(Date.now() + 21.5 * 3600_000));
+    expect(await deliver('Вторая')).toEqual({ off: 'feed', on: 'feed' });
+  });
+
+  it('за час: выбравшему час — только во втором проходе («Через час»), остальным — за 2 ч; старый ключ 2h=false читается как выключено', async () => {
+    const { owner, org, ps } = await group(2);
+    const lead = await ps[1].patch('/me/notification-settings', { reminders: { lead: '1h' } });
+    expect(lead.body.reminders).toEqual({ on: true, lead: '1h' });
+    const ev = await event(owner, org.id, { ...at(23) });
+    for (const p of ps) await p.post(`/events/${ev.id}/bookings`, { seats: 1 });
+    const sch = worker.get(SchedulerService);
+    const reminders = async () => {
+      await tick();
+      const rows = await dbOf(app).select().from(notifications).where(eq(notifications.template, 'event.reminder'));
+      return rows.map(n => `${n.userId === ps[0].userId ? 'p0' : 'p1'}:${(n.params as { kind: string }).kind}`).sort();
+    };
+    // За 1,5 ч до начала — проход «за 2 ч»: только тому, кто не выбирал час
+    await sch.reminders(new Date(Date.now() + 21.5 * 3600_000));
+    expect(await reminders()).toEqual(['p0:2h']);
+    // За 0,5 ч — проход «за 1 ч»
+    await sch.reminders(new Date(Date.now() + 22.5 * 3600_000));
+    expect(await reminders()).toEqual(['p0:2h', 'p1:1h']);
+    const feedTitles = (await feed(ps[1])).filter(i => i.template === 'event.reminder').map(i => i.title);
+    expect(feedTitles[0]).toMatch(/^Через час/);
+
+    // Настройка до выбора времени ({ '2h': false }) — выключено, время по умолчанию
+    await dbOf(app).update(users).set({ notificationSettings: { reminders: { '2h': false } } }).where(eq(users.id, ps[0].userId));
+    expect((await ps[0].get('/me/notification-settings')).body.reminders).toEqual({ on: false, lead: '2h' });
   });
 
   it('отмена события: записи и очередь сняты, всем — уведомление; повтор — 409', async () => {
@@ -318,7 +468,7 @@ describe('напоминания, отмена события, посещени�
     expect(r.body).toMatchObject({ status: 'cancelled', seatsTaken: 0, seatsHeld: 0, cancelReason: 'Зал закрыт' });
     expect((await owner.post(`/events/${ev.id}/cancel`, {})).status).toBe(409);
     await tick();
-    for (const p of [ps[0], ps[1]]) expect((await feed(p))[0].title).toBe('«Основа» отменено');
+    for (const p of [ps[0], ps[1]]) expect((await feed(p))[0].title).toBe('Тренировка «Основа» отменена');
     expect((await owner.get(`/orgs/${org.id}/events?filter=cancelled`)).body.items).toHaveLength(1);
   });
 

@@ -47,26 +47,28 @@
 
 /* Панель со списком. Белая на любой поверхности: сбрасываем --vt-ctl* к виду холста,
    иначе на тоновой плитке выбранный вариант (--vt-ctl-track) слился бы с фоном. */
+/* Список — порталом в body, position:fixed по координатам поля (useAnchoredPosition), z-index как у Menu.
+   Радиус — концентричен пункту: --r-field (12) пункта + padding 6 = --r-tile (18), как у Menu (26.11.2026) */
 .list{
-  position:absolute;left:0;right:0;z-index:20;
+  position:fixed;z-index:100;
   max-height:240px;overflow:auto;
   padding:6px;
   background:var(--vt-paper);color:var(--vt-ink);
-  border:1px solid var(--vt-stroke);border-radius:var(--r-chip);
+  border:1px solid var(--vt-stroke);border-radius:var(--r-tile);
   box-shadow:var(--vt-pop-shadow);
   outline:none;
+  font-family:var(--f-body);
   --vt-ctl:var(--vt-bone);
   --vt-ctl-hover:var(--vt-bone-2);
   --vt-ctl-ink:var(--vt-ink);
   --vt-ctl-track:var(--vt-bone-2);
   animation:popIn .12s ease-out;
 }
-.bottom{top:calc(100% + 6px);}
-.top{bottom:calc(100% + 6px);animation-name:popInUp;}
+.top{animation-name:popInUp;}
 
 .option{
   display:flex;align-items:center;gap:10px;
-  padding:8px 10px;border-radius:var(--r-sm);
+  padding:8px 10px;border-radius:var(--r-field);
   font-size:var(--fs-sm);font-weight:500;line-height:1.4;
   cursor:pointer;user-select:none;
 }

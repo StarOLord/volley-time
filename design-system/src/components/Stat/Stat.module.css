@@ -26,6 +26,12 @@
 .delta{margin-top:6px;font-size:var(--fs-sm);color:var(--vt-ink-3);}
 .lg .delta,.xl .delta{margin-top:8px;}
 
+/* Действие справа по центру высоты (29.11.2026): метрика — колонкой слева, кнопка — справа, текст под неё не заходит */
+/* Не помещаются в ряд (узкая плитка) — кнопка уходит под метрику, число не переносится */
+.withAction{flex-direction:row;flex-wrap:wrap;align-items:center;gap:16px;}
+.main{flex:1 1 auto;min-width:0;align-self:stretch;display:flex;flex-direction:column;}
+.action{position:relative;flex:0 0 auto;}
+
 /* Тон значения на светлых поверхностях. */
 .grass .value{color:var(--vt-grass);}
 .rose .value{color:var(--vt-rose);}

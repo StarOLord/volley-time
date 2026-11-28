@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Avatar, Button, Card, ChipButton, EmptyState, Icon, Meter, Select, Stat } from '@volley/design-system';
+import { Avatar, Button, Card, ChipButton, EmptyState, Icon, Meter, Select, Stat, Skeleton, SkeletonGroup } from '@volley/design-system';
 import { errorText } from '../../_lib/api/client';
 import { brKop, initialsOf, toneOf } from '../../_lib/api/format';
 import { periodLabel, reportPeriods, useReport } from '../../_lib/api/reports';
@@ -13,6 +13,7 @@ import { CABINET_ROUTES } from '../routes';
 import { CashFlowChart } from './_components/CashFlowChart/CashFlowChart';
 import { exportHref, hasCash, REPORT_TYPE_KEYS, REPORT_TYPES, reportKpis, seriesTitle, signedBr } from './reports.data';
 import styles from './Reports.module.css';
+import { ListSkeleton, TextSkeleton } from '../../_components/LoadingBlocks/LoadingBlocks';
 
 const KPI_LABELS = ['Чистая касса', 'Поступления', 'Расходы', 'Заполняемость'];
 
@@ -33,23 +34,24 @@ export default function ReportsPage() {
     <CabinetPage
       title="Отчёты"
       sub={r ? `Касса, события и игроки · ${r.period.label}` : 'Аналитика по кассе, событиям и игрокам'}
+      toolbar={
+        <div className={styles.periods}>
+          <Select size="sm" icon="calendar" aria-label="Период" options={options} value={period} onChange={setPeriod} className={styles.periodSelect} />
+          <div role="radiogroup" aria-label="Быстрый выбор периода" className={styles.chips}>
+            {periods.quick.map(p => (
+              <ChipButton key={p.value} size="md" role="radio" selected={period === p.value} onClick={() => setPeriod(p.value)}>
+                {p.label}
+              </ChipButton>
+            ))}
+          </div>
+        </div>
+      }
       actions={
-        <Button size="sm" icon="arrowD" href={exportHref(CABINET_ROUTES.reportsExport, 'finance', period)}>
+        <Button icon="arrowD" href={exportHref(CABINET_ROUTES.reportsExport, 'finance', period)}>
           Экспорт
         </Button>
       }
     >
-      <div className={styles.periods}>
-        <Select size="sm" icon="calendar" aria-label="Период" options={options} value={period} onChange={setPeriod} className={styles.periodSelect} />
-        <div role="radiogroup" aria-label="Быстрый выбор периода" className={styles.chips}>
-          {periods.quick.map(p => (
-            <ChipButton key={p.value} size="md" role="radio" selected={period === p.value} onClick={() => setPeriod(p.value)}>
-              {p.label}
-            </ChipButton>
-          ))}
-        </div>
-      </div>
-
       {q.error && !r ? (
         <Card variant="paper" className={styles.panel}>
           <EmptyState
@@ -69,7 +71,7 @@ export default function ReportsPage() {
           <div className={styles.kpis} aria-busy={q.isFetching}>
             {r
               ? reportKpis(r).map(k => <Stat variant="paper" key={k.label} label={k.label} value={k.value} delta={k.delta} tone={k.tone} />)
-              : KPI_LABELS.map(l => <Stat variant="paper" key={l} label={l} value="—" delta="загрузка…" />)}
+              : KPI_LABELS.map(l => <Stat variant="paper" key={l} label={l} loading />)}
           </div>
 
           <div className={styles.grid}>
@@ -92,7 +94,11 @@ export default function ReportsPage() {
                 />
               ) : r ? (
                 <CashFlowChart title={title} points={r.series} />
-              ) : null}
+              ) : (
+                <SkeletonGroup label="Загружаем график кассы">
+                  <Skeleton shape="block" height={220} className={styles.skChart} />
+                </SkeletonGroup>
+              )}
             </Card>
 
             <div className={styles.side}>
@@ -102,6 +108,8 @@ export default function ReportsPage() {
                 </h2>
                 {r && r.expensesByCategory.length === 0 ? (
                   <EmptyState size="sm" titleAs="h3" title="Расходов за период нет" description="Аренда, мячи и прочее — из записей кассы." className={styles.emptyState} />
+                ) : !r ? (
+                  <TextSkeleton title={false} lines={3} label="Загружаем расходы" />
                 ) : (
                   <ul className={styles.expenses}>
                     {(r?.expensesByCategory ?? []).map(e => (
@@ -123,6 +131,8 @@ export default function ReportsPage() {
                 </h2>
                 {r && r.topPlayers.length === 0 ? (
                   <EmptyState size="sm" titleAs="h3" title="Посещений за период нет" description="Здесь будут игроки, которые чаще всех ходят на тренировки." className={styles.emptyState} />
+                ) : !r ? (
+                  <ListSkeleton rows={4} value className={styles.skChart} label="Загружаем игроков" />
                 ) : (
                   <ol className={styles.top}>
                     {(r?.topPlayers ?? []).map((p, i) => (

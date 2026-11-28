@@ -1,5 +1,5 @@
 /* Отчёты — раскладка страницы. Вид блоков — компоненты DS и CashFlowChart. */
-.periods{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px;}
+.periods{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
 .periodSelect{width:180px;}
 .chips{display:flex;flex-wrap:wrap;gap:8px;}
 
@@ -48,3 +48,6 @@
 
 /* Пустые панели — у новой организации ещё нет данных */
 .emptyState{margin-top:14px;}
+
+/* Болванки загрузки (components/skeleton.md) */
+.skChart{margin-top:14px;}

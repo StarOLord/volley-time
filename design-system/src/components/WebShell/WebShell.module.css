@@ -17,9 +17,25 @@
   --vt-ctl-ink:var(--vt-ink);
   --vt-ctl-chip:var(--vt-ctl-tone);
   --vt-ctl-track:var(--vt-ctl-tone);
+  /* Подложки продуктовых экранов (STYLE_GUIDE.md → «Продуктовые экраны»): базовое скругление — --r-panel,
+     синяя карточка (Card hero) — без тени. Лендинг эти значения не переназначает. */
+  --r-card:var(--r-panel);
+  --vt-shadow-accent:none;
+  /* Пастельные монограммы аватаров (tokens.css → «Аватары»): яркая заливка в продукте «била по глазам» */
+  --vt-avi-flame:color-mix(in oklab, var(--vt-flame) 24%, var(--vt-paper));
+  --vt-avi-flame-ink:var(--vt-flame-deep);
+  --vt-avi-amber:color-mix(in oklab, var(--vt-amber) 36%, var(--vt-paper));
+  --vt-avi-amber-ink:var(--vt-amber-ink);
+  --vt-avi-grass:color-mix(in oklab, var(--vt-grass) 26%, var(--vt-paper));
+  --vt-avi-grass-ink:var(--vt-grass-ink);
+  --vt-avi-orange:color-mix(in oklab, var(--vt-orange) 28%, var(--vt-paper));
+  --vt-avi-orange-ink:var(--vt-orange-ink);
+  --vt-avi-ink:color-mix(in oklab, var(--vt-ink) 12%, var(--vt-paper));
+  --vt-avi-ink-ink:var(--vt-ink-3);
   display:grid;
   grid-template-columns:240px minmax(0,1fr);
-  min-height:100dvh;
+  /* ds-lint-disable-next-line no-unknown-token, no-token-fallback -- --shell-h не токен, а высота рамки снаружи: демо (DemoLab) задаёт высоту своего окна, по умолчанию — окно браузера */
+  min-height:var(--shell-h, 100dvh);
   background:var(--vt-bone);
   color:var(--vt-ink);
 }
@@ -38,12 +54,17 @@
   padding:24px 14px;
   display:flex;flex-direction:column;gap:4px;
   position:sticky;top:0;
-  height:100dvh;
+  /* ds-lint-disable-next-line no-unknown-token, no-token-fallback -- --shell-h не токен, а высота рамки снаружи: демо (DemoLab) задаёт высоту своего окна, по умолчанию — окно браузера */
+  height:var(--shell-h, 100dvh);
   overflow-y:auto;
   overscroll-behavior:contain;
 }
 
 .main{min-width:0;background:var(--vt-bone);}
+
+/* Полоса прокрутки не съедает ширину только у длинных страниц: место под неё зарезервировано всегда,
+   и шапка не сдвигается вбок при переходе между короткой и длинной страницей (28.11.2026). */
+:global(html):has(.shell){scrollbar-gutter:stable;}
 
 /* Компактная полоса и подложка — только на узком экране. */
 .strip{display:none;}
@@ -93,6 +114,8 @@
     display:block;
     position:fixed;inset:0;z-index:50;
     background:var(--vt-scrim);
+    -webkit-backdrop-filter:blur(var(--vt-scrim-blur));
+    backdrop-filter:blur(var(--vt-scrim-blur));
     animation:fade .2s ease;
   }
 }
@@ -131,8 +154,9 @@
 }
 @media (hover:hover){.item:hover{background:var(--vt-bone);color:var(--vt-ink);}}
 .item:focus-visible{border-radius:var(--r-btn-sm);}
-.item[aria-current="page"]{background:var(--vt-ink);color:var(--vt-paper);}
-@media (hover:hover){.item[aria-current="page"]:hover{background:var(--vt-ink);color:var(--vt-paper);}}
+/* Текущий раздел — блёкло-синяя плашка, как выбранная строка шторки и выбранный день (27.11.2026; была тёмная) */
+.item[aria-current="page"]{background:var(--vt-blue-soft-tile);color:var(--vt-flame-deep);}
+@media (hover:hover){.item[aria-current="page"]:hover{background:var(--vt-blue-soft-tile);color:var(--vt-flame-deep);}}
 
 .itemLabel{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .itemBadge{flex:0 0 auto;margin-left:auto;display:inline-flex;align-items:center;}
@@ -140,6 +164,8 @@
 /* ---------- TopBar ---------- */
 .topbar{
   display:flex;align-items:center;justify-content:space-between;gap:16px;
+  /* Одна высота у всех страниц — с подзаголовком и без: при переходах шапка не прыгает (28.11.2026) */
+  min-height:76px;
   padding:16px 28px;
   background:var(--vt-bone);
   position:sticky;top:0;z-index:5;

@@ -50,7 +50,7 @@ export function ClubPage({ initial, demo = false }: { initial: ClubPageDto; demo
             <div className={cs.orb} />
             <ParticleField density={9000} />
             <div className={cs.heroInfo}>
-              <OrgAvatar org={{ id: club.slug, name: club.name, logo: club.logo }} size="lg" />
+              <OrgAvatar org={{ id: club.id, name: club.name, logo: club.logo }} size="lg" />
               <Caption tone="onHero" className={cs.where}>
                 {[club.city, club.district].filter(Boolean).join(' · ')}
               </Caption>

@@ -11,3 +11,6 @@
 .qrCaption{align-self:flex-start;}
 .qr{display:flex;align-items:center;justify-content:center;width:160px;height:160px;border-radius:var(--r-btn);background:var(--vt-bone);}
 .note{margin:0 4px 8px;font-size:var(--fs-xs);line-height:1.45;color:var(--vt-mute-2);}
+
+/* Тренер и заметка — над плитками */
+.coachNote{margin-top:12px;}

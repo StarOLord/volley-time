@@ -7,6 +7,7 @@ import {
   auditLog,
   bookings,
   DEFAULT_ORG_SETTINGS,
+  type OrgSettings,
   HELD_BOOKING_STATUSES,
   payments,
   eventSeries,
@@ -14,6 +15,7 @@ import {
   organizations,
   users,
   venues,
+  coaches,
   waitlistEntries,
   type SeriesRule,
   type SeriesTemplate,
@@ -25,7 +27,8 @@ import { addDays, isoWeekday, localDate, MIN, tsParam, zonedToUtc } from '../../
 import { bookingWindow, cancelUntil, entryView } from '../bookings/bookings.service';
 import { adjustSeats, allocate, freeSeats, lockEvent, type EventRow } from '../bookings/seats';
 import { chargePublish, refundPublish } from '../billing/credits.ops';
-import { dueKop, returnSubscription } from '../money/money.ops';
+import { coachViews } from '../coaches/coaches.module';
+import { creditBalances, creditKey, dueKop, returnSubscription } from '../money/money.ops';
 import { markRefundDue, PaymentsService } from '../money/payments.service';
 import { isProviderPayment } from '../online/gateway.service';
 import type { CreateEventDto, EventSchema, EventsQueryDto, UpdateEventDto } from './events.dto';
@@ -68,6 +71,13 @@ export class EventsService {
     if (!v) throw Errors.invalid('Зал не найден', { field: 'venueId' });
   }
 
+  /** Тренер — из справочника этой группы и не в архиве. */
+  private async assertCoach(tx: Tx, orgId: string, coachId: string | null | undefined) {
+    if (!coachId) return;
+    const [c] = await tx.select({ id: coaches.id }).from(coaches).where(and(eq(coaches.id, coachId), eq(coaches.orgId, orgId), isNull(coaches.archivedAt)));
+    if (!c) throw Errors.invalid('Тренер не найден', { field: 'coachId' });
+  }
+
   /** Поля события из шаблона и местной даты/времени. */
   private eventValues(org: Org, t: SeriesTemplate, date: string, time: string, extra: { seriesId?: string; createdBy: string | null }) {
     const startsAt = zonedToUtc(date, time, org.timezone);
@@ -76,6 +86,8 @@ export class EventsService {
       orgId: org.id,
       seriesId: extra.seriesId ?? null,
       venueId: t.venueId,
+      coachId: t.coachId ?? null,
+      note: t.note ?? null,
       title: t.title,
       startsAt,
       durationMin: t.durationMin,
@@ -95,10 +107,14 @@ export class EventsService {
     return this.db.transaction(async tx => {
       const org = await this.org(tx, orgId);
       await this.assertVenue(tx, orgId, dto.venueId);
+      await this.assertCoach(tx, orgId, dto.coachId);
       const s = { ...DEFAULT_ORG_SETTINGS, ...org.settings };
+      assertPayable(s, dto.priceKop);
       const template: SeriesTemplate = {
         title: dto.title,
         venueId: dto.venueId,
+        coachId: dto.coachId,
+        note: dto.note,
         durationMin: dto.durationMin,
         capacity: dto.capacity,
         priceKop: dto.priceKop,
@@ -115,6 +131,7 @@ export class EventsService {
         const [ev] = await tx.insert(events).values(this.eventValues(org, template, dto.date, dto.time, { createdBy: actorId })).returning();
         // Публикация — 1 credit (в бесплатный период — бесплатно); не хватает — 402, событие не создаётся
         if (template.publish) await this.charge(tx, orgId, [ev.id], actorId);
+        if (template.publish) await emit(tx, 'EventPublished', { eventId: ev.id, seriesId: null });
         await audit(tx, { orgId, actorId, action: 'event.create', target: ev.id, data: { title: ev.title, status: ev.status } });
         return { eventId: ev.id, seriesId: null, created: 1 };
       }
@@ -134,6 +151,8 @@ export class EventsService {
       if (!all.length) throw Errors.invalid('В выбранные дни серии нет ни одного события', { field: 'repeat' });
       // Серия платит сразу за все опубликованные события на 8 недель
       if (template.publish) await this.charge(tx, orgId, all, actorId);
+      // Серия — одно уведомление на всю серию, не на каждую дату; дописанные позже даты не уведомляют
+      if (template.publish) await emit(tx, 'EventPublished', { eventId: all[0], seriesId: series.id });
       await audit(tx, { orgId, actorId, action: 'series.create', target: series.id, data: { rule, events: all.length } });
       return { eventId: all[0], seriesId: series.id, created: all.length };
     });
@@ -217,6 +236,8 @@ export class EventsService {
   private async views(rows: EventRow[], userId?: string): Promise<EventView[]> {
     if (!rows.length) return [];
     const ids = rows.map(r => r.id);
+    const coachIds = [...new Set(rows.map(r => r.coachId).filter((v): v is string => !!v))];
+    const coachRows = coachIds.length ? await coachViews(this.db, await this.db.select().from(coaches).where(inArray(coaches.id, coachIds))) : [];
     const [orgRows, venueRows, waitRows, payRows, mine, myWait] = await Promise.all([
       this.db.select({ id: organizations.id, timezone: organizations.timezone, currency: organizations.currency }).from(organizations).where(inArray(organizations.id, [...new Set(rows.map(r => r.orgId))])),
       this.db.select().from(venues).where(inArray(venues.id, rows.map(r => r.venueId).filter((v): v is string => !!v).concat('00000000-0000-0000-0000-000000000000'))),
@@ -251,6 +272,8 @@ export class EventsService {
           .where(inArray(payments.bookingId, mine.map(b => b.id)))
           .groupBy(payments.bookingId)
       : [];
+    // Предоплата игрока в группах его записей — для «Подтвердить» вместо оплаты (26.11.2026)
+    const credits = userId ? await creditBalances(this.db, [userId], [...new Set(rows.filter(r => r.priceKop > 0).map(r => r.orgId))]) : new Map<string, number>();
     const myWaitAhead = new Map<string, number>();
     for (const w of myWait) {
       myWaitAhead.set(
@@ -275,6 +298,8 @@ export class EventsService {
         durationMin: e.durationMin,
         timezone: org.timezone,
         venue: v ? { id: v.id, name: v.name, address: v.address } : null,
+        coach: (c => (c ? { id: c.id, name: c.name, photoUrl: c.photoUrl } : null))(coachRows.find(c => c.id === e.coachId)),
+        note: e.note,
         capacity: e.capacity,
         seatsTaken: e.seatsTaken,
         seatsHeld: e.seatsHeld,
@@ -304,9 +329,11 @@ export class EventsService {
                 amountKop: b.amountKop,
                 dueKop: dueKop(b, pay?.paid ?? 0),
                 paymentPending: (pay?.pending ?? 0) > 0,
+                attendance: b.status === 'attended' || b.status === 'no_show' ? b.status : null,
               };
             })()
           : null,
+        myCreditKop: userId ? (credits.get(creditKey(e.orgId, userId)) ?? 0) : 0,
         myWaitlist: w ? (({ id, seats, status, ahead, offerExpiresAt }) => ({ id, seats, status, ahead, offerExpiresAt }))(entryView(w, myWaitAhead.get(w.id) ?? 0)) : null,
       };
     });
@@ -352,7 +379,10 @@ export class EventsService {
       let ev = await lockEvent(tx, eventId);
       if (ev.status === 'cancelled' || ev.status === 'finished') throw Errors.conflict('event_locked', 'Отменённое или прошедшее событие не меняется');
       const org = await this.org(tx, ev.orgId);
+      if (dto.priceKop !== undefined && dto.priceKop !== ev.priceKop) assertPayable({ ...DEFAULT_ORG_SETTINGS, ...org.settings }, dto.priceKop);
       if (dto.venueId !== undefined) await this.assertVenue(tx, ev.orgId, dto.venueId);
+      // Тренер, который уже стоит в событии, может быть в архиве — его не перепроверяем
+      if (dto.coachId !== undefined && dto.coachId !== ev.coachId) await this.assertCoach(tx, ev.orgId, dto.coachId);
       if (dto.capacity !== undefined && dto.capacity < ev.seatsTaken + ev.seatsHeld) {
         throw Errors.conflict('capacity_below_taken', `Уже занято ${ev.seatsTaken + ev.seatsHeld} мест`, { taken: ev.seatsTaken + ev.seatsHeld });
       }
@@ -361,13 +391,15 @@ export class EventsService {
       if ((dto.date || dto.time) && startsAt <= new Date()) throw Errors.invalid('Начало — в прошлом', { field: 'date' });
       const closeBefore = dto.closeBeforeMin ?? Math.round((ev.startsAt.getTime() - ev.bookingClosesAt.getTime()) / MIN);
       const openBefore = dto.openBeforeMin !== undefined ? dto.openBeforeMin : ev.bookingOpensAt ? Math.round((ev.startsAt.getTime() - ev.bookingOpensAt.getTime()) / MIN) : null;
-      const changed = Object.keys(dto).filter(k => (dto as Record<string, unknown>)[k] !== undefined);
+      const changed = Object.keys(dto).filter(k => (dto as unknown as Record<string, unknown>)[k] !== undefined);
       const timeChanged = startsAt.getTime() !== ev.startsAt.getTime();
       [ev] = await tx
         .update(events)
         .set({
           title: dto.title,
           venueId: dto.venueId,
+          coachId: dto.coachId,
+          note: dto.note,
           durationMin: dto.durationMin,
           capacity: dto.capacity,
           priceKop: dto.priceKop,
@@ -397,6 +429,7 @@ export class EventsService {
       if (!allowed.includes(ev.status)) throw Errors.conflict('bad_status', `Нельзя: событие в статусе ${ev.status}`);
       if (ev.startsAt <= new Date()) throw Errors.conflict('started', 'Событие уже началось');
       if (ev.status === 'draft') await this.charge(tx, ev.orgId, [ev.id], actorId);
+      if (ev.status === 'draft') await emit(tx, 'EventPublished', { eventId: ev.id, seriesId: null });
       const [next] = await tx
         .update(events)
         .set({ status: to, publishedAt: ev.publishedAt ?? (to === 'open' ? new Date() : null), version: sql`${events.version} + 1`, updatedAt: new Date() })
@@ -470,6 +503,25 @@ export class EventsService {
 
   /* ---------- Состав ---------- */
 
+  /** Основной состав для игроков: активные записи по времени записи; имя — «Имя Ф.», без контактов и оплат. */
+  async players(eventId: string, userId: string) {
+    const rows = await this.db
+      .select({ b: bookings, u: users })
+      .from(bookings)
+      .innerJoin(users, eq(users.id, bookings.userId))
+      .where(and(eq(bookings.eventId, eventId), eq(bookings.status, 'active')))
+      .orderBy(asc(bookings.createdAt));
+    return {
+      players: rows.map(({ b, u }) => ({
+        userId: u.id,
+        name: [u.firstName, u.lastName ? `${u.lastName.slice(0, 1)}.` : null].filter(Boolean).join(' '),
+        photoUrl: u.photoUrl,
+        seats: b.seats,
+        me: u.id === userId,
+      })),
+    };
+  }
+
   async roster(eventId: string) {
     const name = (u: { firstName: string; lastName: string | null }) => [u.firstName, u.lastName].filter(Boolean).join(' ');
     const [bs, ws, log] = await Promise.all([
@@ -514,5 +566,13 @@ export class EventsService {
       })),
       log: log.map(({ a, u }) => ({ at: a.at.toISOString(), action: a.action, actor: u?.firstName ? name(u as { firstName: string; lastName: string | null }) : null, data: a.data })),
     };
+  }
+}
+
+/** Платная тренировка — только когда в группе включён хотя бы один способ оплаты: иначе игроку нечем платить.
+ *  Бесплатная (цена 0) создаётся без способов. */
+function assertPayable(s: OrgSettings, priceKop: number) {
+  if (priceKop > 0 && !Object.values(s.paymentMethods).some(Boolean)) {
+    throw Errors.conflict('payment_methods_required', 'Сначала необходимо настроить способы оплаты');
   }
 }

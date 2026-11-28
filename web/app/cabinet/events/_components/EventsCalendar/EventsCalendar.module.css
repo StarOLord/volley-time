@@ -1,63 +1,96 @@
-/* Календарь событий (WebEventsCalendar макета). Плитка — Card (paper), здесь раскладка и ячейки. */
-.card{padding:16px;}
+/* Календарь «Месяц» (28.11.2026): слева тепловая карта месяца, справа — день. Плитки — Card (paper),
+   здесь раскладка и ячейки. На десктопе календарь занимает всю свободную высоту страницы (CabinetPage fill). */
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;min-height:0;}
 
-.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;}
+.month{padding:20px;display:flex;flex-direction:column;min-width:0;min-height:0;}
+.head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.titles{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;}
 .title{margin:0;font-size:var(--fs-md);font-weight:700;letter-spacing:-.01em;}
+.summary{font-size:var(--fs-sm);color:var(--vt-mute-2);}
 .nav{display:flex;align-items:center;gap:4px;}
 
-/* Узкий экран: сетка прокручивается внутри плитки, страница — нет. */
-.scroll{overflow-x:auto;overscroll-behavior-x:contain;}
-.grid{display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:6px;min-width:640px;}
+.legend{display:flex;align-items:center;justify-content:flex-end;gap:4px;margin-top:12px;font-size:var(--fs-xs);color:var(--vt-mute-2);}
+.legendCell{width:14px;height:14px;border-radius:var(--r-xs);}
 
-.dow{text-align:center;padding-bottom:4px;}
+.grid{
+  flex:1 1 auto;min-height:0;
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;
+  margin-top:16px;
+}
+.dow{padding:0 4px 2px;}
 
 .cell{
-  min-height:84px;min-width:0;
-  display:flex;flex-direction:column;gap:4px;
-  padding:6px 8px;border-radius:var(--r-sm);
-  background:var(--vt-bone);
-  box-shadow:inset 0 0 0 1px transparent;
+  min-width:0;min-height:64px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:8px 10px;border-radius:var(--r-btn);
+  cursor:pointer;
   transition:box-shadow .15s ease;
 }
-.has{cursor:pointer;}
-.has:hover{box-shadow:inset 0 0 0 1px var(--vt-ink);}
-/* Дни соседних месяцев — приглушены */
-.dim{background:transparent;opacity:.4;}
+@media (hover:hover){.cell:hover{box-shadow:inset 0 0 0 1px var(--vt-ink);}}
+.cell:focus-visible{border-radius:var(--r-btn);}
+.sel,.sel:hover{box-shadow:inset 0 0 0 2px var(--vt-ink);}
 
-.cellHead{display:flex;align-items:center;justify-content:space-between;min-height:20px;}
-.day{
-  font-family:var(--f-num);font-feature-settings:"tnum","lnum";
-  font-size:var(--fs-2xs);font-weight:600;color:var(--vt-mute-2);
+.cellTop{display:flex;align-items:flex-start;justify-content:space-between;gap:4px;}
+.num{
+  min-width:24px;height:24px;padding:0 4px;margin:-2px 0 0 -4px;
+  display:inline-flex;align-items:center;justify-content:center;border-radius:var(--r-pill);
+  font-family:var(--f-num);font-feature-settings:"tnum","lnum";font-size:var(--fs-md);font-weight:600;
 }
+/* Сегодня — число в тёмном кружке: видно и на синей, и на серой заливке */
+.today{background:var(--vt-ink);color:var(--vt-on-accent);}
+.many{font-family:var(--f-num);font-size:var(--fs-xs);font-weight:600;opacity:.8;}
+.pct{font-family:var(--f-num);font-feature-settings:"tnum","lnum";font-size:var(--fs-sm);font-weight:600;}
+.cancel{font-size:var(--fs-xs);font-weight:600;color:var(--vt-rose);}
 
-/* Плашка события: левая кромка — цвет заполненности; прошедшее — погашено */
-.pill{
-  display:flex;flex-direction:column;min-width:0;
-  padding:4px 6px;border-radius:var(--r-sm);
-  border-left:2px solid var(--vt-stroke-2);
-  background:var(--vt-accent-soft);color:var(--vt-ink);
-  text-decoration:none;
-}
-.pill:hover{background:var(--vt-ring);}
-.pill:focus-visible{outline:2px solid var(--vt-focus);outline-offset:1px;}
-.grass{border-left-color:var(--vt-grass);}
-.amber{border-left-color:var(--vt-amber);}
-.rose{border-left-color:var(--vt-rose);}
-.flame{border-left-color:var(--vt-flame);}
-.past{border-left-color:var(--vt-stroke-2);background:var(--vt-paper);}
-.past:hover{background:var(--vt-bone-2);}
+.heat0{background:var(--vt-bone);}
+.heat1{background:var(--vt-heat-1);}
+.heat2{background:var(--vt-heat-2);}
+.heat3{background:var(--vt-heat-3);}
+.heat4{background:var(--vt-heat-4);color:var(--vt-on-accent);}
 
-.pillTitle{
-  font-size:var(--fs-2xs);font-weight:600;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+/* ---------- День ---------- */
+.day{padding:20px;display:flex;flex-direction:column;min-width:0;min-height:0;}
+.dayHead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;}
+.dayList{list-style:none;margin:12px -10px 0;padding:0;display:flex;flex-direction:column;gap:2px;overflow-y:auto;min-height:0;}
+.dayList > :global(*){flex-shrink:0;}
+.row{
+  display:flex;align-items:flex-start;gap:12px;padding:10px;border-radius:var(--r-btn);
+  color:var(--vt-ink);text-decoration:none;transition:background .15s ease;
 }
-.pillSub{
-  font-family:var(--f-num);font-feature-settings:"tnum","lnum";
-  font-size:var(--fs-2xs);color:var(--vt-mute-2);
-}
+@media (hover:hover){.row:hover{background:var(--vt-bone);}}
+.row:focus-visible{border-radius:var(--r-btn);}
+.rowPast{color:var(--vt-mute-2);}
+.time{flex-shrink:0;width:48px;display:flex;flex-direction:column;font-family:var(--f-num);font-feature-settings:"tnum","lnum";font-size:var(--fs-base);font-weight:600;}
+.timeEnd{font-size:var(--fs-sm);font-weight:500;color:var(--vt-mute-2);}
+.grow{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;}
+.rowTitle{max-width:100%;font-size:var(--fs-base);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rowSub{max-width:100%;font-size:var(--fs-sm);color:var(--vt-mute-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rowChip{margin-top:6px;}
+.fill{flex-shrink:0;display:flex;align-items:center;gap:6px;font-family:var(--f-num);font-size:var(--fs-sm);font-weight:600;color:var(--vt-ink-3);}
+.dot{width:8px;height:8px;border-radius:var(--r-pill);flex-shrink:0;}
+.dotFlame{background:var(--vt-flame);}
+.dotGrass{background:var(--vt-grass);}
+.dotAmber{background:var(--vt-amber);}
+.dotRose{background:var(--vt-rose);}
+.dotNone{background:var(--vt-stroke);}
+.dayEmpty{margin:16px 0 0;font-size:var(--fs-sm);color:var(--vt-mute-2);}
 
-.more{align-self:flex-start;}
+/* Узкий экран: день под месяцем, клетки — квадратнее, проценты прячутся */
+@media (max-width:1180px){
+  .wrap{grid-template-columns:minmax(0,1fr) 300px;}
+}
+@media (max-width:1023.98px){
+  .wrap{grid-template-columns:minmax(0,1fr);}
+  .cell{min-height:0;aspect-ratio:1.1;padding:6px;}
+}
+@media (max-width:560px){
+  .month,.day{padding:16px;}
+  .grid{gap:4px;}
+  .legend{display:none;}
+  .pct,.many,.cancel{display:none;}
+  .num{font-size:var(--fs-sm);}
+}
 
 @media (prefers-reduced-motion:reduce){
-  .cell{transition:none;}
+  .cell,.row{transition:none;}
 }

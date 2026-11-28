@@ -4,13 +4,14 @@ import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { and, eq } from 'drizzle-orm';
 import type { Bot } from 'grammy';
 import type { Update } from 'grammy/types';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BotAppModule } from '../src/app.module';
 import { notifications, users } from '../src/db/schema';
 import { BookingsService } from '../src/modules/bookings/bookings.service';
 import { BotService } from '../src/modules/bot/bot.service';
 import { SchedulerService } from '../src/modules/scheduler/scheduler.service';
 import { localDate } from '../src/shared/time';
+import { signPayload } from '../src/shared/tokens';
 import { NotificationsService } from '../src/modules/notifications/notifications.service';
 import { OutboxProcessor } from '../src/modules/outbox/outbox.processor';
 import { createTestApp, createTestWorker, dbOf, login, resetDb, testConfig, unlimited } from './helpers';
@@ -32,7 +33,8 @@ beforeAll(async () => {
   bot.botInfo = { id: 1, is_bot: true, first_name: 'Test', username: 'test_bot' } as Bot['botInfo'];
   bot.api.config.use(async (_prev, method, payload) => {
     sent.push({ method, payload: payload as Record<string, unknown> });
-    return { ok: true, result: method === 'sendMessage' ? { message_id: 1 } : true } as never;
+    const result = method === 'sendMessage' ? { message_id: 1 } : method === 'getFile' ? { file_id: 'f', file_unique_id: 'u', file_path: 'photos/check.jpg' } : true;
+    return { ok: true, result } as never;
   });
 });
 afterAll(async () => {
@@ -81,6 +83,30 @@ describe('бот', () => {
     expect(replies()).toHaveLength(0);
     const [u] = await dbOf(app).select().from(users).where(eq(users.tgId, 7001));
     expect(u.tgUsername).toBe('u7001');
+  });
+
+  it('блокировка бота: kicked ставит botBlockedAt, разблокировка (member) и любое сообщение снимают', async () => {
+    await start(7002, 'Ника');
+    const flag = async () => (await dbOf(app).select({ b: users.botBlockedAt }).from(users).where(eq(users.tgId, 7002)))[0].b;
+    const member = async (status: 'kicked' | 'member') =>
+      bot.handleUpdate({
+        update_id: updateId++,
+        my_chat_member: {
+          chat: chat(7002),
+          from: from(7002, 'Ника'),
+          date: 0,
+          old_chat_member: { status: status === 'kicked' ? 'member' : 'kicked', user: { id: 1, is_bot: true, first_name: 'Test' } },
+          new_chat_member: { status, user: { id: 1, is_bot: true, first_name: 'Test' }, ...(status === 'kicked' ? { until_date: 0 } : {}) },
+        },
+      } as Update);
+    await member('kicked');
+    expect(await flag()).not.toBeNull();
+    await member('member');
+    expect(await flag()).toBeNull();
+    // Флаг поставил уведомитель (403), человек просто написал боту — снимается
+    await dbOf(app).update(users).set({ botBlockedAt: new Date() }).where(eq(users.tgId, 7002));
+    await start(7002, 'Ника');
+    expect(await flag()).toBeNull();
   });
 
   it('join_<slug>: open — «Вы в группе», approval — «Заявка отправлена»; несуществующая — понятный ответ', async () => {
@@ -153,7 +179,7 @@ describe('бот', () => {
     await bookingsSvc.book(ev.id, anya.id, 2);
     await bookingsSvc.joinWaitlist(ev.id, borya.id, 1);
 
-    await worker.get(SchedulerService).reminders('24h');
+    await worker.get(SchedulerService).reminders(new Date(Date.now() + 21.5 * 3600_000));
     await worker.get(OutboxProcessor).tick();
     const button = async (userId: string, template: string, i: number) => {
       const [n] = await dbOf(app).select().from(notifications).where(and(eq(notifications.userId, userId), eq(notifications.template, template)));
@@ -195,5 +221,55 @@ describe('бот', () => {
     expect(replies().pop()).toBe('Оплата подтверждена ✓ — в кассе');
     const ledger = (await owner.get(`/orgs/${org.id}/ledger`)).body;
     expect(ledger.items[0]).toMatchObject({ paymentId: pay.id, amountKop: 1500 });
+  });
+
+  it('чек ЕРИП в бот: одна запись с долгом — засчитан сразу; несколько — кнопка «за какую»; второй раз тот же чек не уходит', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response('чек-из-банка'));
+    const owner = await login(app, 'Иван');
+    const org = (await owner.post('/orgs', { name: 'Чеки в боте', city: 'Минск' })).body;
+    await unlimited(app, org.id);
+    const link =
+      'https://pay.raschet.by/?param=31517-2-131#00020101021132460010by.raschet01074440631101131517-2-13112021233440014by.epos.artpay03053151704012050110603131530393354031695802BY5914LLC%20Level%20Djim6005Gomel630466B5';
+    await owner.patch(`/orgs/${org.id}/settings`, { erip: { link, account: '', path: '' }, paymentMethods: { cash: true, transfer: true, erip: true, card: false } });
+    const ev = async (hours: number) => {
+      const d = new Date(Date.now() + hours * 3600_000);
+      d.setUTCMinutes(0, 0, 0);
+      const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Minsk', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
+      return (await owner.post(`/orgs/${org.id}/events`, { title: 'Основа', date: localDate(d, 'Europe/Minsk'), time, durationMin: 120, capacity: 10, priceKop: 1500 })).body.event;
+    };
+    const p = await login(app, 'Петя');
+    await p.post(`/clubs/${org.slug}/join`);
+    const [row] = await dbOf(app).select().from(users).where(eq(users.id, p.userId));
+    const photo = () =>
+      bot.handleUpdate({
+        update_id: updateId++,
+        message: { message_id: 2, date: 0, chat: chat(row.tgId), from: from(row.tgId, 'Петя'), photo: [{ file_id: 'f', file_unique_id: 'u', width: 600, height: 900, file_size: 1000 }] },
+      } as Update);
+
+    // Одна запись с долгом — чек уходит организатору без кнопок
+    const b1 = (await p.post(`/events/${(await ev(48)).id}/bookings`, { seats: 1 })).body;
+    await photo();
+    expect(replies().pop()).toMatch(/^Чек принят ✓/);
+    const mine = (await owner.get(`/orgs/${org.id}/payments`)).body.items;
+    expect(mine).toEqual([expect.objectContaining({ bookingId: b1.id, method: 'erip', status: 'pending', hasReceipt: true })]);
+    expect((await p.get('/me/receipts/bot')).body.receipt).toMatchObject({ usedAt: expect.any(String), bookingId: b1.id });
+
+    // Две записи с долгом — бот спрашивает, за какую
+    const b2 = (await p.post(`/events/${(await ev(72)).id}/bookings`, { seats: 1 })).body;
+    const b3 = (await p.post(`/events/${(await ev(96)).id}/bookings`, { seats: 1 })).body;
+    sent = [];
+    await photo();
+    const ask = sent.find(x => x.method === 'sendMessage')!;
+    expect(ask.payload.text).toContain('За какую тренировку');
+    expect(JSON.stringify(ask.payload.reply_markup)).toContain('15,00 Br');
+    await press(row.tgId, signPayload(`r|${b3.id}`, testConfig().APP_SECRET));
+    expect(replies().pop()).toMatch(/^Чек принят ✓ 15,00 Br/);
+    // Тот же чек второй раз — нет
+    await press(row.tgId, signPayload(`r|${b2.id}`, testConfig().APP_SECRET));
+    const answers = sent.filter(x => x.method === 'answerCallbackQuery').map(x => x.payload.text);
+    expect(answers.pop()).toBe('Этот чек уже отправлен организатору');
+    const items = (await owner.get(`/orgs/${org.id}/payments`)).body.items.map((x: { bookingId: string }) => x.bookingId);
+    expect(items.sort()).toEqual([b1.id, b3.id].sort());
+    vi.restoreAllMocks();
   });
 });

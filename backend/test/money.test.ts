@@ -2,7 +2,8 @@ import type { INestApplicationContext } from '@nestjs/common';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { events, ledgerEntries, notificationDeliveries, notifications, subscriptionMovements, subscriptions } from '../src/db/schema';
+import { events, ledgerEntries, notificationDeliveries, notifications, payments, subscriptionMovements, subscriptions } from '../src/db/schema';
+import { PaymentsService } from '../src/modules/money/payments.service';
 import { OutboxProcessor } from '../src/modules/outbox/outbox.processor';
 import { SchedulerService } from '../src/modules/scheduler/scheduler.service';
 import { localDate } from '../src/shared/time';
@@ -113,7 +114,7 @@ describe('оплата записи наличными и переводом', (
     expect((await ps[0].post(`/bookings/${b2.id}/payments`, { method: 'transfer' })).status).toBe(404);
   });
 
-  it('свой ЕРИП организации: реквизиты из ссылки, игрок отмечает «оплатил», организатор подтверждает; возврат — вручную', async () => {
+  it('свой ЕРИП организации: реквизиты из ссылки, игрок отмечает «оплатил», организатор подтверждает; отмена события — предоплата', async () => {
     const { owner, org, ps } = await group();
     const link =
       'https://pay.raschet.by/?param=31517-2-131#00020101021132460010by.raschet01074440631101131517-2-13112021233440014by.epos.artpay03053151704012050110603131530393354031695802BY5914LLC%20Level%20Djim6005Gomel630466B5';
@@ -147,13 +148,92 @@ describe('оплата записи наличными и переводом', (
     expect((await ps[0].get(`/payments/${p.id}/receipt`)).status).toBe(403);
     expect((await owner.get(`/orgs/${org.id}/payments`)).body.items[0]).toMatchObject({ id: p.id, hasReceipt: true });
     expect((await owner.post(`/payments/${p.id}/confirm`)).body.status).toBe('succeeded');
-    // Отмена события: ЕРИП организации не возвращается автоматически — ждёт организатора
+    // Отмена события: свой ЕРИП организации не возвращается — остаётся предоплатой игрока
     await owner.post(`/events/${ev.id}/cancel`, { reason: 'Зал закрыт' });
-    expect((await owner.get(`/orgs/${org.id}/payments?status=refund_due`)).body.items.map((x: { id: string }) => x.id)).toContain(p.id);
-    expect((await owner.post(`/payments/${p.id}/refund`, {})).body.status).toBe('refunded');
+    expect((await owner.get(`/orgs/${org.id}/payments?status=refund_due`)).body.items).toEqual([]);
+    expect((await owner.get(`/orgs/${org.id}/members`)).body.items.find((m: { userId: string }) => m.userId === ps[0].userId).creditKop).toBe(1500);
 
     // Убрали реквизиты при включённом ЕРИП — нельзя
     expect((await owner.patch(`/orgs/${org.id}/settings`, { erip: { link: null, account: '', path: '' } })).body.code).toBe('erip_required');
+  });
+
+  it('чек, присланный боту: экран оплаты видит его, бот предлагает запись с долгом; ушёл в платёж — отмечен, запись больше не предлагается', async () => {
+    const { owner, org, ps } = await group();
+    const link =
+      'https://pay.raschet.by/?param=31517-2-131#00020101021132460010by.raschet01074440631101131517-2-13112021233440014by.epos.artpay03053151704012050110603131530393354031695802BY5914LLC%20Level%20Djim6005Gomel630466B5';
+    await owner.patch(`/orgs/${org.id}/settings`, { erip: { link, account: '', path: '' }, paymentMethods: { cash: true, transfer: true, erip: true, card: false } });
+    const ev = await event(owner, org.id);
+    const b = (await ps[0].post(`/events/${ev.id}/bookings`, { seats: 1 })).body;
+    const svc = app.get(PaymentsService);
+
+    expect((await ps[0].get('/me/receipts/bot')).body).toEqual({ receipt: null });
+    // Бот сохранил чек (фото из «Поделиться» в банке)
+    const { receiptKey } = await svc.saveBotReceipt(ps[0].userId, Buffer.from('чек-из-бота'), 'image/jpeg');
+    expect((await ps[0].get('/me/receipts/bot')).body.receipt).toMatchObject({ receiptKey, type: 'image/jpeg' });
+    // Чужой чек из бота не виден
+    expect((await owner.get('/me/receipts/bot')).body.receipt).toBeNull();
+    const due = await svc.eripDue(ps[0].userId);
+    expect(due).toEqual([expect.objectContaining({ bookingId: b.id, dueKop: ev.priceKop })]);
+    expect(due[0].label).toContain(ev.title);
+
+    // Кнопка бота / «Отправить чек» в Mini App — тот же платёж с чеком
+    const p = (await ps[0].post(`/bookings/${b.id}/payments`, { method: 'erip', receiptKey })).body;
+    expect(p).toMatchObject({ status: 'pending', hasReceipt: true });
+    expect((await ps[0].get('/me/receipts/bot')).body.receipt).toMatchObject({ usedAt: expect.any(String), bookingId: b.id });
+    // Оплата ждёт подтверждения — в боте запись больше не предлагается
+    expect(await svc.eripDue(ps[0].userId)).toEqual([]);
+  });
+
+  it('предоплата: оплатил и отменил — организатор видит её у игрока; следующая запись — «Подтвердить» без денег; потраченную не вернуть', async () => {
+    const { owner, org, ps } = await group();
+    const p = ps[0];
+    const credit = async () => (await owner.get(`/orgs/${org.id}/members`)).body.items.find((m: { userId: string }) => m.userId === p.userId).creditKop;
+    const ev1 = await event(owner, org.id);
+    const b1 = (await p.post(`/events/${ev1.id}/bookings`, { seats: 1 })).body;
+    const pay1 = (await p.post(`/bookings/${b1.id}/payments`, { method: 'transfer' })).body;
+    await owner.post(`/payments/${pay1.id}/confirm`);
+    expect(await credit()).toBe(0);
+    await p.del(`/bookings/${b1.id}`);
+    expect(await credit()).toBe(1500);
+
+    const ev2 = await event(owner, org.id, { title: 'Игровая' });
+    const b2 = (await p.post(`/events/${ev2.id}/bookings`, { seats: 1 })).body;
+    expect((await p.get(`/events/${ev2.id}`)).body).toMatchObject({ myBooking: { dueKop: 1500 }, myCreditKop: 1500 });
+    const r = (await p.post(`/bookings/${b2.id}/payments/credit`)).body;
+    expect(r).toMatchObject({ method: 'balance', status: 'succeeded', amountKop: 1500, dueKop: 0 });
+    expect((await p.get(`/events/${ev2.id}`)).body).toMatchObject({ myBooking: { dueKop: 0, payStatus: 'paid' }, myCreditKop: 0 });
+    expect(await credit()).toBe(0);
+    expect((await p.post(`/bookings/${b2.id}/payments/credit`)).body.code).toBe('nothing_due');
+    // Касса: один приход — с исходного платежа
+    const ledger = (await owner.get(`/orgs/${org.id}/ledger`)).body.items.filter((e: { kind: string }) => e.kind === 'income');
+    expect(ledger).toHaveLength(1);
+    expect((await owner.post(`/payments/${pay1.id}/refund`, {})).body.code).toBe('credit_used');
+    expect((await owner.post(`/payments/${r.id}/refund`, {})).body.code).toBe('credit_payment');
+
+    // Отменил и вторую — предоплата вернулась; теперь исходный платёж можно вернуть деньгами
+    await p.del(`/bookings/${b2.id}`);
+    expect(await credit()).toBe(1500);
+    expect((await owner.post(`/payments/${pay1.id}/refund`, {})).body.status).toBe('refunded');
+    expect(await credit()).toBe(0);
+    const ev3 = await event(owner, org.id, { title: 'Третья' });
+    const b3 = (await p.post(`/events/${ev3.id}/bookings`, { seats: 1 })).body;
+    expect((await p.post(`/bookings/${b3.id}/payments/credit`)).body.code).toBe('no_credit');
+  });
+
+  it('предоплата: событие отменил организатор — оплата деньгами ждёт возврата, списание предоплатой возвращается в предоплату', async () => {
+    const { owner, org, ps } = await group();
+    const p = ps[0];
+    const ev1 = await event(owner, org.id);
+    const b1 = (await p.post(`/events/${ev1.id}/bookings`, { seats: 1 })).body;
+    await owner.post(`/bookings/${b1.id}/payments`, { method: 'cash', received: true });
+    await p.del(`/bookings/${b1.id}`);
+    const ev2 = await event(owner, org.id, { title: 'Игровая' });
+    const b2 = (await p.post(`/events/${ev2.id}/bookings`, { seats: 1 })).body;
+    await p.post(`/bookings/${b2.id}/payments/credit`);
+    await owner.post(`/events/${ev2.id}/cancel`, { reason: 'Зал закрыт' });
+    expect((await owner.get(`/orgs/${org.id}/payments?status=refund_due`)).body.items).toEqual([]);
+    const m = (await owner.get(`/orgs/${org.id}/members`)).body.items.find((x: { userId: string }) => x.userId === p.userId);
+    expect(m.creditKop).toBe(1500);
   });
 
   it('параллельное подтверждение одного платежа — один приход в кассе', async () => {
@@ -237,7 +317,8 @@ describe('абонементы', () => {
 
     await tick();
     const titles = (await feed(ps[0])).map(n => n.template);
-    expect(titles).toContain('subscription.expiring');
+    // «Осталась одна» — не сразу, а через 2 ч после списания; сессии вернулись — напоминания нет (reminders.test.ts)
+    expect(titles).not.toContain('subscription.expiring');
     expect(titles).toContain('payment.confirmed');
 
     const subs = (await owner.get(`/orgs/${org.id}/subscriptions`)).body;
@@ -262,6 +343,29 @@ describe('абонементы', () => {
     expect((await ps[0].get('/me/subscriptions')).body.items[0].status).toBe('active');
   });
 
+  it('записи игрока для окна игрока в кабинете: только его и только этой группы; игроку — нет доступа', async () => {
+    const { owner, org, ps } = await group(2);
+    const ev = await event(owner, org.id, { title: 'Вечерняя' });
+    await ps[0].post(`/events/${ev.id}/bookings`, { seats: 1 });
+    await ps[1].post(`/events/${ev.id}/bookings`, { seats: 2 });
+    const r = await owner.get(`/orgs/${org.id}/members/${ps[0].userId}/bookings`);
+    expect(r.status).toBe(200);
+    expect(r.body.items).toHaveLength(1);
+    expect(r.body.items[0]).toMatchObject({ title: 'Вечерняя', seats: 1, status: 'active', payStatus: 'pending', eventCancelled: false });
+    expect((await ps[1].get(`/orgs/${org.id}/members/${ps[0].userId}/bookings`)).status).toBe(403);
+  });
+
+  it('начисление без оплаты: абонемент действует сразу, платежа и прихода в кассу нет', async () => {
+    const { owner, org, ps } = await group();
+    const pl = await plan(owner, org.id);
+    const r = await owner.post(`/orgs/${org.id}/subscriptions`, { userId: ps[0].userId, planId: pl.id });
+    expect(r.status).toBe(201);
+    expect(r.body.payment).toBeNull();
+    expect((await ps[0].get('/me/subscriptions')).body.items[0]).toMatchObject({ id: r.body.subscriptionId, status: 'active' });
+    const [p] = await dbOf(app).select().from(payments).where(eq(payments.subscriptionId, r.body.subscriptionId));
+    expect(p).toBeUndefined();
+  });
+
   it('истечение по сроку: планировщик → expired, сгоревшие сессии движением, уведомление', async () => {
     const { owner, org, ps } = await group();
     const pl = await plan(owner, org.id);
@@ -279,6 +383,80 @@ describe('абонементы', () => {
     expect(moves.find(m => m.reason === 'expire')?.delta).toBe(-4);
     await tick();
     expect((await feed(ps[0])).map(n => n.template)).toEqual(['subscription.expired', 'subscription.expiring', 'payment.confirmed']);
+  });
+
+  it('второй абонемент при действующем — в очереди; начинает действовать, когда закончились сессии первого (решение 26.11.2026)', async () => {
+    const { owner, org, ps } = await group();
+    const pl = await plan(owner, org.id);
+    const first = (await owner.post(`/orgs/${org.id}/subscriptions`, { userId: ps[0].userId, planId: pl.id, method: 'cash' })).body.subscriptionId;
+    const buy = (await ps[0].post(`/orgs/${org.id}/plans/${pl.id}/purchase`, { method: 'transfer' })).body;
+    await owner.post(`/payments/${buy.payment.id}/confirm`);
+    const second = buy.subscriptionId;
+    type Sub = { id: string; state: string; sessionsLeft: number; startsAt: string | null; expiresAt: string | null };
+    const byId = async () => Object.fromEntries(((await ps[0].get('/me/subscriptions')).body.items as Sub[]).map(s => [s.id, s]));
+    let subs = await byId();
+    expect(subs[first]).toMatchObject({ state: 'active', sessionsLeft: 4 });
+    expect(subs[second]).toMatchObject({ state: 'queued', sessionsLeft: 4, startsAt: null, expiresAt: null });
+
+    // Списания — с первого; последняя сессия первого — второй начинает действовать
+    const e1 = await event(owner, org.id);
+    const e2 = await event(owner, org.id, { title: 'Микст' });
+    expect((await ps[0].post(`/events/${e1.id}/bookings`, { seats: 3 })).body.subscriptionId).toBe(first);
+    expect((await byId())[second].state).toBe('queued');
+    const b2 = (await ps[0].post(`/events/${e2.id}/bookings`, { seats: 1 })).body;
+    expect(b2.subscriptionId).toBe(first);
+    subs = await byId();
+    expect(subs[first].sessionsLeft).toBe(0);
+    expect(subs[second]).toMatchObject({ state: 'active', sessionsLeft: 4 });
+    expect(new Date(subs[second].expiresAt!).getTime() - Date.now()).toBeGreaterThan(29 * 86_400_000);
+
+    // Следующая запись — со второго; отмена записи на первом возвращает сессию первому
+    const e3 = await event(owner, org.id, { title: 'Третья' });
+    expect((await ps[0].post(`/events/${e3.id}/bookings`, { seats: 1 })).body.subscriptionId).toBe(second);
+    await ps[0].del(`/bookings/${b2.id}`);
+    subs = await byId();
+    expect([subs[first].sessionsLeft, subs[second].sessionsLeft]).toEqual([1, 3]);
+
+    await tick();
+    const notes = await feed(ps[0]);
+    expect(notes.map(n => n.template)).toContain('subscription.activated');
+    expect(notes.filter(n => n.template === 'payment.confirmed').map(n => n.title)).toHaveLength(2);
+  });
+
+  it('очередь: первый истёк по сроку — второй начинает действовать; запись на игру после срока первого — со второго', async () => {
+    const { owner, org, ps } = await group();
+    const pl = await plan(owner, org.id);
+    const first = (await owner.post(`/orgs/${org.id}/subscriptions`, { userId: ps[0].userId, planId: pl.id, method: 'cash' })).body.subscriptionId;
+    const second = (await owner.post(`/orgs/${org.id}/subscriptions`, { userId: ps[0].userId, planId: pl.id, method: 'cash' })).body.subscriptionId;
+    // Первый заканчивается через 2 дня; игра через 3 дня — уже после него
+    await dbOf(app).update(subscriptions).set({ expiresAt: new Date(Date.now() + 2 * 86_400_000) }).where(eq(subscriptions.id, first));
+    const late = await event(owner, org.id, at(72));
+    const b = (await ps[0].post(`/events/${late.id}/bookings`, { seats: 1 })).body;
+    expect(b).toMatchObject({ payStatus: 'subscription', subscriptionId: second });
+    let [s2] = await dbOf(app).select().from(subscriptions).where(eq(subscriptions.id, second));
+    expect(s2).toMatchObject({ status: 'queued', sessionsLeft: 3, startsAt: null });
+
+    const when = new Date(Date.now() + 2.5 * 86_400_000);
+    expect((await worker.get(SchedulerService).tick(when)).subsExpired).toBe(1);
+    [s2] = await dbOf(app).select().from(subscriptions).where(eq(subscriptions.id, second));
+    expect(s2).toMatchObject({ status: 'active', sessionsLeft: 3, startsAt: when });
+    expect(s2.expiresAt!.getTime()).toBe(when.getTime() + 30 * 86_400_000);
+
+    // Организатор видит оба
+    expect((await owner.get(`/orgs/${org.id}/subscriptions?state=all`)).body.items).toHaveLength(2);
+  });
+
+  it('возврат действующего — начинает действовать следующий; возврат очередного — просто аннулируется', async () => {
+    const { owner, org, ps } = await group();
+    const pl = await plan(owner, org.id);
+    const a = (await owner.post(`/orgs/${org.id}/subscriptions`, { userId: ps[0].userId, planId: pl.id, method: 'transfer' })).body;
+    const b = (await owner.post(`/orgs/${org.id}/subscriptions`, { userId: ps[0].userId, planId: pl.id, method: 'transfer' })).body;
+    const c = (await owner.post(`/orgs/${org.id}/subscriptions`, { userId: ps[0].userId, planId: pl.id, method: 'transfer' })).body;
+    await owner.post(`/payments/${c.payment.id}/refund`, {});
+    await owner.post(`/payments/${a.payment.id}/refund`, {});
+    const rows = await dbOf(app).select().from(subscriptions).where(eq(subscriptions.userId, ps[0].userId));
+    const st = Object.fromEntries(rows.map(r => [r.id, r.status]));
+    expect([st[a.subscriptionId], st[b.subscriptionId], st[c.subscriptionId]]).toEqual(['cancelled', 'active', 'cancelled']);
   });
 
   it('возврат абонемента аннулирует его', async () => {
@@ -334,28 +512,31 @@ describe('касса', () => {
 });
 
 describe('отмена события, неявка и долг (решения продукта 15.10.2026)', () => {
-  it('отмена: оплаченное переводом — задача «Вернуть»; организатор возвращает — сторно в кассе', async () => {
+  it('отмена события организатором: наличные и перевод не возвращаются — остаются предоплатой игроков (решение 26.11.2026)', async () => {
     const { owner, org, ps } = await group(2);
     const ev = await event(owner, org.id);
     const b1 = (await ps[0].post(`/events/${ev.id}/bookings`, { seats: 1 })).body;
     const b2 = (await ps[1].post(`/events/${ev.id}/bookings`, { seats: 1 })).body;
-    const paid = (await owner.post(`/bookings/${b1.id}/payments`, { method: 'transfer', received: true })).body;
-    // Второй отметил «оплатил», организатор подтвердил уже после отмены — тоже к возврату
+    await owner.post(`/bookings/${b1.id}/payments`, { method: 'transfer', received: true });
+    // Второй отметил «оплатил», организатор подтвердил уже после отмены — тоже в предоплату
     const late = (await ps[1].post(`/bookings/${b2.id}/payments`, { method: 'cash' })).body;
+    const credit = async () =>
+      Object.fromEntries((await owner.get(`/orgs/${org.id}/members`)).body.items.map((m: { userId: string; creditKop: number }) => [m.userId, m.creditKop]));
 
     await owner.post(`/events/${ev.id}/cancel`, { reason: 'Зал закрыт' });
-    let due = (await owner.get(`/orgs/${org.id}/payments?status=refund_due`)).body.items;
-    expect(due.map((p: { id: string }) => p.id)).toEqual([paid.id]);
-    expect(due[0]).toMatchObject({ method: 'transfer', amountKop: 1500, event: { id: ev.id } });
-
+    expect((await owner.get(`/orgs/${org.id}/payments?status=refund_due`)).body.items).toEqual([]);
+    expect(await credit()).toMatchObject({ [ps[0].userId]: 1500, [ps[1].userId]: 0 });
     await owner.post(`/payments/${late.id}/confirm`);
-    due = (await owner.get(`/orgs/${org.id}/payments?status=refund_due`)).body.items;
-    expect(due).toHaveLength(2);
-
-    expect((await owner.post(`/payments/${paid.id}/refund`, { comment: 'Событие отменено' })).body.status).toBe('refunded');
-    expect((await owner.get(`/orgs/${org.id}/payments?status=refund_due`)).body.items).toHaveLength(1);
+    expect((await owner.get(`/orgs/${org.id}/payments?status=refund_due`)).body.items).toEqual([]);
+    expect(await credit()).toMatchObject({ [ps[0].userId]: 1500, [ps[1].userId]: 1500 });
+    // Деньги остались в кассе: сторно нет
     const ledger = await dbOf(app).select().from(ledgerEntries).where(eq(ledgerEntries.orgId, org.id));
-    expect(ledger.filter(e => e.paymentId === paid.id || e.reversesId).map(e => e.amountKop).sort()).toEqual([-1500, 1500]);
+    expect(ledger.filter(e => e.reversesId)).toEqual([]);
+
+    // Следующая тренировка — «Подтвердить» без денег
+    const ev2 = await event(owner, org.id, { title: 'Перенос' });
+    const nb = (await ps[0].post(`/events/${ev2.id}/bookings`, { seats: 1 })).body;
+    expect((await ps[0].post(`/bookings/${nb.id}/payments/credit`)).body).toMatchObject({ method: 'balance', dueKop: 0 });
   });
 
   it('неявка = игра сыграна: сессия абонемента не возвращается, неоплаченная игра — долг', async () => {

@@ -1,0 +1,3 @@
+/* Полоса вкладок: на узком экране прокручивается, полоса прокрутки скрыта */
+.scroll{display:flex;overflow-x:auto;scrollbar-width:none;}
+.scroll::-webkit-scrollbar{display:none;}

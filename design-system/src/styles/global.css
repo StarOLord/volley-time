@@ -42,6 +42,8 @@ h1,h2,h3,h4,p{margin:0;}
 
 /* Иконочная утилита: контурные иконки 24×24 (см. icons.art.tsx). */
 .ds-ic{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto;display:block;}
+/* Залитый силуэт (Icon filled) */
+.ds-ic--fill{fill:currentColor;stroke:none;}
 
 /* Reduced motion — движение схлопывается до короткого перехода. */
 @media (prefers-reduced-motion: reduce){

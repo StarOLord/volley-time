@@ -1,0 +1,20 @@
+/* «Меню группы» организатора внутри ActionSheet: шапка группы и сетка плиток 3 в ряд. */
+.menu{display:flex;flex-direction:column;}
+
+/* Шапка: логотип, название, роль · игроки, «Сменить» */
+.group{display:flex;align-items:center;gap:12px;min-height:48px;padding:2px;}
+.text{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;}
+.name{font-size:var(--fs-md);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sub{font-size:var(--fs-xs);color:var(--vt-mute-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* Сетка 3 × N: квадратные плитки — иконка (или число) и подпись; от шапки — 16 */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;}
+.tile{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  aspect-ratio:1;padding:10px 6px;cursor:pointer;
+}
+/* Плитка на две колонки: «Создать тренировку» всегда, «Настройки» — без плитки credits; сетка 3 × 3 без дыр */
+.wide{grid-column:span 2;aspect-ratio:auto;}
+.label{font-size:var(--fs-sm);font-weight:600;line-height:1.25;text-align:center;}
+/* Число credits — по высоте как плашка ToneIcon sm (38), подписи плиток в ряд на одной линии */
+.value{display:flex;align-items:center;height:38px;}

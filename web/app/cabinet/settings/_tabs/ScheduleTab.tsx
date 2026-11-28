@@ -1,12 +1,12 @@
 'use client';
 
-import { Button, ChipButton, Chip, Icon, Toggle, useToast } from '@volley/design-system';
+import { ChipButton, Chip, Icon, Toggle, useToast } from '@volley/design-system';
 import { CANCEL_CUTOFFS, useGroupSettings } from '../../cabinet.settings';
 import { SettingsCard } from '../_components/SettingsCard/SettingsCard';
 import { cx } from '../../../_components/cx';
 import styles from './Tabs.module.css';
 
-/** Отмена записи: глобальная политика для всех тренировок. Шаблоны расписания — на странице «События» (вкладка «Шаблоны»). */
+/** Отмена записи: глобальная политика для всех тренировок. Тумблер и срок сохраняются сразу (PATCH /orgs/:id/settings) — кнопки «Сохранить» нет. */
 export function ScheduleTab() {
   const toast = useToast();
   const [s, set] = useGroupSettings();
@@ -17,11 +17,6 @@ export function ScheduleTab() {
       title="Политика отмены записи"
       sub="Действует на все тренировки организации. На уровне отдельной тренировки не настраивается."
       aside={<Chip size="sm">глобально</Chip>}
-      footer={
-        <Button variant="primary" size="sm" onClick={() => toast('Расписание сохранено')}>
-          Сохранить
-        </Button>
-      }
     >
       <Toggle
         className={styles.block}

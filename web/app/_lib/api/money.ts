@@ -19,7 +19,7 @@ export type PlanDto = Schemas['PlanDto'];
 export type PlanInput = Schemas['PlanInputDto'];
 export type SubItem = Schemas['SubsDto']['items'][number];
 export type SubsKpi = Schemas['SubsDto']['kpi'];
-export type SubState = 'all' | 'active' | 'expiring' | 'expired' | 'pending';
+export type SubState = 'all' | 'active' | 'expiring' | 'expired' | 'pending' | 'queued';
 /** Способы, которые подтверждает организатор: наличные, перевод и свой ЕРИП организации. */
 export type OfflineMethod = 'cash' | 'transfer' | 'erip';
 

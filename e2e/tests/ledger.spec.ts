@@ -18,6 +18,8 @@ test('организатор добавляет расход и сторниру
 
   await expect(page.getByText('Расход добавлен · −37,50 Br')).toBeVisible();
   await expect(page).toHaveURL(/\/cabinet\/ledger$/);
+  // Таблица листается страницами (28.11.2026) — строку ищем поиском над таблицей
+  await page.getByRole('searchbox', { name: 'Поиск: Журнал кассы' }).fill(comment);
   const row = page.getByRole('table', { name: 'Журнал кассы' }).getByRole('row', { name: new RegExp(comment) });
   await expect(row).toContainText('мячи / инвентарь');
   await expect(row).toContainText('−37,50 Br');

@@ -52,7 +52,8 @@ const schema = z.object({
   /** Без S3: приватные файлы (выгрузки) — в этой папке; пусто — tmp. */
   STORAGE_LOCAL_DIR: z.string().default(''),
   /** Онлайн-оплата: bePaid — настоящий провайдер; fake — локально и в тестах (без денег). */
-  PAYMENTS_PROVIDER: z.enum(['bepaid', 'fake']).default('fake'),
+  /** Без значения — fake, но только вне production: на проде и staging провайдер задаётся явно. */
+  PAYMENTS_PROVIDER: z.enum(['bepaid', 'fake']).optional(),
   BEPAID_CHECKOUT_URL: z.string().url().default('https://checkout.bepaid.by'),
   BEPAID_GATEWAY_URL: z.string().url().default('https://gateway.bepaid.by'),
   BEPAID_API_URL: z.string().url().default('https://api.bepaid.by'),
@@ -118,10 +119,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   if (isProd && c.APP_SECRET.startsWith('dev-secret')) throw new Error('APP_SECRET must be set in production');
   if (isProd && c.METRICS_TOKEN.length < 16) throw new Error('METRICS_TOKEN (16+ chars) must be set in production');
   if (isProd && Buffer.from(c.MERCHANT_ENC_KEY, 'base64').length !== 32) throw new Error('MERCHANT_ENC_KEY (32 bytes, base64) must be set in production');
+  // Тестовый провайдер «оплачивает» без денег — на проде не должен включиться молча из-за забытой переменной
+  if (isProd && !c.PAYMENTS_PROVIDER) throw new Error('PAYMENTS_PROVIDER must be set in production: bepaid (prod) or fake (staging)');
   const accessAud = c.CF_ACCESS_AUD.split(',').map(s => s.trim()).filter(Boolean);
   if (c.CF_ACCESS_TEAM_DOMAIN && !accessAud.length) throw new Error('CF_ACCESS_AUD must be set with CF_ACCESS_TEAM_DOMAIN');
   return {
     ...c,
+    PAYMENTS_PROVIDER: c.PAYMENTS_PROVIDER ?? 'fake',
     accessTeamDomain: c.CF_ACCESS_TEAM_DOMAIN || null,
     accessAud,
     isProd,

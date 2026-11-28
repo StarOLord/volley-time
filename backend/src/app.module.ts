@@ -26,6 +26,8 @@ import { QueueModule } from './modules/queue/queue.service';
 import { ReportsModule } from './modules/reports/reports.module';
 import { SupportModule } from './modules/support/support.module';
 import { VenuesModule } from './modules/venues/venues.module';
+import { CoachesModule } from './modules/coaches/coaches.module';
+import { ChangelogModule } from './modules/changelog/changelog.module';
 import { ErrorFilter } from './shared/errors';
 import { IdempotencyInterceptor } from './shared/idempotency';
 
@@ -69,6 +71,7 @@ export class ApiModule {
         MembersModule,
         CatalogModule,
         VenuesModule,
+        CoachesModule,
         EventsModule,
         BookingsModule,
         MoneyModule,
@@ -78,6 +81,7 @@ export class ApiModule {
         ModerationModule,
         SupportModule,
         NotificationsModule,
+        ChangelogModule,
         HealthModule,
         MetricsModule,
       ],

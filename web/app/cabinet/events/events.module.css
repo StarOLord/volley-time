@@ -1,37 +1,4 @@
-/* События — раскладка страницы. Компоненты DS не перекрашиваются: здесь только места и мелкий текст ячеек. */
-
-.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px;}
-.filters{display:flex;flex-wrap:wrap;gap:8px;}
-.tools{display:flex;gap:6px;margin-left:auto;}
-
-/* Ячейки таблицы */
-.dateDay{font-size:var(--fs-xs);font-weight:600;}
-.monoSub,.perSeat{
-  font-family:var(--f-num);font-feature-settings:"tnum","lnum";
-  font-size:var(--fs-2xs);color:var(--vt-mute-2);
-}
-.perSeat{margin-top:2px;}
-.title{font-size:var(--fs-base);font-weight:600;}
-.splitRow{margin-top:4px;}
-.venue{font-size:var(--fs-xs);color:var(--vt-mute-2);}
-.monoStrong,.paid{
-  font-family:var(--f-num);font-feature-settings:"tnum","lnum";
-  font-weight:600;
-}
-.monoStrong{font-size:var(--fs-xs);}
-.paid{font-size:var(--fs-sm);}
-.pending{margin-left:4px;font-size:var(--fs-2xs);color:var(--vt-amber-ink);}
-.meter{width:90px;margin-top:4px;}
-
-.pager{
-  display:flex;justify-content:space-between;align-items:center;gap:12px;
-  margin-top:12px;font-size:var(--fs-xs);color:var(--vt-mute-2);
-}
-.pagerNav{display:flex;gap:4px;}
-
-@media (max-width:720px){
-  .tools{margin-left:0;}
-}
+/* События — раскладка страницы. Ячейки таблицы — _components/EventsTable, календарь — _components/EventsCalendar. */
 
 /* Пустой список — у организации ещё нет событий */
 .emptyCard{padding:24px;}

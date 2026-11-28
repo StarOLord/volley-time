@@ -10,6 +10,7 @@ import { useMe } from '../../../_lib/api/me';
 import { CABINET_ROUTES } from '../../../cabinet/routes';
 import { ADMIN_ROUTES } from '../../admin.data';
 import styles from './AdminShell.module.css';
+import { ListSkeleton } from '../../../_components/LoadingBlocks/LoadingBlocks';
 
 /** Разделы админки; счётчики — запросы бесплатного периода, счета, ждущие оплаты, открытые жалобы, обращения, ждущие ответа. */
 function useSections(): SideNavSection[] {
@@ -67,7 +68,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
     if (unauthorized) window.location.replace(`/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`);
   }, [unauthorized]);
 
-  if (me.isLoading || unauthorized) return null;
+  if (unauthorized) return null;
+  if (me.isLoading) {
+    return (
+      <main className={styles.denied}>
+        <ListSkeleton rows={4} label="Проверяем доступ" className={styles.checking} />
+      </main>
+    );
+  }
   if (!me.data?.user.isAdmin) {
     return (
       <main className={styles.denied}>

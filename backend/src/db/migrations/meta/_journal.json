@@ -99,6 +99,55 @@
       "when": 1792674796608,
       "tag": "0013_payment_receipt",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1793789909323,
+      "tag": "0014_org_defaults",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1793812998536,
+      "tag": "0015_reserved_slugs",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795610127848,
+      "tag": "0016_reminder_1h",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795625624162,
+      "tag": "0017_event_coach_note",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795641723873,
+      "tag": "0018_bot_receipts",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795645866799,
+      "tag": "0019_releases",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795784615819,
+      "tag": "0020_reminders_debt_last_session",
+      "breakpoints": true
     }
   ]
 }

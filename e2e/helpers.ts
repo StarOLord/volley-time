@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import postgres from 'postgres';
-import { request, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test';
+import { expect, request, type APIRequestContext, type BrowserContext, type Page } from '@playwright/test';
 import { API_URL, BOT_TOKEN, WEB_URL } from './env';
 
 /* Хелперы E2E: пользователи, вход и подготовка данных через API. Подготовку делаем запросами,
@@ -119,7 +119,7 @@ function futureDate() {
 /** Открытое для записи событие в группе. Название уникально на прогон — по нему тест находит событие в интерфейсе. */
 export async function createEvent(demo: Demo, opts: { title?: string; priceKop?: number; capacity?: number } = {}) {
   const title = opts.title ?? `E2E игра ${Date.now() % 100_000}`;
-  const r = await json<{ event: { id: string; title: string } }>(
+  const r = await json<{ event: { id: string; title: string; startsAt: string; timezone: string } }>(
     demo.owner.post(`/api/v1/orgs/${demo.orgId}/events`, {
       data: { title, date: futureDate(), time: '19:00', durationMin: 120, capacity: opts.capacity ?? 12, priceKop: opts.priceKop ?? 1500, publish: true },
     }),
@@ -136,6 +136,35 @@ export async function addMember(demo: Demo, slug: string, user: TgUser) {
   // В группе со свободным вступлением одобрять нечего
   if (!approve.ok() && approve.status() !== 409) throw new Error(`approve: ${approve.status()} ${await approve.text()}`);
   return { player, userId: me.user.id };
+}
+
+/** Mini App игрока: главная → плитка «Расписание» → неделя и день события → карточка события.
+ *  Лента листается стрелкой «Следующая неделя», день выбирается по «Пн 30» в ленте. */
+export async function openEventFromSchedule(page: Page, event: { title: string; startsAt: string; timezone: string }) {
+  const day = (d: Date) => {
+    const p = Object.fromEntries(
+      new Intl.DateTimeFormat('en-GB', { timeZone: event.timezone, year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short' })
+        .formatToParts(d)
+        .map(x => [x.type, x.value]),
+    ) as Record<string, string>;
+    const dow = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(p.weekday);
+    return { dow, date: Number(p.day), utc: Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day)) };
+  };
+  const now = day(new Date());
+  const at = day(new Date(event.startsAt));
+  const weeks = Math.round((at.utc - at.dow * 86_400_000 - (now.utc - now.dow * 86_400_000)) / (7 * 86_400_000));
+
+  await page.getByRole('button', { name: /^(Смотреть все|Расписание)/ }).first().click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Расписание' })).toBeVisible();
+  // Название недели в ленте — как в mini/schedule/page.tsx: «Эта неделя», «Следующая неделя», «Через N недели»
+  const weekName = (n: number) => (n === 1 ? 'Следующая неделя' : n < 5 ? `Через ${n} недели` : `Через ${n} недель`);
+  for (let i = 1; i <= weeks; i++) {
+    await page.getByRole('button', { name: 'Следующая неделя' }).click();
+    await expect(page.getByText(weekName(i), { exact: true })).toBeVisible();
+  }
+  const DOW = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+  await page.getByRole('button', { name: new RegExp(`^${DOW[at.dow]}\\s*${at.date}$`) }).click();
+  await page.getByRole('button', { name: new RegExp(event.title) }).click();
 }
 
 /** Кабинет организатора: вход через /login и выбор организации — как это делает человек. */

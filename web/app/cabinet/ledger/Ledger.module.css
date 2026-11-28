@@ -3,13 +3,13 @@
 
 .pending{margin-bottom:16px;}
 
-.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;}
+.filters{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
 .views{display:flex;flex-wrap:wrap;gap:8px;}
-.sort{margin-left:auto;}
 
-.date{font-family:var(--f-num);font-size:var(--fs-xs);color:var(--vt-mute-2);}
-.text{font-size:var(--fs-sm);font-weight:500;}
-.muted{font-size:var(--fs-xs);color:var(--vt-mute-2);}
+/* Ячейки: основной текст — --fs-base (14, задаёт Table), второстепенный — --fs-sm (13), как у «Игроков» (28.11.2026) */
+.date{font-family:var(--f-num);font-feature-settings:"tnum","lnum";font-size:var(--fs-sm);color:var(--vt-mute-2);}
+.text{font-weight:500;}
+.muted{font-size:var(--fs-sm);color:var(--vt-mute-2);}
 .sumIn,.sumOut,.net,.mutedNum{font-family:var(--f-num);font-size:var(--fs-base);font-weight:700;white-space:nowrap;}
 .sumIn{color:var(--vt-grass);}
 .sumOut{color:var(--vt-rose);}
@@ -21,7 +21,6 @@
 }
 @media (max-width:720px){
   .stats{grid-template-columns:1fr;}
-  .sort{margin-left:0;}
 }
 
 /* Пустая касса — новая организация */
